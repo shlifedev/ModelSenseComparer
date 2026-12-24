@@ -1,0 +1,2 @@
+fn sign(x: int) -> str { if x < 0 { "neg" } else if x > 0 { "pos" } else { "zero" } }
+fn main() { print(sign(-3)); print(sign(0)); print(sign(5)) }

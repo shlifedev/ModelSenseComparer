@@ -1,0 +1,5239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>낱자로 내리는 밤</title>
+  <style>
+/* Strict 3-color palette: NIGHT (#0D1118), PAPER (#F2ECE1), DAWN (#D9823B) */
+/* Zero external network requests, zero @font-face, zero system font display for Hangul art */
+
+:root {
+  --night: #0D1118;
+  --paper: #F2ECE1;
+  --dawn: #D9823B;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background: var(--night);
+  color: var(--paper);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* ---- Main 60s Cinema Stage ---- */
+.stage-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.canvas-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#stage-canvas {
+  display: block;
+}
+
+/* ---- Minimalist 3-color Playback HUD ---- */
+.hud {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 24px));
+  height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(13, 17, 24, 0.84);
+  border: 1px solid rgba(242, 236, 225, 0.18);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 20;
+}
+
+.hud.is-light {
+  background: rgba(242, 236, 225, 0.94);
+  border-color: rgba(13, 17, 24, 0.24);
+}
+
+.hud-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(242, 236, 225, 0.12);
+}
+
+.hud.is-light .hud-btn {
+  color: var(--night);
+}
+
+.hud.is-light .hud-btn:hover {
+  background: rgba(13, 17, 24, 0.08);
+}
+
+.hud-btn-wide {
+  width: auto;
+  padding: 0 6px;
+}
+
+.hud-icon {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.hud-timecode {
+  flex-shrink: 0;
+  display: block;
+}
+
+.timeline-wrap {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.timeline-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background: rgba(242, 236, 225, 0.22);
+  border-radius: 3px;
+}
+
+.hud.is-light .timeline-track {
+  background: rgba(13, 17, 24, 0.18);
+}
+
+.timeline-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: var(--dawn);
+  border-radius: 3px;
+}
+
+.timeline-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.timeline-ticks span {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 9px;
+  background: rgba(242, 236, 225, 0.28);
+}
+
+.hud.is-light .timeline-ticks span {
+  background: rgba(13, 17, 24, 0.24);
+}
+
+.timeline-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--dawn);
+  border: 2px solid var(--paper);
+}
+
+.hud.is-light .timeline-thumb {
+  border-color: var(--night);
+}
+
+/* ---- Specimen View (?specimen=1) ---- */
+.spec-wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 36px 24px 72px;
+  background: var(--paper);
+  color: var(--night);
+  min-height: 100vh;
+}
+
+.spec-wrap.is-dark {
+  background: var(--night);
+  color: var(--paper);
+}
+
+.spec-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid rgba(13, 17, 24, 0.2);
+}
+
+.spec-wrap.is-dark .spec-header {
+  border-bottom-color: rgba(242, 236, 225, 0.2);
+}
+
+.spec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spec-btn, .spec-chip {
+  border: 1px solid rgba(13, 17, 24, 0.32);
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spec-wrap.is-dark .spec-btn,
+.spec-wrap.is-dark .spec-chip {
+  border-color: rgba(242, 236, 225, 0.32);
+}
+
+.spec-btn-accent, .spec-btn.is-active {
+  background: var(--dawn);
+  border-color: var(--dawn);
+}
+
+.spec-section {
+  margin-bottom: 44px;
+}
+
+.spec-heading {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.spec-input-row {
+  margin-bottom: 12px;
+}
+
+.spec-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 18px;
+  background: transparent;
+  color: var(--night);
+  border: 1.5px solid rgba(13, 17, 24, 0.38);
+  border-radius: 4px;
+  outline: none;
+}
+
+.spec-input:focus {
+  border-color: var(--dawn);
+}
+
+.spec-wrap.is-dark .spec-input {
+  color: var(--paper);
+  border-color: rgba(242, 236, 225, 0.38);
+}
+
+.spec-wrap.is-dark .spec-input:focus {
+  border-color: var(--dawn);
+}
+
+.spec-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.spec-canvas {
+  display: block;
+  max-width: 100%;
+}
+
+@media (max-width: 560px) {
+  .hud {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .spec-wrap {
+    padding: 20px 14px 56px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+(function () {
+'use strict';
+
+// ---- palette.js ----
+// Strict 3-color palette for "낱자로 내리는 밤"
+// Every visual element (canvas, transitions, HUD, specimen) derives solely from these 3 colors.
+const PALETTE = {
+  NIGHT: '#0D1118',  // Color 1: Deep midnight ink (dark background / morning text)
+  PAPER: '#F2ECE1',  // Color 2: Warm moonlight hanji paper (night text / morning background)
+  DAWN:  '#D9823B',  // Color 3: Dawn ochre-persimmon (focal jamo ㅂㅏㅁ, morph accents, horizon)
+};
+const PALETTE_RGB = {
+  NIGHT: [13, 17, 24],
+  PAPER: [242, 236, 225],
+  DAWN:  [217, 130, 59],
+};
+function rgba(colorKey, alpha) {
+  const [r, g, b] = PALETTE_RGB[colorKey];
+  const a = Math.max(0, Math.min(1, alpha));
+  return `rgba(${r},${g},${b},${a.toFixed(4)})`;
+}
+
+// ---- hangul-decompose.js ----
+// Modern Hangul (11,172 syllables) & Compatibility Jamo decomposer + 6-Beol structural classifier
+const CHOSEONG = [
+  'ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'
+];
+const JUNGSEONG = [
+  'ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'
+];
+const JONGSEONG = [
+  '','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'
+];
+
+// Double-width choseong (쌍자음)
+const TWIN_CHOSEONG = new Set(['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ']);
+
+// Decomposition of double jongseong (겹받침 + 쌍받침) into [left, right] base consonants
+const DOUBLE_JONGSEONG = {
+  'ㄲ': ['ㄱ','ㄱ'],
+  'ㄳ': ['ㄱ','ㅅ'],
+  'ㄵ': ['ㄴ','ㅈ'],
+  'ㄶ': ['ㄴ','ㅎ'],
+  'ㄺ': ['ㄹ','ㄱ'],
+  'ㄻ': ['ㄹ','ㅁ'],
+  'ㄼ': ['ㄹ','ㅂ'],
+  'ㄽ': ['ㄹ','ㅅ'],
+  'ㄾ': ['ㄹ','ㅌ'],
+  'ㄿ': ['ㄹ','ㅍ'],
+  'ㅀ': ['ㄹ','ㅎ'],
+  'ㅄ': ['ㅂ','ㅅ'],
+  'ㅆ': ['ㅅ','ㅅ'],
+};
+
+// Vowel structural orientation
+const VOWEL_VERTICAL = new Set(['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅣ']);
+const VOWEL_HORIZONTAL = new Set(['ㅗ','ㅛ','ㅜ','ㅠ','ㅡ']);
+const VOWEL_COMBINED = new Set(['ㅘ','ㅙ','ㅚ','ㅝ','ㅞ','ㅟ','ㅢ']);
+
+// Vowels with two vertical stems (need extra right-side width)
+const VOWEL_WIDE_VERTICAL = new Set(['ㅐ','ㅒ','ㅔ','ㅖ','ㅙ','ㅞ']);
+
+// Vowels with inward-pointing left tick(s) on their vertical stem
+const VOWEL_INWARD_TICK = new Set(['ㅓ','ㅔ','ㅕ','ㅖ','ㅝ','ㅞ']);
+
+// Vertical vowels that carry double ticks
+const VOWEL_DOUBLE_TICK = new Set(['ㅑ','ㅒ','ㅕ','ㅖ','ㅛ','ㅠ']);
+
+// Compatibility jamo sets
+const COMPAT_CONSONANTS = new Set(CHOSEONG);
+const COMPAT_VOWELS = new Set(JUNGSEONG);
+
+/**
+ * Decomposes a single character into structured Hangul or non-Hangul info.
+ */
+function decomposeChar(ch) {
+  if (!ch || ch.length === 0) return { kind: 'empty', ch: '' };
+  const code = ch.charCodeAt(0);
+
+  // Modern Hangul Syllable (가 0xAC00 ~ 힣 0xD7A3)
+  if (code >= 0xAC00 && code <= 0xD7A3) {
+    const idx = code - 0xAC00;
+    const choIdx = Math.floor(idx / 588);
+    const jungIdx = Math.floor((idx % 588) / 28);
+    const jongIdx = idx % 28;
+
+    const cho = CHOSEONG[choIdx];
+    const jung = JUNGSEONG[jungIdx];
+    const jong = JONGSEONG[jongIdx];
+    const hasJong = jongIdx !== 0;
+
+    let vowelType = 'V';
+    if (VOWEL_HORIZONTAL.has(jung)) vowelType = 'H';
+    else if (VOWEL_COMBINED.has(jung)) vowelType = 'C';
+
+    // 6-Beol class: V0, H0, C0, V1, H1, C1
+    const beol = `${vowelType}${hasJong ? '1' : '0'}`;
+    const isWideVowel = VOWEL_WIDE_VERTICAL.has(jung);
+    const isTwinCho = TWIN_CHOSEONG.has(cho);
+    const isDoubleJong = hasJong && Boolean(DOUBLE_JONGSEONG[jong]);
+
+    return {
+      kind: 'syllable',
+      ch,
+      code,
+      cho,
+      jung,
+      jong,
+      choIdx,
+      jungIdx,
+      jongIdx,
+      hasJong,
+      vowelType,
+      beol,
+      isWideVowel,
+      isTwinCho,
+      isDoubleJong,
+    };
+  }
+
+  // Standalone compatibility jamo (consonant or vowel or complex jongseong)
+  if (COMPAT_CONSONANTS.has(ch)) {
+    return { kind: 'jamo', jamoRole: 'consonant', ch, code };
+  }
+  if (COMPAT_VOWELS.has(ch)) {
+    return { kind: 'jamo', jamoRole: 'vowel', ch, code };
+  }
+  if (DOUBLE_JONGSEONG[ch]) {
+    return { kind: 'jamo', jamoRole: 'doubleConsonant', ch, code };
+  }
+
+  if (ch === ' ') return { kind: 'space', ch, code };
+  return { kind: 'symbol', ch, code };
+}
+
+/**
+ * Computes contextual bounding boxes (in normalized [0..1, 0..1] em-square)
+ * and optical weight compensation for a Hangul syllable.
+ *
+ * Notice how choseong, jungseong, and jongseong geometries vary strongly by:
+ * - Vowel orientation (V / H / C)
+ * - Presence of jongseong (0 vs 1)
+ * - Wide double-stem vowels (ㅐ, ㅒ, ㅔ, ㅖ, ㅙ, ㅞ)
+ * - Twin initial consonants (ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)
+ * - Double final consonants (겹받침: ㄺ, ㄻ, ㄼ, ㄿ, ㅀ, ㅄ, etc.)
+ * - Inward-pointing vowel ticks (ㅓ, ㅕ, ㅔ, ㅖ, ㅝ, ㅞ)
+ */
+function computeSyllableLayout(info) {
+  const { beol, cho, jung, jong, hasJong, isWideVowel, isTwinCho, isDoubleJong } = info;
+  const hasInward = VOWEL_INWARD_TICK.has(jung);
+
+  // Subtle vertical adjustment for tall/flat consonants
+  const isTallCho = cho === 'ㅎ' || cho === 'ㅊ' || cho === 'ㄹ' || cho === 'ㅂ' || cho === 'ㅌ';
+  const isRoundCho = cho === 'ㅇ';
+
+  let choBox, jungBox, jongBox = null;
+  let choWeight = 1.0;
+  let jungWeight = 1.0;
+  let jongWeight = 1.0;
+
+  if (beol === 'V0') {
+    // Vertical vowel, no jongseong (e.g., 가, 내, 자, 지, 에, 깨, 서, 이)
+    const choRight = isWideVowel
+      ? (hasInward ? 0.44 : 0.47)
+      : (hasInward ? 0.50 : 0.55);
+    const choLeft = isTwinCho ? 0.05 : 0.08;
+    const choTop = isTallCho ? 0.14 : (isRoundCho ? 0.19 : 0.17);
+    const choBot = isTallCho ? 0.80 : (isRoundCho ? 0.77 : 0.78);
+
+    choBox = { x: choLeft, y: choTop, w: choRight - choLeft, h: choBot - choTop };
+    const jungLeft = isWideVowel ? 0.49 : 0.56;
+    jungBox = { x: jungLeft, y: 0.06, w: 0.94 - jungLeft, h: 0.88 };
+
+    choWeight = isTwinCho ? 0.84 : (isWideVowel ? 0.92 : 0.98);
+    jungWeight = isWideVowel ? 0.90 : 1.0;
+  } else if (beol === 'H0') {
+    // Horizontal vowel, no jongseong (e.g., 로, 부, 르, 고, 보)
+    // Choseong is wide, open, and grounded above the horizontal vowel!
+    const isU = jung === 'ㅜ' || jung === 'ㅠ';
+    const isEu = jung === 'ㅡ';
+    const choW = isTwinCho ? 0.72 : (isRoundCho ? 0.52 : 0.64);
+    const choX = 0.5 - choW / 2;
+    const choTop = isEu ? 0.14 : (isU ? 0.09 : 0.08);
+    const choBot = isEu ? 0.60 : (isU ? 0.52 : 0.51);
+
+    choBox = { x: choX, y: choTop, w: choW, h: choBot - choTop };
+    const jungTop = isEu ? 0.65 : (isU ? 0.57 : 0.56);
+    const jungBot = isEu ? 0.84 : 0.92;
+    jungBox = { x: 0.06, y: jungTop, w: 0.88, h: jungBot - jungTop };
+
+    choWeight = isTwinCho ? 0.86 : 0.98;
+    jungWeight = 1.0;
+  } else if (beol === 'C0') {
+    // Combined vowel, no jongseong (e.g., 되, 와, 워, 웨, 왜, 의, 위)
+    const isEuI = jung === 'ㅢ';
+    const isUGroup = jung === 'ㅝ' || jung === 'ㅞ' || jung === 'ㅟ';
+    const choLeft = isTwinCho ? 0.05 : 0.08;
+    const choRight = isWideVowel ? 0.46 : (isEuI ? 0.61 : 0.55);
+    const choTop = isEuI ? 0.11 : 0.08;
+    const choBot = isEuI ? 0.54 : (isUGroup ? 0.45 : 0.47);
+
+    choBox = { x: choLeft, y: choTop, w: choRight - choLeft, h: choBot - choTop };
+    // Combined vowel uses full canvas frame so its H-part & V-part coordinate cleanly
+    jungBox = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+
+    choWeight = isTwinCho ? 0.78 : (isWideVowel ? 0.84 : 0.88);
+    jungWeight = isWideVowel ? 0.86 : 0.94;
+  } else if (beol === 'V1') {
+    // Vertical vowel + jongseong (e.g., 밤, 낱, 린, 창, 진, 것, 말, 면, 침, 삶)
+    // Notice '밤' ㅂ sits compact upper-left, much taller/tighter than '부' ㅂ!
+    const choLeft = isTwinCho ? 0.06 : 0.10;
+    const choRight = isWideVowel
+      ? (hasInward ? 0.44 : 0.47)
+      : (hasInward ? 0.49 : 0.54);
+    const choTop = isTallCho ? 0.07 : 0.09;
+    const choBot = isTallCho ? 0.56 : 0.54;
+
+    choBox = { x: choLeft, y: choTop, w: choRight - choLeft, h: choBot - choTop };
+    const jungLeft = isWideVowel ? 0.49 : 0.56;
+    jungBox = { x: jungLeft, y: 0.06, w: 0.93 - jungLeft, h: 0.55 };
+
+    const jongTop = 0.65;
+    const jongBot = 0.94;
+    if (isDoubleJong) {
+      jongBox = { x: 0.08, y: jongTop, w: 0.84, h: jongBot - jongTop };
+    } else {
+      const jw = jong === 'ㅇ' ? 0.50 : 0.64;
+      jongBox = { x: 0.5 - jw / 2, y: jongTop, w: jw, h: jongBot - jongTop };
+    }
+
+    choWeight = isTwinCho ? 0.78 : (isWideVowel ? 0.84 : 0.90);
+    jungWeight = isWideVowel ? 0.84 : 0.92;
+    jongWeight = isDoubleJong ? 0.76 : 0.88;
+  } else if (beol === 'H1') {
+    // Horizontal vowel + jongseong (e.g., 은, 붕, 틀, 흩, 들, 를, 흙, 읊)
+    // Careful 3-tier vertical balance with guaranteed air gaps!
+    const isEu = jung === 'ㅡ';
+    const isU = jung === 'ㅜ' || jung === 'ㅠ';
+    const choW = isTwinCho ? 0.68 : (isRoundCho ? 0.46 : 0.60);
+    const choX = 0.5 - choW / 2;
+    const choTop = 0.06;
+    const choBot = isEu ? 0.42 : 0.39;
+
+    choBox = { x: choX, y: choTop, w: choW, h: choBot - choTop };
+    const jungTop = isEu ? 0.48 : (isU ? 0.44 : 0.43);
+    const jungBot = isEu ? 0.58 : (isU ? 0.61 : 0.60);
+    jungBox = { x: 0.07, y: jungTop, w: 0.86, h: jungBot - jungTop };
+
+    const jongTop = 0.65;
+    const jongBot = 0.94;
+    if (isDoubleJong) {
+      jongBox = { x: 0.08, y: jongTop, w: 0.84, h: jongBot - jongTop };
+    } else {
+      const jw = jong === 'ㅇ' ? 0.48 : 0.62;
+      jongBox = { x: 0.5 - jw / 2, y: jongTop, w: jw, h: jongBot - jongTop };
+    }
+
+    choWeight = isTwinCho ? 0.76 : (cho === 'ㅎ' || cho === 'ㄹ' ? 0.82 : 0.88);
+    jungWeight = 0.90;
+    jongWeight = isDoubleJong ? 0.74 : 0.86;
+  } else {
+    // C1: Combined vowel + jongseong (e.g., 된, 관, 원, 뷁, 쮏, 휄, 읿, 뢕)
+    // Highest density class — surgical spacing so ㅞ/ㅙ/ㅢ + 겹받침 never smear!
+    const isEuI = jung === 'ㅢ';
+    const choLeft = isTwinCho ? 0.05 : 0.07;
+    const choRight = isWideVowel ? 0.44 : (isEuI ? 0.58 : 0.51);
+    const choTop = 0.06;
+    const choBot = isEuI ? 0.42 : 0.38;
+
+    choBox = { x: choLeft, y: choTop, w: choRight - choLeft, h: choBot - choTop };
+    jungBox = { x: 0.06, y: 0.06, w: 0.88, h: 0.56 };
+
+    const jongTop = 0.66;
+    const jongBot = 0.94;
+    if (isDoubleJong) {
+      jongBox = { x: 0.07, y: jongTop, w: 0.86, h: jongBot - jongTop };
+    } else {
+      const jw = jong === 'ㅇ' ? 0.48 : 0.64;
+      jongBox = { x: 0.5 - jw / 2, y: jongTop, w: jw, h: jongBot - jongTop };
+    }
+
+    choWeight = isTwinCho ? 0.72 : (isWideVowel ? 0.78 : 0.82);
+    jungWeight = isWideVowel ? 0.78 : 0.84;
+    jongWeight = isDoubleJong ? 0.72 : 0.84;
+  }
+
+  // Extra optical thinning when a single dense consonant (ㄹ, ㅎ, ㅍ, ㅌ, ㅃ, ㅉ) sits in a tight vertical slot
+  const denseSet = new Set(['ㄹ','ㅎ','ㅍ','ㅌ','ㅃ','ㅉ','ㅂ']);
+  if (denseSet.has(cho) && (beol === 'H1' || beol === 'C1')) {
+    choWeight *= 0.92;
+  }
+  if (hasJong && (jong === 'ㄹ' || jong === 'ㅎ' || jong === 'ㅌ' || jong === 'ㅍ')) {
+    jongWeight *= 0.92;
+  }
+
+  return {
+    beol,
+    choBox,
+    jungBox,
+    jongBox,
+    choWeight,
+    jungWeight,
+    jongWeight,
+  };
+}
+const POEM_LINES = [
+  '밤은 낱자로 내린다',
+  '지붕에 ㅂ, 창틀에 ㅏ, 네 어깨에 ㅁ',
+  '흩어진 것들은 서로를 부르고',
+  '부르다 보면 말이 된다',
+  '말이 되면, 아침',
+];
+
+/**
+ * Extracts all unique complete Hangul syllables appearing in the poem, in order of appearance.
+ */
+function getPoemUniqueSyllables() {
+  const seen = new Set();
+  const list = [];
+  for (const line of POEM_LINES) {
+    for (const ch of line) {
+      const d = decomposeChar(ch);
+      if (d.kind === 'syllable' && !seen.has(ch)) {
+        seen.add(ch);
+        list.push(ch);
+      }
+    }
+  }
+  return list;
+}
+
+// ---- jamo-strokes.js ----
+// Parametric hand-crafted stroke blueprints for "낱자체" (Natja-che)
+// Every jamo adapts its stroke geometry and proportions to its Hangul Beol context
+// ('V0','H0','C0','V1','H1','C1','J1','J2','solo').
+// Zero system fonts or webfonts: all Hangul, punctuation, and HUD digits are defined as curves.
+
+// Helper to create a cubic Bezier stroke from a straight segment
+function lineStroke(id, role, x0, y0, x1, y1, opts = {}) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  return {
+    id,
+    kind: 'curve',
+    role,
+    pts: [
+      [x0, y0],
+      [x0 + dx / 3, y0 + dy / 3],
+      [x0 + (2 * dx) / 3, y0 + (2 * dy) / 3],
+      [x1, y1],
+    ],
+    weight: opts.weight ?? 1.0,
+    capStart: opts.capStart ?? (role === 'v' ? 'beak' : role === 'h' ? 'beak' : 'cut'),
+    capEnd: opts.capEnd ?? (role === 'h' ? 'drop' : role === 'v' ? 'cut' : 'taper'),
+    drawOrder: opts.drawOrder ?? 0,
+  };
+}
+
+// Helper to create a cubic Bezier curved stroke
+function curveStroke(id, role, p0, c1, c2, p3, opts = {}) {
+  return {
+    id,
+    kind: 'curve',
+    role,
+    pts: [p0, c1, c2, p3],
+    weight: opts.weight ?? 1.0,
+    capStart: opts.capStart ?? 'beak',
+    capEnd: opts.capEnd ?? 'taper',
+    drawOrder: opts.drawOrder ?? 0,
+  };
+}
+
+// Helper to create a sculpted calligraphic ring (ㅇ)
+function ringStroke(id, cx, cy, rx, ry, opts = {}) {
+  return {
+    id,
+    kind: 'ring',
+    role: 'ring',
+    cx,
+    cy,
+    rx,
+    ry,
+    weight: opts.weight ?? 1.0,
+    drawOrder: opts.drawOrder ?? 0,
+  };
+}
+
+// Map a list of strokes from [0..1, 0..1] into a target bounding box { x, y, w, h }
+function mapStrokesToBox(strokes, box, weightScale = 1.0) {
+  return strokes.map((s) => {
+    if (s.kind === 'ring') {
+      return {
+        ...s,
+        cx: box.x + s.cx * box.w,
+        cy: box.y + s.cy * box.h,
+        rx: s.rx * box.w,
+        ry: s.ry * box.h,
+        weight: s.weight * weightScale,
+      };
+    }
+    return {
+      ...s,
+      pts: s.pts.map(([px, py]) => [box.x + px * box.w, box.y + py * box.h]),
+      weight: s.weight * weightScale,
+    };
+  });
+}
+
+/**
+ * Generates contextual stroke blueprints in local [0..1, 0..1] for a single base consonant.
+ * Context tags:
+ * - 'V0': tall left choseong next to vertical vowel, no jongseong
+ * - 'H0': wide open choseong above horizontal vowel, no jongseong (e.g. '부' ㅂ)
+ * - 'C0': upper-left choseong with combined vowel, no jongseong
+ * - 'V1': compact upper-left choseong with vertical vowel + jongseong (e.g. '밤' ㅂ)
+ * - 'H1': compact 3-tier top choseong above horizontal vowel + jongseong
+ * - 'C1': dense upper-left choseong with combined vowel + jongseong
+ * - 'J1': single jongseong (받침)
+ * - 'J2': half of a double jongseong (겹받침)
+ * - 'solo': standalone consonant glyph
+ */
+function getBaseConsonantStrokes(ch, ctx = 'solo') {
+  const isWide = ctx === 'H0' || ctx === 'H1' || ctx === 'J1';
+  const isTight = ctx === 'H1' || ctx === 'C1' || ctx === 'J2';
+  const isTall = ctx === 'V0';
+  const isV1 = ctx === 'V1';
+  const isSolo = ctx === 'solo';
+
+  switch (ch) {
+    case 'ㄱ': {
+      // Sweeping tail in V0, crisp grounded right leg in H0/J1/J2
+      const topY = isWide ? 0.12 : 0.09;
+      const startX = isWide ? 0.08 : 0.10;
+      const cornerX = 0.90;
+      const botX = isTall ? 0.44 : isSolo ? 0.62 : isV1 || ctx === 'C0' ? 0.66 : isWide ? 0.82 : 0.84;
+      const ctrl1X = isTall ? 0.89 : 0.89;
+      const ctrl2X = isTall ? 0.72 : isSolo ? 0.80 : 0.86;
+      return [
+        lineStroke('topH', 'h', startX, topY, cornerX, topY, {
+          capStart: 'beak', capEnd: 'cut', drawOrder: 0,
+        }),
+        curveStroke('rightV', 'v',
+          [cornerX, topY],
+          [ctrl1X, 0.42],
+          [ctrl2X, 0.74],
+          [botX, 0.94],
+          { capStart: 'none', capEnd: 'taper', drawOrder: 1 }
+        ),
+      ];
+    }
+
+    case 'ㄴ': {
+      const leftX = isWide ? 0.12 : 0.14;
+      const topY = isWide ? 0.08 : 0.07;
+      const botY = 0.90;
+      const rightX = 0.92;
+      // Subtle calligraphic lift at right tip of base stroke
+      const tipLift = isTight ? 0.01 : 0.025;
+      return [
+        lineStroke('leftV', 'v', leftX, topY, leftX, botY, {
+          capStart: 'beak', capEnd: 'cut', drawOrder: 0,
+        }),
+        curveStroke('botH', 'h',
+          [leftX, botY],
+          [0.44, botY + 0.01],
+          [0.72, botY - tipLift * 0.4],
+          [rightX, botY - tipLift],
+          { capStart: 'none', capEnd: 'drop', drawOrder: 1 }
+        ),
+      ];
+    }
+
+    case 'ㄷ': {
+      const leftX = 0.14;
+      const topY = 0.10;
+      const botY = 0.90;
+      const rightX = isTight ? 0.90 : 0.91;
+      const tipLift = isTight ? 0.01 : 0.02;
+      return [
+        lineStroke('topH', 'h', leftX, topY, rightX - 0.02, topY, {
+          capStart: 'beak', capEnd: 'drop', drawOrder: 0,
+        }),
+        lineStroke('leftV', 'v', leftX, topY, leftX, botY, {
+          capStart: 'none', capEnd: 'cut', drawOrder: 1,
+        }),
+        curveStroke('botH', 'h',
+          [leftX, botY],
+          [0.44, botY + 0.01],
+          [0.72, botY - tipLift * 0.4],
+          [rightX, botY - tipLift],
+          { capStart: 'none', capEnd: 'drop', drawOrder: 2 }
+        ),
+      ];
+    }
+
+    case 'ㄹ': {
+      // Three distinct horizontal tiers with optical thinning in tight slots so cavities stay open
+      const hW = isTight ? 0.76 : 0.88;
+      const vW = isTight ? 0.84 : 0.94;
+      const xL = 0.12;
+      const xR = 0.88;
+      const yT = 0.08;
+      const yM = 0.49;
+      const yB = 0.91;
+      return [
+        lineStroke('topH', 'h', xL, yT, xR, yT, { weight: hW, capStart: 'beak', capEnd: 'cut', drawOrder: 0 }),
+        lineStroke('rightV', 'v', xR, yT, xR, yM, { weight: vW, capStart: 'none', capEnd: 'cut', drawOrder: 1 }),
+        lineStroke('midH', 'h', xL, yM, xR, yM, { weight: hW, capStart: 'cut', capEnd: 'cut', drawOrder: 2 }),
+        lineStroke('leftV', 'v', xL, yM, xL, yB, { weight: vW, capStart: 'none', capEnd: 'cut', drawOrder: 3 }),
+        lineStroke('botH', 'h', xL, yB, xR + 0.02, yB - 0.015, { weight: hW, capStart: 'none', capEnd: 'drop', drawOrder: 4 }),
+      ];
+    }
+
+    case 'ㅁ': {
+      // Exact 4-stroke topology matching ㅂ and ㅍ for seamless stroke morphing!
+      const xL = isWide ? 0.11 : 0.14;
+      const xR = isWide ? 0.89 : 0.86;
+      const yT = isTall ? 0.11 : 0.10;
+      const yB = 0.90;
+      const hW = isTight ? 0.84 : 0.94;
+      return [
+        lineStroke('leftV', 'v', xL, yT, xL, yB, { capStart: 'none', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('topH', 'h', xL, yT, xR, yT, { weight: hW, capStart: 'none', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('rightV', 'v', xR, yT, xR, yB, { capStart: 'none', capEnd: 'none', drawOrder: 2 }),
+        lineStroke('botH', 'h', xL, yB, xR, yB, { weight: hW, capStart: 'none', capEnd: 'none', drawOrder: 3 }),
+      ];
+    }
+
+    case 'ㅂ': {
+      // Contextual ㅂ! '밤' (V1) is compact, tall-eared & upright;
+      // '부' (H0) is broad, open-shouldered with outward upper splay and shorter ears!
+      const isBroadH0 = ctx === 'H0';
+      const xLTop = isBroadH0 ? 0.06 : isV1 ? 0.15 : isTight ? 0.12 : 0.12;
+      const xLBot = isBroadH0 ? 0.12 : isV1 ? 0.14 : isTight ? 0.12 : 0.13;
+      const xRTop = 1.0 - xLTop;
+      const xRBot = 1.0 - xLBot;
+      const yTop = isBroadH0 ? 0.08 : 0.06;
+      const yMid = isBroadH0 ? 0.56 : isV1 ? 0.52 : isTall ? 0.50 : isTight ? 0.54 : 0.52;
+      const yBot = 0.92;
+      const hW = isTight ? 0.82 : 0.92;
+      const vW = isTight ? 0.88 : 0.98;
+      // Compute crossbar anchor x along possibly splayed stems
+      const midT = (yMid - yTop) / (yBot - yTop);
+      const midXL = xLTop + (xLBot - xLTop) * midT;
+      const midXR = xRTop + (xRBot - xRTop) * midT;
+      return [
+        lineStroke('leftV', 'v', xLTop, yTop, xLBot, yBot, { weight: vW, capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('rightV', 'v', xRTop, yTop, xRBot, yBot, { weight: vW, capStart: 'beak', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('midH', 'h', midXL, yMid, midXR, yMid, { weight: hW, capStart: 'none', capEnd: 'none', drawOrder: 2 }),
+        lineStroke('botH', 'h', xLBot, yBot, xRBot, yBot, { weight: hW, capStart: 'none', capEnd: 'none', drawOrder: 3 }),
+      ];
+    }
+
+    case 'ㅅ': {
+      // Sculpted calligraphic arch: curved primary leg + branching right dewdrop leg
+      const apexX = isTall ? 0.53 : 0.50;
+      const apexY = 0.07;
+      const leftX = isWide ? 0.06 : 0.09;
+      const rightX = isWide ? 0.94 : 0.91;
+      const branchT = isWide ? 0.34 : 0.36;
+      const bx = apexX - (apexX - leftX) * branchT * 0.42;
+      const by = apexY + (0.93 - apexY) * branchT;
+      return [
+        curveStroke('leftLeg', 'diag',
+          [apexX, apexY],
+          [apexX - 0.03, 0.42],
+          [leftX + 0.16, 0.75],
+          [leftX, 0.93],
+          { capStart: 'beak', capEnd: 'taper', drawOrder: 0 }
+        ),
+        curveStroke('rightLeg', 'diag',
+          [bx, by],
+          [bx + (rightX - bx) * 0.38, by + 0.18],
+          [rightX - 0.14, 0.78],
+          [rightX, 0.92],
+          { capStart: 'none', capEnd: 'drop', drawOrder: 1 }
+        ),
+      ];
+    }
+
+    case 'ㅇ': {
+      // Calligraphic modulated oval (taller oval in V0, rounder/wider in H0/J1)
+      const rx = isWide ? 0.40 : isTall ? 0.38 : 0.39;
+      const ry = isWide ? 0.41 : isTall ? 0.40 : 0.41;
+      return [
+        ringStroke('ring', 0.50, 0.50, rx, ry, {
+          weight: isTight ? 0.88 : 1.0,
+          drawOrder: 0,
+        }),
+      ];
+    }
+
+    case 'ㅈ': {
+      const topY = isWide ? 0.12 : 0.10;
+      const xL = isWide ? 0.08 : 0.10;
+      const xR = isWide ? 0.92 : 0.90;
+      const apexX = 0.53;
+      const leftFootX = isWide ? 0.06 : 0.10;
+      const rightFootX = isWide ? 0.94 : 0.90;
+      const by = 0.44;
+      const bx = 0.48;
+      return [
+        lineStroke('topH', 'h', xL, topY, xR, topY, { capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+        curveStroke('leftLeg', 'diag',
+          [apexX, topY + 0.02],
+          [apexX - 0.04, 0.44],
+          [leftFootX + 0.16, 0.75],
+          [leftFootX, 0.93],
+          { capStart: 'none', capEnd: 'taper', drawOrder: 1 }
+        ),
+        curveStroke('rightLeg', 'diag',
+          [bx, by],
+          [bx + (rightFootX - bx) * 0.40, by + 0.18],
+          [rightFootX - 0.13, 0.78],
+          [rightFootX, 0.92],
+          { capStart: 'none', capEnd: 'drop', drawOrder: 2 }
+        ),
+      ];
+    }
+
+    case 'ㅊ': {
+      // Vertical dewdrop crown tick (세로꼭지) + arched roof + sweeping legs
+      const tickTop = 0.02;
+      const tickBot = isTight ? 0.15 : 0.18;
+      const topY = isTight ? 0.27 : 0.29;
+      const xL = isWide ? 0.08 : 0.10;
+      const xR = isWide ? 0.92 : 0.90;
+      const apexX = 0.52;
+      const leftFootX = isWide ? 0.06 : 0.10;
+      const rightFootX = isWide ? 0.94 : 0.90;
+      const by = 0.55;
+      const bx = 0.48;
+      return [
+        lineStroke('crown', 'tick', 0.49, tickTop, 0.51, tickBot, {
+          weight: isTight ? 0.90 : 1.0,
+          capStart: 'drop', capEnd: 'cut', drawOrder: 0,
+        }),
+        lineStroke('topH', 'h', xL, topY, xR, topY, {
+          weight: isTight ? 0.86 : 0.94,
+          capStart: 'beak', capEnd: 'drop', drawOrder: 1,
+        }),
+        curveStroke('leftLeg', 'diag',
+          [apexX, topY + 0.02],
+          [apexX - 0.04, 0.55],
+          [leftFootX + 0.15, 0.79],
+          [leftFootX, 0.94],
+          { weight: isTight ? 0.90 : 0.98, capStart: 'none', capEnd: 'taper', drawOrder: 2 }
+        ),
+        curveStroke('rightLeg', 'diag',
+          [bx, by],
+          [bx + (rightFootX - bx) * 0.40, by + 0.14],
+          [rightFootX - 0.12, 0.81],
+          [rightFootX, 0.93],
+          { weight: isTight ? 0.90 : 0.98, capStart: 'none', capEnd: 'drop', drawOrder: 3 }
+        ),
+      ];
+    }
+
+    case 'ㅋ': {
+      const topY = 0.10;
+      const midY = 0.48;
+      const cornerX = 0.89;
+      const botX = isTall ? 0.52 : isWide ? 0.82 : 0.72;
+      return [
+        lineStroke('topH', 'h', 0.10, topY, cornerX, topY, { capStart: 'beak', capEnd: 'cut', drawOrder: 0 }),
+        curveStroke('rightV', 'v',
+          [cornerX, topY],
+          [0.88, 0.44],
+          [isTall ? 0.76 : 0.85, 0.74],
+          [botX, 0.94],
+          { capStart: 'none', capEnd: 'taper', drawOrder: 1 }
+        ),
+        lineStroke('midH', 'h', 0.14, midY, 0.84, midY, {
+          weight: isTight ? 0.82 : 0.90,
+          capStart: 'beak', capEnd: 'none', drawOrder: 2,
+        }),
+      ];
+    }
+
+    case 'ㅌ': {
+      const leftX = 0.14;
+      const rightX = 0.90;
+      const hW = isTight ? 0.78 : 0.88;
+      return [
+        lineStroke('topH', 'h', leftX, 0.09, rightX - 0.02, 0.09, { weight: hW, capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+        lineStroke('midH', 'h', leftX, 0.49, rightX - 0.06, 0.49, { weight: hW, capStart: 'none', capEnd: 'drop', drawOrder: 1 }),
+        lineStroke('leftV', 'v', leftX, 0.09, leftX, 0.91, { capStart: 'none', capEnd: 'cut', drawOrder: 2 }),
+        lineStroke('botH', 'h', leftX, 0.91, rightX + 0.02, 0.895, { weight: hW, capStart: 'none', capEnd: 'drop', drawOrder: 3 }),
+      ];
+    }
+
+    case 'ㅍ': {
+      // Exact 4-stroke bijection with ㅂ and ㅁ!
+      const yT = 0.11;
+      const yB = 0.89;
+      const xPL = isTight ? 0.29 : 0.31;
+      const xPR = isTight ? 0.71 : 0.69;
+      const hW = isTight ? 0.80 : 0.90;
+      const vW = isTight ? 0.82 : 0.94;
+      return [
+        lineStroke('leftV', 'v', xPL, yT + 0.01, xPL, yB - 0.01, { weight: vW, capStart: 'none', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('rightV', 'v', xPR, yT + 0.01, xPR, yB - 0.01, { weight: vW, capStart: 'none', capEnd: 'none', drawOrder: 2 }),
+        lineStroke('topH', 'h', 0.06, yT, 0.94, yT, { weight: hW, capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+        lineStroke('botH', 'h', 0.06, yB, 0.94, yB, { weight: hW, capStart: 'beak', capEnd: 'drop', drawOrder: 3 }),
+      ];
+    }
+
+    case 'ㅎ': {
+      // Vertical dewdrop crown + crisp roof bar + sculpted ring below
+      const isJ2 = ctx === 'J2';
+      const tickTop = isJ2 ? -0.01 : 0.01;
+      const tickBot = isJ2 ? 0.16 : isTight ? 0.14 : 0.17;
+      const barY = isTight ? 0.27 : 0.30;
+      const cy = isTight ? 0.65 : 0.66;
+      const ry = isTight ? 0.27 : 0.27;
+      const rx = isWide ? 0.34 : 0.33;
+      const wScale = isTight ? 0.82 : 0.94;
+      return [
+        lineStroke('crown', 'tick', 0.50, tickTop, 0.50, tickBot, {
+          weight: isJ2 ? 1.05 : wScale, capStart: 'drop', capEnd: 'cut', drawOrder: 0,
+        }),
+        lineStroke('topH', 'h', 0.06, barY, 0.94, barY, {
+          weight: wScale * 0.92, capStart: 'beak', capEnd: 'drop', drawOrder: 1,
+        }),
+        ringStroke('ring', 0.50, cy, rx, ry, {
+          weight: wScale * 0.94, drawOrder: 2,
+        }),
+      ];
+    }
+
+    default:
+      return [];
+  }
+}
+
+/**
+ * Generates strokes for any consonant (single, twin choseong ㄲㄸㅃㅆㅉ, or double jongseong ㄺㄻ...).
+ */
+function getConsonantStrokes(ch, ctx = 'solo') {
+  if (TWIN_CHOSEONG.has(ch)) {
+    const baseMap = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
+    const base = baseMap[ch];
+    const subCtx = ctx === 'solo' ? 'V1' : ctx;
+    const left = mapStrokesToBox(getBaseConsonantStrokes(base, subCtx), { x: 0.00, y: 0.02, w: 0.46, h: 0.96 }, 0.86);
+    const right = mapStrokesToBox(getBaseConsonantStrokes(base, subCtx), { x: 0.54, y: 0.02, w: 0.46, h: 0.96 }, 0.86);
+    left.forEach((s) => { s.id = `L_${s.id}`; });
+    right.forEach((s) => { s.id = `R_${s.id}`; s.drawOrder += 4; });
+    return [...left, ...right];
+  }
+
+  if (DOUBLE_JONGSEONG[ch]) {
+    const [cL, cR] = DOUBLE_JONGSEONG[ch];
+    const left = mapStrokesToBox(getBaseConsonantStrokes(cL, 'J2'), { x: 0.00, y: 0.00, w: 0.46, h: 1.00 }, 0.86);
+    const right = mapStrokesToBox(getBaseConsonantStrokes(cR, 'J2'), { x: 0.54, y: 0.00, w: 0.46, h: 1.00 }, 0.86);
+    left.forEach((s) => { s.id = `L_${s.id}`; });
+    right.forEach((s) => { s.id = `R_${s.id}`; s.drawOrder += 5; });
+    return [...left, ...right];
+  }
+
+  return getBaseConsonantStrokes(ch, ctx);
+}
+
+/**
+ * Generates contextual stroke blueprints in local [0..1, 0..1] for any of the 21 Hangul vowels.
+ * Context tags: 'V0','V1','H0','H1','C0','C1','solo'.
+ */
+function getVowelStrokes(ch, ctx = 'solo') {
+  const isSolo = ctx === 'solo';
+  const hasJong = ctx === 'V1' || ctx === 'H1' || ctx === 'C1';
+
+  // ---- VERTICAL VOWELS ----
+  if (ch === 'ㅏ' || ch === 'ㅑ' || ch === 'ㅓ' || ch === 'ㅕ' || ch === 'ㅣ' ||
+      ch === 'ㅐ' || ch === 'ㅒ' || ch === 'ㅔ' || ch === 'ㅖ') {
+    const yT = 0.02;
+    const yB = 0.98;
+    const midY = 0.49;
+    const dblDy = hasJong ? 0.15 : 0.13;
+
+    if (ch === 'ㅣ') {
+      const sx = isSolo ? 0.50 : 0.54;
+      return [
+        lineStroke('vStem', 'v', sx, yT, sx, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 0 }),
+      ];
+    }
+
+    if (ch === 'ㅏ') {
+      const sx = isSolo ? 0.38 : 0.38;
+      const tx = isSolo ? 0.78 : 0.94;
+      return [
+        lineStroke('vStem', 'v', sx, yT, sx, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 0 }),
+        lineStroke('tick1', 'h', sx, midY, tx, midY, { capStart: 'none', capEnd: 'drop', drawOrder: 1 }),
+      ];
+    }
+
+    if (ch === 'ㅑ') {
+      const sx = isSolo ? 0.38 : 0.38;
+      const tx = isSolo ? 0.78 : 0.94;
+      return [
+        lineStroke('vStem', 'v', sx, yT, sx, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 0 }),
+        lineStroke('tick1', 'h', sx, midY - dblDy, tx, midY - dblDy, { capStart: 'none', capEnd: 'drop', drawOrder: 1 }),
+        lineStroke('tick2', 'h', sx, midY + dblDy, tx, midY + dblDy, { capStart: 'none', capEnd: 'drop', drawOrder: 2 }),
+      ];
+    }
+
+    if (ch === 'ㅓ') {
+      const sx = isSolo ? 0.62 : 0.64;
+      const tx = isSolo ? 0.22 : 0.08;
+      return [
+        lineStroke('tick1', 'h', tx, midY, sx, midY, { capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('vStem', 'v', sx, yT, sx, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 1 }),
+      ];
+    }
+
+    if (ch === 'ㅕ') {
+      const sx = isSolo ? 0.62 : 0.64;
+      const tx = isSolo ? 0.22 : 0.08;
+      return [
+        lineStroke('tick1', 'h', tx, midY - dblDy, sx, midY - dblDy, { capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('tick2', 'h', tx, midY + dblDy, sx, midY + dblDy, { capStart: 'beak', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('vStem', 'v', sx, yT, sx, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+      ];
+    }
+
+    if (ch === 'ㅐ') {
+      const s1 = isSolo ? 0.28 : 0.26;
+      const s2 = isSolo ? 0.74 : 0.84;
+      return [
+        lineStroke('vStem', 'v', s1, yT, s1, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 0 }),
+        lineStroke('tick1', 'h', s1, midY, s2, midY, { weight: 0.90, capStart: 'none', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('vStem2', 'v', s2, yT, s2, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+      ];
+    }
+
+    if (ch === 'ㅒ') {
+      const s1 = isSolo ? 0.28 : 0.26;
+      const s2 = isSolo ? 0.74 : 0.84;
+      return [
+        lineStroke('vStem', 'v', s1, yT, s1, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 0 }),
+        lineStroke('tick1', 'h', s1, midY - dblDy, s2, midY - dblDy, { weight: 0.88, capStart: 'none', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('tick2', 'h', s1, midY + dblDy, s2, midY + dblDy, { weight: 0.88, capStart: 'none', capEnd: 'none', drawOrder: 2 }),
+        lineStroke('vStem2', 'v', s2, yT, s2, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 3 }),
+      ];
+    }
+
+    if (ch === 'ㅔ') {
+      const tx = isSolo ? 0.14 : 0.04;
+      const s1 = isSolo ? 0.48 : 0.44;
+      const s2 = isSolo ? 0.82 : 0.88;
+      return [
+        lineStroke('tick1', 'h', tx, midY, s1, midY, { weight: 0.90, capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('vStem', 'v', s1, yT, s1, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 1 }),
+        lineStroke('vStem2', 'v', s2, yT, s2, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+      ];
+    }
+
+    if (ch === 'ㅖ') {
+      const tx = isSolo ? 0.14 : 0.04;
+      const s1 = isSolo ? 0.48 : 0.44;
+      const s2 = isSolo ? 0.82 : 0.88;
+      return [
+        lineStroke('tick1', 'h', tx, midY - dblDy, s1, midY - dblDy, { weight: 0.88, capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('tick2', 'h', tx, midY + dblDy, s1, midY + dblDy, { weight: 0.88, capStart: 'beak', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('vStem', 'v', s1, yT, s1, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+        lineStroke('vStem2', 'v', s2, yT, s2, yB, { capStart: 'beak', capEnd: 'cut', drawOrder: 3 }),
+      ];
+    }
+  }
+
+  // ---- HORIZONTAL VOWELS ----
+  if (ch === 'ㅗ' || ch === 'ㅛ' || ch === 'ㅜ' || ch === 'ㅠ' || ch === 'ㅡ') {
+    const xL = isSolo ? 0.08 : 0.02;
+    const xR = isSolo ? 0.92 : 0.98;
+
+    if (ch === 'ㅡ') {
+      const by = 0.50;
+      return [
+        lineStroke('hStem', 'h', xL, by, xR, by, { capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+      ];
+    }
+
+    if (ch === 'ㅗ') {
+      const by = isSolo ? 0.64 : hasJong ? 0.80 : 0.72;
+      const ty = isSolo ? 0.24 : hasJong ? 0.10 : 0.12;
+      return [
+        lineStroke('tick1', 'v', 0.50, ty, 0.50, by, { capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('hStem', 'h', xL, by, xR, by, { capStart: 'beak', capEnd: 'drop', drawOrder: 1 }),
+      ];
+    }
+
+    if (ch === 'ㅛ') {
+      const by = isSolo ? 0.64 : hasJong ? 0.80 : 0.72;
+      const ty = isSolo ? 0.24 : hasJong ? 0.10 : 0.12;
+      return [
+        lineStroke('tick1', 'v', 0.34, ty, 0.34, by, { capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+        lineStroke('tick2', 'v', 0.66, ty, 0.66, by, { capStart: 'beak', capEnd: 'none', drawOrder: 1 }),
+        lineStroke('hStem', 'h', xL, by, xR, by, { capStart: 'beak', capEnd: 'drop', drawOrder: 2 }),
+      ];
+    }
+
+    if (ch === 'ㅜ') {
+      const by = isSolo ? 0.36 : hasJong ? 0.20 : 0.20;
+      const ty = isSolo ? 0.78 : hasJong ? 0.92 : 0.92;
+      return [
+        lineStroke('hStem', 'h', xL, by, xR, by, { capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+        lineStroke('tick1', 'v', 0.50, by, 0.50, ty, { capStart: 'none', capEnd: 'cut', drawOrder: 1 }),
+      ];
+    }
+
+    if (ch === 'ㅠ') {
+      const by = isSolo ? 0.36 : hasJong ? 0.20 : 0.20;
+      const ty = isSolo ? 0.78 : hasJong ? 0.92 : 0.92;
+      return [
+        lineStroke('hStem', 'h', xL, by, xR, by, { capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+        lineStroke('tick1', 'v', 0.34, by, 0.34, ty, { capStart: 'none', capEnd: 'cut', drawOrder: 1 }),
+        lineStroke('tick2', 'v', 0.66, by, 0.66, ty, { capStart: 'none', capEnd: 'cut', drawOrder: 2 }),
+      ];
+    }
+  }
+
+  // ---- COMBINED VOWELS (ㅘ, ㅙ, ㅚ, ㅝ, ㅞ, ㅟ, ㅢ) ----
+  // Carefully spaced for C0 (no jongseong), C1 (with jongseong), and solo!
+  const yVTop = isSolo ? 0.08 : 0.00;
+  const yVBot = isSolo ? 0.92 : 1.00;
+  const xHLeft = isSolo ? 0.08 : 0.00;
+
+  if (ch === 'ㅘ') {
+    const hY = isSolo ? 0.68 : hasJong ? 0.88 : 0.70;
+    const tY = isSolo ? 0.44 : hasJong ? 0.65 : 0.52;
+    const tX = isSolo ? 0.34 : 0.29;
+    const hEnd = isSolo ? 0.62 : 0.65;
+    const vX = isSolo ? 0.74 : 0.78;
+    const rTickY = isSolo ? 0.48 : hasJong ? 0.44 : 0.44;
+    return [
+      lineStroke('hTick', 'v', tX, tY, tX, hY, { capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+      lineStroke('hStem', 'h', xHLeft, hY, hEnd, hY, { capStart: 'beak', capEnd: 'drop', drawOrder: 1 }),
+      lineStroke('vStem', 'v', vX, yVTop, vX, yVBot, { capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+      lineStroke('vTick', 'h', vX, rTickY, isSolo ? 0.94 : 0.98, rTickY, { capStart: 'none', capEnd: 'drop', drawOrder: 3 }),
+    ];
+  }
+
+  if (ch === 'ㅙ') {
+    const hY = isSolo ? 0.68 : hasJong ? 0.88 : 0.70;
+    const tY = isSolo ? 0.44 : hasJong ? 0.65 : 0.52;
+    const tX = isSolo ? 0.28 : 0.24;
+    const hEnd = isSolo ? 0.54 : 0.57;
+    const v1 = isSolo ? 0.68 : 0.71;
+    const v2 = isSolo ? 0.89 : 0.94;
+    const rTickY = isSolo ? 0.48 : hasJong ? 0.44 : 0.44;
+    return [
+      lineStroke('hTick', 'v', tX, tY, tX, hY, { weight: 0.92, capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+      lineStroke('hStem', 'h', xHLeft, hY, hEnd, hY, { weight: 0.92, capStart: 'beak', capEnd: 'drop', drawOrder: 1 }),
+      lineStroke('vStem', 'v', v1, yVTop, v1, yVBot, { weight: 0.92, capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+      lineStroke('vTick', 'h', v1, rTickY, v2, rTickY, { weight: 0.86, capStart: 'none', capEnd: 'none', drawOrder: 3 }),
+      lineStroke('vStem2', 'v', v2, yVTop, v2, yVBot, { weight: 0.92, capStart: 'beak', capEnd: 'cut', drawOrder: 4 }),
+    ];
+  }
+
+  if (ch === 'ㅚ') {
+    const hY = isSolo ? 0.68 : hasJong ? 0.88 : 0.70;
+    const tY = isSolo ? 0.44 : hasJong ? 0.65 : 0.52;
+    const tX = isSolo ? 0.36 : 0.31;
+    const hEnd = isSolo ? 0.68 : 0.69;
+    const vX = isSolo ? 0.82 : 0.84;
+    return [
+      lineStroke('hTick', 'v', tX, tY, tX, hY, { capStart: 'beak', capEnd: 'none', drawOrder: 0 }),
+      lineStroke('hStem', 'h', xHLeft, hY, hEnd, hY, { capStart: 'beak', capEnd: 'drop', drawOrder: 1 }),
+      lineStroke('vStem', 'v', vX, yVTop, vX, yVBot, { capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+    ];
+  }
+
+  if (ch === 'ㅝ') {
+    // ㅓ's inward tick sits safely BELOW ㅜ's horizontal bar and RIGHT of ㅜ's downward leg!
+    const hY = isSolo ? 0.42 : hasJong ? 0.69 : 0.55;
+    const legBot = isSolo ? 0.84 : hasJong ? 0.99 : 0.95;
+    const legX = isSolo ? 0.31 : 0.28;
+    const hEnd = isSolo ? 0.63 : 0.65;
+    const vX = isSolo ? 0.82 : 0.82;
+    const inTickY = isSolo ? 0.64 : hasJong ? 0.88 : 0.73;
+    const inTickL = isSolo ? 0.52 : 0.51;
+    return [
+      lineStroke('hStem', 'h', xHLeft, hY, hEnd, hY, { capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+      lineStroke('hTick', 'v', legX, hY, legX, legBot, { capStart: 'none', capEnd: 'cut', drawOrder: 1 }),
+      lineStroke('vTick', 'h', inTickL, inTickY, vX, inTickY, { capStart: 'beak', capEnd: 'none', drawOrder: 2 }),
+      lineStroke('vStem', 'v', vX, yVTop, vX, yVBot, { capStart: 'beak', capEnd: 'cut', drawOrder: 3 }),
+    ];
+  }
+
+  if (ch === 'ㅞ') {
+    // High-density stress case (뷁, 쮏, 휄): crisp channels between ㅜ leg, ㅔ inward tick, and twin stems!
+    const hY = isSolo ? 0.42 : hasJong ? 0.69 : 0.54;
+    const legBot = isSolo ? 0.84 : hasJong ? 0.99 : 0.95;
+    const legX = isSolo ? 0.26 : 0.24;
+    const hEnd = isSolo ? 0.54 : 0.56;
+    const v1 = isSolo ? 0.70 : 0.71;
+    const v2 = isSolo ? 0.90 : 0.94;
+    const inTickY = isSolo ? 0.64 : hasJong ? 0.88 : 0.72;
+    const inTickL = isSolo ? 0.45 : 0.47;
+    return [
+      lineStroke('hStem', 'h', xHLeft, hY, hEnd, hY, { weight: 0.90, capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+      lineStroke('hTick', 'v', legX, hY, legX, legBot, { weight: 0.90, capStart: 'none', capEnd: 'cut', drawOrder: 1 }),
+      lineStroke('vTick', 'h', inTickL, inTickY, v1, inTickY, { weight: 0.86, capStart: 'beak', capEnd: 'none', drawOrder: 2 }),
+      lineStroke('vStem', 'v', v1, yVTop, v1, yVBot, { weight: 0.90, capStart: 'beak', capEnd: 'cut', drawOrder: 3 }),
+      lineStroke('vStem2', 'v', v2, yVTop, v2, yVBot, { weight: 0.90, capStart: 'beak', capEnd: 'cut', drawOrder: 4 }),
+    ];
+  }
+
+  if (ch === 'ㅟ') {
+    const hY = isSolo ? 0.42 : hasJong ? 0.69 : 0.55;
+    const legBot = isSolo ? 0.84 : hasJong ? 0.99 : 0.95;
+    const legX = isSolo ? 0.34 : 0.30;
+    const hEnd = isSolo ? 0.68 : 0.69;
+    const vX = isSolo ? 0.82 : 0.84;
+    return [
+      lineStroke('hStem', 'h', xHLeft, hY, hEnd, hY, { capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+      lineStroke('hTick', 'v', legX, hY, legX, legBot, { capStart: 'none', capEnd: 'cut', drawOrder: 1 }),
+      lineStroke('vStem', 'v', vX, yVTop, vX, yVBot, { capStart: 'beak', capEnd: 'cut', drawOrder: 2 }),
+    ];
+  }
+
+  if (ch === 'ㅢ') {
+    // ㅡ terminates cleanly before ㅣ with generous optical air gap
+    const hY = isSolo ? 0.56 : hasJong ? 0.82 : 0.69;
+    const hEnd = isSolo ? 0.68 : 0.70;
+    const vX = isSolo ? 0.84 : 0.85;
+    return [
+      lineStroke('hStem', 'h', xHLeft, hY, hEnd, hY, { capStart: 'beak', capEnd: 'drop', drawOrder: 0 }),
+      lineStroke('vStem', 'v', vX, yVTop, vX, yVBot, { capStart: 'beak', capEnd: 'cut', drawOrder: 1 }),
+    ];
+  }
+
+  return [];
+}
+
+/**
+ * Minimal calligraphic stroke glyphs for punctuation and HUD digits (zero system fonts!).
+ */
+function getSymbolStrokes(ch) {
+  switch (ch) {
+    case ',':
+      return [
+        curveStroke('comma', 'diag',
+          [0.44, 0.72], [0.46, 0.80], [0.42, 0.90], [0.30, 0.96],
+          { weight: 1.05, capStart: 'drop', capEnd: 'taper', drawOrder: 0 }
+        ),
+      ];
+    case '.':
+      return [
+        lineStroke('dot', 'tick', 0.48, 0.80, 0.50, 0.87, { weight: 1.1, capStart: 'drop', capEnd: 'drop' }),
+      ];
+    case '·':
+      return [
+        lineStroke('middot', 'tick', 0.50, 0.46, 0.50, 0.54, { weight: 1.05, capStart: 'drop', capEnd: 'drop' }),
+      ];
+    case ':':
+      return [
+        lineStroke('dot1', 'tick', 0.50, 0.34, 0.50, 0.41, { weight: 1.0, capStart: 'drop', capEnd: 'drop' }),
+        lineStroke('dot2', 'tick', 0.50, 0.68, 0.50, 0.75, { weight: 1.0, capStart: 'drop', capEnd: 'drop' }),
+      ];
+    case '/':
+      return [
+        lineStroke('slash', 'diag', 0.70, 0.14, 0.30, 0.88, { weight: 0.85, capStart: 'cut', capEnd: 'cut' }),
+      ];
+    case '-':
+    case '—':
+      return [
+        lineStroke('dash', 'h', 0.18, 0.52, 0.82, 0.52, { weight: 0.85, capStart: 'cut', capEnd: 'drop' }),
+      ];
+    case '?':
+      return [
+        curveStroke('qTop', 'curve', [0.28, 0.28], [0.28, 0.10], [0.74, 0.10], [0.72, 0.32], { weight: 0.9 }),
+        curveStroke('qMid', 'curve', [0.72, 0.32], [0.70, 0.48], [0.50, 0.48], [0.50, 0.64], { weight: 0.9 }),
+        lineStroke('qDot', 'tick', 0.50, 0.78, 0.50, 0.85, { weight: 1.0, capStart: 'drop', capEnd: 'drop' }),
+      ];
+    case '!':
+      return [
+        lineStroke('exBar', 'v', 0.50, 0.14, 0.50, 0.64, { weight: 0.95, capStart: 'beak', capEnd: 'taper' }),
+        lineStroke('exDot', 'tick', 0.50, 0.78, 0.50, 0.85, { weight: 1.0, capStart: 'drop', capEnd: 'drop' }),
+      ];
+    // Digits 0-9 for HUD timecode and specimen labels
+    case '0':
+      return [ringStroke('d0', 0.50, 0.52, 0.28, 0.36, { weight: 0.86 })];
+    case '1':
+      return [
+        lineStroke('d1a', 'diag', 0.34, 0.26, 0.52, 0.16, { weight: 0.82, capStart: 'cut', capEnd: 'none' }),
+        lineStroke('d1b', 'v', 0.52, 0.16, 0.52, 0.88, { weight: 0.92, capStart: 'none', capEnd: 'cut' }),
+      ];
+    case '2':
+      return [
+        curveStroke('d2a', 'curve', [0.24, 0.30], [0.28, 0.12], [0.76, 0.12], [0.74, 0.34], { weight: 0.86 }),
+        curveStroke('d2b', 'diag', [0.74, 0.34], [0.72, 0.50], [0.40, 0.70], [0.24, 0.86], { weight: 0.86, capStart: 'none' }),
+        lineStroke('d2c', 'h', 0.24, 0.86, 0.78, 0.86, { weight: 0.86, capStart: 'none', capEnd: 'drop' }),
+      ];
+    case '3':
+      return [
+        curveStroke('d3a', 'curve', [0.26, 0.24], [0.36, 0.12], [0.74, 0.14], [0.72, 0.34], { weight: 0.86 }),
+        curveStroke('d3b', 'curve', [0.72, 0.34], [0.70, 0.48], [0.52, 0.50], [0.42, 0.50], { weight: 0.84, capStart: 'none' }),
+        curveStroke('d3c', 'curve', [0.42, 0.50], [0.74, 0.50], [0.78, 0.86], [0.46, 0.88], { weight: 0.86, capStart: 'none' }),
+        curveStroke('d3d', 'curve', [0.46, 0.88], [0.34, 0.88], [0.26, 0.82], [0.24, 0.76], { weight: 0.84, capStart: 'none' }),
+      ];
+    case '4':
+      return [
+        lineStroke('d4a', 'diag', 0.62, 0.16, 0.20, 0.66, { weight: 0.86, capStart: 'cut', capEnd: 'none' }),
+        lineStroke('d4b', 'h', 0.20, 0.66, 0.82, 0.66, { weight: 0.84, capStart: 'none', capEnd: 'drop' }),
+        lineStroke('d4c', 'v', 0.62, 0.16, 0.62, 0.88, { weight: 0.90, capStart: 'none', capEnd: 'cut' }),
+      ];
+    case '5':
+      return [
+        lineStroke('d5a', 'h', 0.74, 0.17, 0.28, 0.17, { weight: 0.84, capStart: 'cut', capEnd: 'none' }),
+        lineStroke('d5b', 'v', 0.28, 0.17, 0.26, 0.48, { weight: 0.86, capStart: 'none', capEnd: 'none' }),
+        curveStroke('d5c', 'curve', [0.26, 0.48], [0.44, 0.40], [0.78, 0.46], [0.75, 0.68], { weight: 0.88, capStart: 'none' }),
+        curveStroke('d5d', 'curve', [0.75, 0.68], [0.72, 0.88], [0.36, 0.92], [0.24, 0.78], { weight: 0.86, capStart: 'none' }),
+      ];
+    case '6':
+      return [
+        curveStroke('d6a', 'curve', [0.68, 0.18], [0.34, 0.18], [0.22, 0.44], [0.24, 0.68], { weight: 0.88 }),
+        ringStroke('d6b', 0.50, 0.68, 0.25, 0.20, { weight: 0.84 }),
+      ];
+    case '7':
+      return [
+        lineStroke('d7a', 'h', 0.22, 0.18, 0.78, 0.18, { weight: 0.86, capStart: 'beak', capEnd: 'cut' }),
+        curveStroke('d7b', 'diag', [0.78, 0.18], [0.64, 0.42], [0.48, 0.66], [0.40, 0.88], { weight: 0.90, capStart: 'none', capEnd: 'taper' }),
+      ];
+    case '8':
+      return [
+        ringStroke('d8a', 0.50, 0.34, 0.22, 0.18, { weight: 0.82 }),
+        ringStroke('d8b', 0.50, 0.69, 0.26, 0.20, { weight: 0.84 }),
+      ];
+    case '9':
+      return [
+        ringStroke('d9a', 0.50, 0.36, 0.25, 0.20, { weight: 0.84 }),
+        curveStroke('d9b', 'curve', [0.75, 0.36], [0.76, 0.64], [0.58, 0.86], [0.30, 0.86], { weight: 0.88, capStart: 'none' }),
+      ];
+    default:
+      return [];
+  }
+}
+
+/**
+ * Builds complete structured glyph data (grouped by jamo component!) for any character.
+ * Returns { info, layout, parts: [{ role: 'cho'|'jung'|'jong'|'solo'|'symbol', ch, box, strokes }] }
+ */
+function buildGlyph(ch) {
+  const info = decomposeChar(ch);
+  if (info.kind === 'space' || info.kind === 'empty') {
+    return { info, layout: null, parts: [] };
+  }
+
+  if (info.kind === 'syllable') {
+    const layout = computeSyllableLayout(info);
+    const parts = [];
+
+    const choStrokes = mapStrokesToBox(
+      getConsonantStrokes(info.cho, layout.beol),
+      layout.choBox,
+      layout.choWeight
+    );
+    parts.push({ role: 'cho', ch: info.cho, box: layout.choBox, strokes: choStrokes });
+
+    const jungStrokes = mapStrokesToBox(
+      getVowelStrokes(info.jung, layout.beol),
+      layout.jungBox,
+      layout.jungWeight
+    );
+    parts.push({ role: 'jung', ch: info.jung, box: layout.jungBox, strokes: jungStrokes });
+
+    if (info.hasJong) {
+      const jongCtx = info.isDoubleJong ? 'J2' : 'J1';
+      const jongStrokes = mapStrokesToBox(
+        getConsonantStrokes(info.jong, jongCtx),
+        layout.jongBox,
+        layout.jongWeight
+      );
+      parts.push({ role: 'jong', ch: info.jong, box: layout.jongBox, strokes: jongStrokes });
+    }
+
+    return { info, layout, parts };
+  }
+
+  if (info.kind === 'jamo') {
+    const box = { x: 0.12, y: 0.12, w: 0.76, h: 0.76 };
+    let raw;
+    if (info.jamoRole === 'vowel') {
+      raw = getVowelStrokes(info.ch, 'solo');
+    } else {
+      raw = getConsonantStrokes(info.ch, 'solo');
+    }
+    const strokes = mapStrokesToBox(raw, box, 1.0);
+    return {
+      info,
+      layout: { beol: 'solo', soloBox: box },
+      parts: [{ role: 'solo', ch: info.ch, box, strokes }],
+    };
+  }
+
+  // Punctuation / digits
+  const box = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+  const strokes = mapStrokesToBox(getSymbolStrokes(ch), box, 1.0);
+  return {
+    info,
+    layout: { beol: 'symbol', soloBox: box },
+    parts: [{ role: 'symbol', ch, box, strokes }],
+  };
+}
+
+// ---- stroke-renderer.js ----
+// Calligraphic variable-width ribbon & dewdrop-terminal Canvas 2D stroke renderer
+// Implements the visual voice of "낱자체":
+// - Flat-nib vertical/horizontal weight contrast (1.0 : 0.60)
+// - Subtle sculpted entry beak (돌기/부리)
+// - Raindrop/dewdrop terminal swell (방울 맺음) echoing falling night letters
+// - Modulated calligraphic oval for ㅇ (thick vertical flanks, thin crown/base)
+// - Exact de Casteljau trim for smooth stroke drawing animations
+
+function evalCubic(pts, t) {
+  const mt = 1 - t;
+  const mt2 = mt * mt;
+  const t2 = t * t;
+  const a = mt2 * mt;
+  const b = 3 * mt2 * t;
+  const c = 3 * mt * t2;
+  const d = t2 * t;
+  return [
+    a * pts[0][0] + b * pts[1][0] + c * pts[2][0] + d * pts[3][0],
+    a * pts[0][1] + b * pts[1][1] + c * pts[2][1] + d * pts[3][1],
+  ];
+}
+
+function evalCubicDeriv(pts, t) {
+  const mt = 1 - t;
+  const a = 3 * mt * mt;
+  const b = 6 * mt * t;
+  const c = 3 * t * t;
+  return [
+    a * (pts[1][0] - pts[0][0]) + b * (pts[2][0] - pts[1][0]) + c * (pts[3][0] - pts[2][0]),
+    a * (pts[1][1] - pts[0][1]) + b * (pts[2][1] - pts[1][1]) + c * (pts[3][1] - pts[2][1]),
+  ];
+}
+
+// Subdivide cubic Bezier to sub-interval [0, t]
+function splitCubicLeft(pts, t) {
+  const lerpP = (p, q) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const p01 = lerpP(pts[0], pts[1]);
+  const p12 = lerpP(pts[1], pts[2]);
+  const p23 = lerpP(pts[2], pts[3]);
+  const p012 = lerpP(p01, p12);
+  const p123 = lerpP(p12, p23);
+  const p0123 = lerpP(p012, p123);
+  return [pts[0], p01, p012, p0123];
+}
+
+// Subdivide cubic Bezier to sub-interval [t0, t1]
+function sliceCubic(pts, t0, t1) {
+  if (t0 <= 0.0001 && t1 >= 0.9999) return pts;
+  const left = splitCubicLeft(pts, Math.min(1, Math.max(0.001, t1)));
+  if (t0 <= 0.0001) return left;
+  const u = t0 / Math.max(0.001, t1);
+  // Reverse left, split from right, reverse back
+  const rev = [left[3], left[2], left[1], left[0]];
+  const rightRev = splitCubicLeft(rev, 1 - u);
+  return [rightRev[3], rightRev[2], rightRev[1], rightRev[0]];
+}
+
+// Check if a cubic is effectively a straight line
+function isNearlyStraight(pts) {
+  const dx = pts[3][0] - pts[0][0];
+  const dy = pts[3][1] - pts[0][1];
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-6) return true;
+  const dist1 = Math.abs((pts[1][0] - pts[0][0]) * dy - (pts[1][1] - pts[0][1]) * dx) / len;
+  const dist2 = Math.abs((pts[2][0] - pts[0][0]) * dy - (pts[2][1] - pts[0][1]) * dx) / len;
+  return dist1 < 0.003 && dist2 < 0.003;
+}
+
+/**
+ * Draws a single calligraphic cubic curve stroke in pixel coordinates.
+ */
+function drawCurveStroke(ctx, stroke, ox, oy, size, baseWidth, trimStart = 0, trimEnd = 1) {
+  if (trimEnd - trimStart <= 0.002) return;
+
+  const rawPts = sliceCubic(stroke.pts, trimStart, trimEnd);
+  const pts = rawPts.map(([px, py]) => [ox + px * size, oy + py * size]);
+
+  const chord = Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]);
+  if (chord < 0.35) return;
+
+  const straight = isNearlyStraight(rawPts);
+  const steps = straight ? 8 : 16;
+
+  const leftEdge = [];
+  const rightEdge = [];
+
+  const capStart = trimStart > 0.02 ? 'cut' : (stroke.capStart || 'cut');
+  const capEnd = trimEnd < 0.98 ? 'cut' : (stroke.capEnd || 'cut');
+
+  // Precompute tangent angles and half-widths along the curve
+  let lastUx = 1;
+  let lastUy = 0;
+
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const [x, y] = evalCubic(pts, u);
+    let [dx, dy] = evalCubicDeriv(pts, u);
+    let dlen = Math.hypot(dx, dy);
+    if (dlen < 1e-4) {
+      dx = pts[3][0] - pts[0][0];
+      dy = pts[3][1] - pts[0][1];
+      dlen = Math.hypot(dx, dy);
+    }
+    const ux = dlen > 1e-4 ? dx / dlen : lastUx;
+    const uy = dlen > 1e-4 ? dy / dlen : lastUy;
+    lastUx = ux;
+    lastUy = uy;
+    const nx = -uy;
+    const ny = ux;
+
+    // Flat-nib calligraphic orientation contrast:
+    // Vertical strokes (|uy|=1) = full 1.00 weight; horizontal strokes (|uy|=0) = 0.60 weight
+    let orientMod = 0.60 + 0.40 * Math.abs(uy);
+    if (stroke.role === 'tick') {
+      orientMod = 0.92;
+    }
+
+    // Longitudinal calligraphic waist & terminal profile
+    let envL = 1.0;
+    let envR = 1.0;
+
+    // Subtle mid-stroke poetic waist (slight ink tension)
+    const waist = 1.0 - 0.06 * Math.sin(Math.PI * u);
+    envL *= waist;
+    envR *= waist;
+
+    // Sculpted entry beak (돌기/부리)
+    if (capStart === 'beak' && u < 0.22) {
+      const k = 1 - u / 0.22;
+      const k2 = k * k;
+      // Asymmetric calligraphic nib entry flare
+      envL *= 1.0 + 0.28 * k2;
+      envR *= 1.0 + 0.08 * k2;
+    } else if (capStart === 'drop' && u < 0.30) {
+      const k = 1 - u / 0.30;
+      const swell = 1.0 + 0.22 * Math.sin(k * Math.PI * 0.8);
+      envL *= swell;
+      envR *= swell;
+    }
+
+    // Exit terminal personality
+    if (capEnd === 'drop' && u > 0.72) {
+      const k = (u - 0.72) / 0.28;
+      // Gentle raindrop swell peaking around k=0.65, softly rounding at tip
+      const swell = 1.0 + 0.24 * Math.sin(k * Math.PI * 0.85) - (k > 0.85 ? (k - 0.85) * 1.1 : 0);
+      envL *= Math.max(0.45, swell);
+      envR *= Math.max(0.45, swell);
+    } else if (capEnd === 'taper' && u > 0.48) {
+      const k = (u - 0.48) / 0.52;
+      const taper = 1.0 - 0.68 * (k * k);
+      envL *= Math.max(0.24, taper);
+      envR *= Math.max(0.24, taper);
+    }
+
+    const hw = 0.5 * baseWidth * stroke.weight * orientMod;
+    // Flush orthogonal corner overlap for joined 'none' caps (eliminates step seams at monumental scale!)
+    let ext = 0;
+    const joinOverhang = stroke.role === 'h'
+      ? 0.5 * baseWidth * stroke.weight * 0.94
+      : 0.5 * baseWidth * stroke.weight * 0.54;
+    if (i === 0 && capStart === 'beak') ext = -hw * 0.24;
+    if (i === 0 && capStart === 'none') ext = -joinOverhang;
+    if (i === steps && capEnd === 'none') ext = joinOverhang;
+
+    const px = x + ux * ext;
+    const py = y + uy * ext;
+
+    // Slight slanted pen-cut offset at endpoints
+    let slantL = 0;
+    let slantR = 0;
+    if (i === 0 && (capStart === 'beak' || capStart === 'cut')) {
+      slantL = -hw * 0.28;
+      slantR = hw * 0.14;
+    } else if (i === steps && capEnd === 'cut') {
+      slantL = hw * 0.16;
+      slantR = -hw * 0.16;
+    }
+
+    leftEdge.push([px + nx * hw * envL + ux * slantL, py + ny * hw * envL + uy * slantL]);
+    rightEdge.push([px - nx * hw * envR + ux * slantR, py - ny * hw * envR + uy * slantR]);
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(leftEdge[0][0], leftEdge[0][1]);
+  for (let i = 1; i < leftEdge.length; i++) {
+    ctx.lineTo(leftEdge[i][0], leftEdge[i][1]);
+  }
+
+  // Smooth rounded dewdrop cap at end if capEnd === 'drop'
+  if (capEnd === 'drop') {
+    const endL = leftEdge[leftEdge.length - 1];
+    const endR = rightEdge[rightEdge.length - 1];
+    const midX = (endL[0] + endR[0]) * 0.5 + lastUx * baseWidth * stroke.weight * 0.34;
+    const midY = (endL[1] + endR[1]) * 0.5 + lastUy * baseWidth * stroke.weight * 0.34;
+    ctx.quadraticCurveTo(midX, midY, endR[0], endR[1]);
+  } else {
+    ctx.lineTo(rightEdge[rightEdge.length - 1][0], rightEdge[rightEdge.length - 1][1]);
+  }
+
+  for (let i = rightEdge.length - 2; i >= 0; i--) {
+    ctx.lineTo(rightEdge[i][0], rightEdge[i][1]);
+  }
+
+  // Smooth rounded drop cap at start if capStart === 'drop'
+  if (capStart === 'drop') {
+    const [dx0, dy0] = evalCubicDeriv(pts, 0);
+    const dl0 = Math.hypot(dx0, dy0) || 1;
+    const ux0 = dx0 / dl0;
+    const uy0 = dy0 / dl0;
+    const stL = leftEdge[0];
+    const stR = rightEdge[0];
+    const midX = (stL[0] + stR[0]) * 0.5 - ux0 * baseWidth * stroke.weight * 0.30;
+    const midY = (stL[1] + stR[1]) * 0.5 - uy0 * baseWidth * stroke.weight * 0.30;
+    ctx.quadraticCurveTo(midX, midY, stL[0], stL[1]);
+  }
+
+  ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * Draws a sculpted calligraphic modulated ring (ㅇ) with flat-nib stress contrast.
+ * Supports full closed ring (evenodd fill) or partial arc trim during draw-on.
+ */
+function drawRingStroke(ctx, stroke, ox, oy, size, baseWidth, trimStart = 0, trimEnd = 1) {
+  if (trimEnd - trimStart <= 0.002) return;
+
+  const cx = ox + stroke.cx * size;
+  const cy = oy + stroke.cy * size;
+  const rx = Math.max(0.5, stroke.rx * size);
+  const ry = Math.max(0.5, stroke.ry * size);
+
+  const fullW = baseWidth * stroke.weight;
+  const segs = 40;
+  const startAngle = -Math.PI * 0.5 + trimStart * Math.PI * 2;
+  const endAngle = -Math.PI * 0.5 + trimEnd * Math.PI * 2;
+  const isClosed = trimStart <= 0.002 && trimEnd >= 0.998;
+
+  // Calligraphic stress: vertical flanks (cos θ ≈ ±1) are thick; top/bottom (sin θ ≈ ±1) are thin
+  const stressTilt = 0.18; // ~10 degrees poetic calligraphic nib tilt
+
+  const outerPts = [];
+  const innerPts = [];
+
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const theta = startAngle + (endAngle - startAngle) * u;
+    const cosT = Math.cos(theta);
+    const sinT = Math.sin(theta);
+
+    // Point on centerline ellipse
+    const px = cx + rx * cosT;
+    const py = cy + ry * sinT;
+
+    // Outward unit normal of ellipse
+    let nx = cosT / rx;
+    let ny = sinT / ry;
+    const nlen = Math.hypot(nx, ny) || 1;
+    nx /= nlen;
+    ny /= nlen;
+
+    // Tangent angle modulation (vertical tangent -> thick, horizontal tangent -> thin)
+    const stress = Math.abs(Math.cos(theta - stressTilt));
+    const hw = 0.5 * fullW * (0.56 + 0.44 * stress);
+
+    // Clamp inner radius so small glyphs never self-intersect
+    const safeInnerHw = Math.min(hw, Math.min(rx, ry) * 0.62);
+
+    outerPts.push([px + nx * hw, py + ny * hw]);
+    innerPts.push([px - nx * safeInnerHw, py - ny * safeInnerHw]);
+  }
+
+  ctx.beginPath();
+  if (isClosed) {
+    ctx.moveTo(outerPts[0][0], outerPts[0][1]);
+    for (let i = 1; i < outerPts.length; i++) {
+      ctx.lineTo(outerPts[i][0], outerPts[i][1]);
+    }
+    ctx.closePath();
+
+    ctx.moveTo(innerPts[0][0], innerPts[0][1]);
+    for (let i = innerPts.length - 1; i >= 0; i--) {
+      ctx.lineTo(innerPts[i][0], innerPts[i][1]);
+    }
+    ctx.closePath();
+    ctx.fill('evenodd');
+  } else {
+    ctx.moveTo(outerPts[0][0], outerPts[0][1]);
+    for (let i = 1; i < outerPts.length; i++) {
+      ctx.lineTo(outerPts[i][0], outerPts[i][1]);
+    }
+    for (let i = innerPts.length - 1; i >= 0; i--) {
+      ctx.lineTo(innerPts[i][0], innerPts[i][1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+/**
+ * Draws a list of stroke objects inside the em-square [x, y, size, size].
+ *
+ * Options:
+ * - color: fillStyle string
+ * - alpha: opacity (0..1)
+ * - thicknessScale: stroke thickness multiplier (default 1.0)
+ * - trim: 0..1 progressive sequential stroke drawing (in calligraphic drawOrder!)
+ * - uniformTrim: 0..1 simultaneous trim on all strokes
+ * - rotation: radians around glyph center
+ * - scaleX / scaleY: scale around glyph center
+ */
+function drawStrokes(ctx, strokes, x, y, size, opts = {}) {
+  if (!strokes || strokes.length === 0) return;
+  const alpha = opts.alpha ?? 1.0;
+  if (alpha <= 0.002 || size <= 0.5) return;
+
+  const thicknessScale = opts.thicknessScale ?? 1.0;
+  // Optical small-size legibility boost (< 24px) + rich calligraphic stem thickness (~7.0% of em-square)
+  const smallBoost = size < 24 ? 1.15 : 1.0;
+  const baseWidth = Math.max(1.05, size * 0.070 * thicknessScale * smallBoost);
+
+  ctx.save();
+  if (opts.rotation || (opts.scaleX && opts.scaleX !== 1) || (opts.scaleY && opts.scaleY !== 1)) {
+    const cx = x + size * 0.5;
+    const cy = y + size * 0.5;
+    ctx.translate(cx, cy);
+    if (opts.rotation) ctx.rotate(opts.rotation);
+    if (opts.scaleX !== undefined || opts.scaleY !== undefined) {
+      ctx.scale(opts.scaleX ?? 1, opts.scaleY ?? 1);
+    }
+    ctx.translate(-cx, -cy);
+  }
+
+  ctx.globalAlpha *= alpha;
+  if (opts.color) ctx.fillStyle = opts.color;
+
+  const hasSeqTrim = opts.trim !== undefined && opts.trim < 0.999;
+  const uniformTrim = opts.uniformTrim ?? 1.0;
+
+  // Sort by drawOrder only when sequential trimming
+  const list = hasSeqTrim
+    ? [...strokes].sort((a, b) => (a.drawOrder ?? 0) - (b.drawOrder ?? 0))
+    : strokes;
+
+  const n = list.length;
+  for (let i = 0; i < n; i++) {
+    const s = list[i];
+    let tStart = 0;
+    let tEnd = uniformTrim;
+
+    if (hasSeqTrim) {
+      // Staggered overlapping draw-on so strokes flow fluidly like ink
+      const span = 1.0 / (n * 0.65 + 0.35);
+      const start = (i / Math.max(1, n)) * (1 - span);
+      const local = Math.max(0, Math.min(1, (opts.trim - start) / span));
+      tEnd = Math.min(tEnd, local);
+    }
+
+    if (s.alpha !== undefined) {
+      ctx.save();
+      ctx.globalAlpha *= s.alpha;
+    }
+
+    if (s.kind === 'ring') {
+      drawRingStroke(ctx, s, x, y, size, baseWidth, tStart, tEnd);
+    } else {
+      drawCurveStroke(ctx, s, x, y, size, baseWidth, tStart, tEnd);
+    }
+
+    if (s.alpha !== undefined) {
+      ctx.restore();
+    }
+  }
+
+  ctx.restore();
+}
+
+// Glyph cache for instant zero-allocation playback rendering
+const glyphCache = new Map();
+function getCachedGlyph(ch) {
+  let g = glyphCache.get(ch);
+  if (!g) {
+    g = buildGlyph(ch);
+    if (glyphCache.size > 4096) glyphCache.clear();
+    glyphCache.set(ch, g);
+  }
+  return g;
+}
+
+/**
+ * Draws a single character (any of 11,172 Hangul syllables, standalone jamo, or punctuation/digits).
+ * Supports per-part coloring via opts.partColors = { cho, jung, jong, solo }.
+ */
+function drawGlyph(ctx, ch, x, y, size, opts = {}) {
+  const glyph = getCachedGlyph(ch);
+  if (!glyph.parts || glyph.parts.length === 0) return;
+
+  if (opts.partColors || opts.partTransforms) {
+    for (const part of glyph.parts) {
+      const pColor = opts.partColors?.[part.role] ?? opts.color;
+      const pTrans = opts.partTransforms?.[part.role];
+      const dx = pTrans?.dx ?? 0;
+      const dy = pTrans?.dy ?? 0;
+      const pAlpha = (pTrans?.alpha ?? 1.0) * (opts.alpha ?? 1.0);
+      drawStrokes(ctx, part.strokes, x + dx, y + dy, size, {
+        ...opts,
+        color: pColor,
+        alpha: pAlpha,
+        rotation: pTrans?.rotation ?? opts.rotation,
+        scaleX: pTrans?.scaleX ?? opts.scaleX,
+        scaleY: pTrans?.scaleY ?? opts.scaleY,
+        trim: pTrans?.trim ?? opts.trim,
+      });
+    }
+  } else {
+    const allStrokes = glyph.parts.flatMap((p) => p.strokes);
+    drawStrokes(ctx, allStrokes, x, y, size, opts);
+  }
+}
+
+/**
+ * Computes advance width (in multiples of em size) for custom-drawn strings.
+ */
+function getCharAdvance(ch) {
+  if (ch === ' ') return 0.44;
+  if (ch === ',' || ch === '.' || ch === ':' || ch === '·') return 0.42;
+  if (ch === '/' || ch === '-' || ch === '—') return 0.56;
+  if (ch >= '0' && ch <= '9') return 0.64;
+  return 1.0;
+}
+
+/**
+ * Measures total pixel width of a string rendered in Natja-che.
+ */
+function measureText(text, size, tracking = 0.08) {
+  let total = 0;
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    total += getCharAdvance(chars[i]) * size;
+    if (i < chars.length - 1) total += tracking * size;
+  }
+  return total;
+}
+
+/**
+ * Draws a full line of text using 100% custom Natja-che strokes (zero fillText!).
+ */
+function drawTextLine(ctx, text, x, y, size, opts = {}) {
+  const tracking = opts.tracking ?? 0.08;
+  const align = opts.align ?? 'left';
+  const totalW = measureText(text, size, tracking);
+  let curX = align === 'center' ? x - totalW * 0.5 : align === 'right' ? x - totalW : x;
+  const topY = opts.baseline === 'middle' ? y - size * 0.5 : y;
+
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const adv = getCharAdvance(ch) * size;
+    if (ch !== ' ') {
+      // Center narrow punctuation/digits in their advance box
+      const glyphOffset = (adv - size) * 0.5;
+      const charColor = typeof opts.colorFn === 'function' ? opts.colorFn(ch, i) : opts.color;
+      drawGlyph(ctx, ch, curX + glyphOffset, topY, size, {
+        ...opts,
+        color: charColor,
+      });
+    }
+    curX += adv + tracking * size;
+  }
+}
+
+// ---- stroke-morph.js ----
+// Topological stroke-level Hangul jamo morph engine
+// Enables true stroke-by-stroke transformations:
+//   ㅁ ↔ ㅂ ↔ ㅍ  (4-stroke exact bijection: walls extend, roof sinks/rises, pillars slide!)
+//   ㄴ ↔ ㄷ ↔ ㅌ  (top and middle horizontal bars sprout directly from left stem)
+//   ㄷ ↔ ㅁ        (right wall drops down to seal the enclosure)
+//   ㄱ ↔ ㄷ        (vertical leg sweeps across while bottom bar unfurls)
+//   ㅅ ↔ ㅈ ↔ ㅊ  (roof bar unfurls across apex; dewdrop crown blooms above)
+//   ㅇ ↔ ㅎ        (ring descends as roof bar and dewdrop crown emerge above)
+//   ㅗ ↔ ㅜ / ㅗ ↔ ㅏ / ㅏ ↔ ㅓ ↔ ㅕ (vowel stroke rotations and tick splits)
+//   AND contextual Beol morphing (e.g., solo ㅂ → '밤' V1 ㅂ → '부' H0 ㅂ)
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+function easeInOutCubic(t) {
+  const x = Math.max(0, Math.min(1, t));
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+function easeOutQuint(t) {
+  const x = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - x, 5);
+}
+
+// Collapse a curve stroke to a zero-length point at either its start, end, or midpoint
+function collapseCurve(stroke, mode = 'start') {
+  let anchor;
+  if (mode === 'end') anchor = stroke.pts[3];
+  else if (mode === 'mid') {
+    anchor = [
+      (stroke.pts[0][0] + stroke.pts[3][0]) * 0.5,
+      (stroke.pts[0][1] + stroke.pts[3][1]) * 0.5,
+    ];
+  } else {
+    anchor = stroke.pts[0];
+  }
+  return {
+    ...stroke,
+    pts: [anchor, anchor, anchor, anchor],
+    weight: stroke.weight * 0.4,
+    alpha: 0,
+  };
+}
+
+function lerpCurveStroke(a, b, t) {
+  const pts = a.pts.map((p, i) => [
+    lerp(p[0], b.pts[i][0], t),
+    lerp(p[1], b.pts[i][1], t),
+  ]);
+  const alphaA = a.alpha ?? 1;
+  const alphaB = b.alpha ?? 1;
+  return {
+    id: b.id,
+    kind: 'curve',
+    role: t < 0.5 ? a.role : b.role,
+    pts,
+    weight: lerp(a.weight, b.weight, t),
+    capStart: t < 0.5 ? a.capStart : b.capStart,
+    capEnd: t < 0.5 ? a.capEnd : b.capEnd,
+    drawOrder: b.drawOrder ?? 0,
+    alpha: lerp(alphaA, alphaB, t),
+  };
+}
+
+function lerpRingStroke(a, b, t) {
+  return {
+    id: b.id,
+    kind: 'ring',
+    role: 'ring',
+    cx: lerp(a.cx, b.cx, t),
+    cy: lerp(a.cy, b.cy, t),
+    rx: lerp(a.rx, b.rx, t),
+    ry: lerp(a.ry, b.ry, t),
+    weight: lerp(a.weight, b.weight, t),
+    drawOrder: b.drawOrder ?? 0,
+    alpha: lerp(a.alpha ?? 1, b.alpha ?? 1, t),
+  };
+}
+
+// Explicit semantic pairing tables so keystroke morphs look sculptural & physical
+const PAIR_RULES = {
+  'ㅁ->ㅂ': [
+    ['leftV', 'leftV'],
+    ['rightV', 'rightV'],
+    ['topH', 'midH'],   // ㅁ's roof sinks into ㅂ's inner waist!
+    ['botH', 'botH'],
+  ],
+  'ㅂ->ㅁ': [
+    ['leftV', 'leftV'],
+    ['rightV', 'rightV'],
+    ['midH', 'topH'],   // ㅂ's inner waist rises to become ㅁ's roof while ears retract!
+    ['botH', 'botH'],
+  ],
+  'ㅂ->ㅍ': [
+    ['leftV', 'leftV'], // ㅂ's outer walls glide inward to become ㅍ's inner pillars!
+    ['rightV', 'rightV'],
+    ['midH', 'topH'],   // ㅂ's waist rises & widens into ㅍ's roof bar!
+    ['botH', 'botH'],   // ㅂ's base widens into ㅍ's floor bar!
+  ],
+  'ㅍ->ㅂ': [
+    ['leftV', 'leftV'],
+    ['rightV', 'rightV'],
+    ['topH', 'midH'],
+    ['botH', 'botH'],
+  ],
+  'ㅁ->ㅍ': [
+    ['leftV', 'leftV'],
+    ['rightV', 'rightV'],
+    ['topH', 'topH'],
+    ['botH', 'botH'],
+  ],
+  'ㅍ->ㅁ': [
+    ['leftV', 'leftV'],
+    ['rightV', 'rightV'],
+    ['topH', 'topH'],
+    ['botH', 'botH'],
+  ],
+  'ㄴ->ㄷ': [
+    ['leftV', 'leftV'],
+    ['botH', 'botH'],
+    [null, 'topH', 'start'], // top bar sprouts rightward out of top of leftV!
+  ],
+  'ㄷ->ㅌ': [
+    ['topH', 'topH'],
+    ['leftV', 'leftV'],
+    ['botH', 'botH'],
+    [null, 'midH', 'start'], // middle bar sprouts rightward from leftV!
+  ],
+  'ㄴ->ㅌ': [
+    ['leftV', 'leftV'],
+    ['botH', 'botH'],
+    [null, 'topH', 'start'],
+    [null, 'midH', 'start'],
+  ],
+  'ㄷ->ㅁ': [
+    ['topH', 'topH'],
+    ['leftV', 'leftV'],
+    ['botH', 'botH'],
+    [null, 'rightV', 'start'], // right wall drops down from top-right to close the box!
+  ],
+  'ㄱ->ㄷ': [
+    ['topH', 'topH'],
+    ['rightV', 'leftV'],     // right leg sweeps cleanly across to left vertical!
+    [null, 'botH', 'start'], // bottom bar unfurls rightward!
+  ],
+  'ㄱ->ㅋ': [
+    ['topH', 'topH'],
+    ['rightV', 'rightV'],
+    [null, 'midH', 'start'],
+  ],
+  'ㅅ->ㅈ': [
+    ['leftLeg', 'leftLeg'],
+    ['rightLeg', 'rightLeg'],
+    [null, 'topH', 'mid'],   // roof bar unfurls outward from apex!
+  ],
+  'ㅈ->ㅊ': [
+    ['topH', 'topH'],
+    ['leftLeg', 'leftLeg'],
+    ['rightLeg', 'rightLeg'],
+    [null, 'crown', 'end'],  // dewdrop crown rises out above topH!
+  ],
+  'ㅅ->ㅊ': [
+    ['leftLeg', 'leftLeg'],
+    ['rightLeg', 'rightLeg'],
+    [null, 'topH', 'mid'],
+    [null, 'crown', 'end'],
+  ],
+  'ㅇ->ㅎ': [
+    ['ring', 'ring'],
+    [null, 'topH', 'mid'],
+    [null, 'crown', 'end'],
+  ],
+  'ㅗ->ㅜ': [
+    ['hStem', 'hStem'],
+    ['tick1', 'tick1'],
+  ],
+  'ㅜ->ㅗ': [
+    ['hStem', 'hStem'],
+    ['tick1', 'tick1'],
+  ],
+  'ㅗ->ㅏ': [
+    ['hStem', 'vStem'],  // horizontal bar pivots 90° into vertical stem!
+    ['tick1', 'tick1'],  // upward tick pivots 90° into rightward tick!
+  ],
+  'ㅏ->ㅓ': [
+    ['vStem', 'vStem'],
+    ['tick1', 'tick1'],
+  ],
+  'ㅏ->ㅕ': [
+    ['vStem', 'vStem'],
+    ['tick1', 'tick1'],
+    [null, 'tick2', 'end'],
+  ],
+};
+
+function getRawJamoStrokes(ch, ctx = 'solo', box = null, weight = 1.0) {
+  const isVowel = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'.includes(ch);
+  const raw = isVowel ? getVowelStrokes(ch, ctx) : getConsonantStrokes(ch, ctx);
+  if (!box) return raw.map((s) => ({ ...s, weight: s.weight * weight }));
+  return mapStrokesToBox(raw, box, weight);
+}
+
+/**
+ * Morphs topologically from jamo A (in boxA/ctxA) to jamo B (in boxB/ctxB) at progress t ∈ [0, 1].
+ * Returns an interpolated Stroke[] ready for drawStrokes().
+ */
+function morphJamo(specA, specB, rawT) {
+  const t = easeInOutCubic(rawT);
+  const strokesA = getRawJamoStrokes(specA.ch, specA.ctx ?? 'solo', specA.box ?? null, specA.weight ?? 1.0);
+  const strokesB = getRawJamoStrokes(specB.ch, specB.ctx ?? 'solo', specB.box ?? null, specB.weight ?? 1.0);
+
+  if (t <= 0.001) return strokesA;
+  if (t >= 0.999) return strokesB;
+
+  const mapA = new Map(strokesA.map((s) => [s.id, s]));
+  const mapB = new Map(strokesB.map((s) => [s.id, s]));
+
+  const key = `${specA.ch}->${specB.ch}`;
+  const rules = PAIR_RULES[key];
+  const out = [];
+
+  if (rules) {
+    for (const [idA, idB, collapseMode] of rules) {
+      const sA = idA ? mapA.get(idA) : null;
+      const sB = idB ? mapB.get(idB) : null;
+
+      if (sA && sB) {
+        if (sA.kind === 'ring' && sB.kind === 'ring') {
+          out.push(lerpRingStroke(sA, sB, t));
+        } else if (sA.kind === 'curve' && sB.kind === 'curve') {
+          out.push(lerpCurveStroke(sA, sB, t));
+        }
+      } else if (!sA && sB && sB.kind === 'curve') {
+        // Sprout new stroke cleanly from collapseMode anchor!
+        const collapsed = collapseCurve(sB, collapseMode || 'start');
+        const growT = Math.max(0, Math.min(1, (t - 0.15) / 0.85));
+        if (growT > 0.01) {
+          const interp = lerpCurveStroke(collapsed, sB, easeOutQuint(growT));
+          interp.alpha = Math.min(1, growT * 1.8);
+          out.push(interp);
+        }
+      } else if (sA && !sB && sA.kind === 'curve') {
+        // Retract disappearing stroke into its anchor
+        const collapsed = collapseCurve(sA, collapseMode || 'start');
+        const shrinkT = Math.max(0, Math.min(1, t / 0.85));
+        if (shrinkT < 0.99) {
+          const interp = lerpCurveStroke(sA, collapsed, shrinkT);
+          interp.alpha = Math.max(0, 1 - shrinkT * 1.4);
+          out.push(interp);
+        }
+      }
+    }
+    return out;
+  }
+
+  // Fallback: match by identical stroke ID (works great for contextual morphing like '밤' ㅂ -> '부' ㅂ!)
+  const usedB = new Set();
+  for (const sA of strokesA) {
+    const sB = mapB.get(sA.id);
+    if (sB && sA.kind === sB.kind) {
+      usedB.add(sB.id);
+      if (sA.kind === 'ring') out.push(lerpRingStroke(sA, sB, t));
+      else out.push(lerpCurveStroke(sA, sB, t));
+    } else if (sA.kind === 'curve') {
+      const c = collapseCurve(sA, 'mid');
+      const interp = lerpCurveStroke(sA, c, t);
+      interp.alpha = Math.max(0, 1 - t * 1.6);
+      out.push(interp);
+    } else if (sA.kind === 'ring') {
+      out.push({ ...sA, alpha: Math.max(0, 1 - t * 1.6) });
+    }
+  }
+  for (const sB of strokesB) {
+    if (usedB.has(sB.id)) continue;
+    if (sB.kind === 'curve') {
+      const c = collapseCurve(sB, 'mid');
+      const interp = lerpCurveStroke(c, sB, t);
+      interp.alpha = Math.min(1, Math.max(0, (t - 0.2) * 1.6));
+      out.push(interp);
+    } else if (sB.kind === 'ring') {
+      out.push({ ...sB, alpha: Math.min(1, Math.max(0, (t - 0.2) * 1.6)) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Convenience for multi-stage morph chains, e.g.:
+ *   morphChain([{ ch: 'ㅁ' }, { ch: 'ㅂ' }, { ch: 'ㅍ' }, { ch: 'ㅂ' }], progress0to1)
+ */
+function morphChain(stages, u) {
+  const clamped = Math.max(0, Math.min(1, u));
+  const segCount = stages.length - 1;
+  const scaled = clamped * segCount;
+  const idx = Math.min(segCount - 1, Math.floor(scaled));
+  const localT = scaled - idx;
+  return morphJamo(stages[idx], stages[idx + 1], localT);
+}
+
+// ---- audio-engine.js ----
+// Deterministic WebAudio procedural soundtrack for "낱자로 내리는 밤"
+// 80 BPM | 0.75s per beat | 3.0s per bar | 20 bars = 60.0s exact
+// Synthesizes:
+//   - Felt piano (soft hammer noise + warm lowpassed harmonics)
+//   - Night raindrop kalimba/celesta plucks (beat-synced to falling jamo & morphs)
+//   - Bowed cello nocturnal drone
+//   - Dawn harmonic shimmer pad (blooms at Bar 17 / 51.0s "아침")
+//   - Algorithmic stereo hall convolver reverb (zero external audio files)
+const BPM = 80;
+const BEAT_SEC = 60 / BPM;     // 0.75s
+const BAR_SEC = BEAT_SEC * 4;  // 3.0s
+const DURATION = 60.0;         // 20 bars
+const SUBDIV = 4;                     // 16th-note resolution
+const STEP_SEC = BEAT_SEC / SUBDIV;   // 0.1875s
+const TOTAL_STEPS = Math.round(DURATION / STEP_SEC); // 320 steps
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+// 20-bar chord progression: nocturnal D minor 9 -> suspended breath -> radiant D major 9 dawn!
+const BAR_CHORDS = [
+  // Act I: 밤은 낱자로 내린다 (0-12s)
+  { root: 38, notes: [50, 57, 60, 64, 65], mood: 'night' }, // Bar 0: Dm9
+  { root: 46, notes: [46, 53, 57, 60, 62], mood: 'night' }, // Bar 1: Bbmaj9
+  { root: 43, notes: [43, 50, 53, 57, 58], mood: 'night' }, // Bar 2: Gm9
+  { root: 45, notes: [45, 52, 55, 57, 62], mood: 'night' }, // Bar 3: A7sus4
+  // Act II: 지붕에 ㅂ, 창틀에 ㅏ, 네 어깨에 ㅁ (12-24s)
+  { root: 38, notes: [50, 57, 62, 65, 69], mood: 'scene' }, // Bar 4: Dm(add9)
+  { root: 41, notes: [48, 53, 57, 60, 64], mood: 'scene' }, // Bar 5: Fmaj7
+  { root: 46, notes: [46, 53, 57, 62, 65], mood: 'scene' }, // Bar 6: Bbmaj7
+  { root: 45, notes: [45, 52, 55, 60, 62], mood: 'scene' }, // Bar 7: Am7(11)
+  // Act III: 흩어진 것들은 서로를 부르고 (24-36s)
+  { root: 43, notes: [43, 50, 55, 58, 62], mood: 'call' },  // Bar 8: Gm9 (morphs!)
+  { root: 48, notes: [48, 55, 58, 62, 64], mood: 'call' },  // Bar 9: C9
+  { root: 41, notes: [48, 53, 57, 60, 64], mood: 'call' },  // Bar 10: Fmaj7
+  { root: 45, notes: [45, 52, 57, 61, 64], mood: 'call' },  // Bar 11: A7
+  // Act IV: 부르다 보면 말이 된다 (36-48s)
+  { root: 46, notes: [46, 53, 57, 62, 65], mood: 'word' },  // Bar 12: Bbmaj7
+  { root: 48, notes: [48, 55, 60, 62, 64], mood: 'word' },  // Bar 13: Cadd9
+  { root: 38, notes: [50, 57, 60, 64, 65], mood: 'word' },  // Bar 14: Dm9
+  { root: 43, notes: [43, 50, 55, 58, 62], mood: 'word' },  // Bar 15: Gm9
+  // Act V: 말이 되면, 아침 (48-60s)
+  { root: 45, notes: [45, 52, 57, 62, 64], mood: 'breath' },// Bar 16: Asus4 (comma pause!)
+  { root: 38, notes: [50, 57, 61, 64, 66], mood: 'dawn' },  // Bar 17 (51s!): Dmaj9 RADIANT DAWN
+  { root: 43, notes: [43, 50, 57, 59, 66], mood: 'dawn' },  // Bar 18: Gmaj9
+  { root: 38, notes: [50, 57, 62, 64, 66], mood: 'dawn' },  // Bar 19: Dadd9 (final peace)
+];
+
+// Deterministic step score generator (returns events to trigger at a given 16th-note step)
+function getEventsForStep(step) {
+  const events = [];
+  const bar = Math.floor(step / 16);
+  const stepInBar = step % 16;
+  const beatInBar = Math.floor(stepInBar / 4);
+  const subInBeat = stepInBar % 4;
+  if (bar < 0 || bar >= BAR_CHORDS.length) return events;
+
+  const chord = BAR_CHORDS[bar];
+  const isDawn = bar >= 17;
+
+  // 1. Warm bowed cello drone on bar downbeats
+  if (stepInBar === 0) {
+    events.push({
+      type: 'drone',
+      midi: chord.root,
+      dur: bar === 19 ? 3.4 : 3.05,
+      vel: bar === 16 ? 0.14 : isDawn ? 0.24 : 0.20,
+      bright: isDawn,
+    });
+  }
+
+  // 2. Felt piano chord voicings
+  if (stepInBar === 0) {
+    // Rich rolled felt-piano chord on downbeat
+    const vel = bar === 16 ? 0.20 : bar === 17 ? 0.34 : 0.25;
+    chord.notes.forEach((m, idx) => {
+      events.push({
+        type: 'piano',
+        midi: m,
+        delay: idx * 0.032,
+        dur: bar === 19 ? 4.2 : 2.8,
+        vel: vel * (idx === 0 ? 1.05 : 0.85),
+        bright: isDawn,
+      });
+    });
+  } else if (stepInBar === 8 && bar !== 16 && bar !== 19) {
+    // Gentle mid-bar felt piano echo on Beat 3
+    events.push({
+      type: 'piano',
+      midi: chord.notes[1] + 12,
+      delay: 0,
+      dur: 1.7,
+      vel: isDawn ? 0.18 : 0.14,
+      bright: isDawn,
+    });
+    if (bar >= 12) {
+      events.push({
+        type: 'piano',
+        midi: chord.notes[3] + 12,
+        delay: 0.04,
+        dur: 1.5,
+        vel: 0.13,
+        bright: isDawn,
+      });
+    }
+  }
+
+  // 3. Key choreographed beat hits!
+  // Beat 1 (0.75s): ㅁ -> ㅂ opening growth
+  if (step === 4) {
+    events.push({ type: 'pluck', midi: 69, vel: 0.26, dur: 1.1 });
+    events.push({ type: 'pluck', midi: 74, delay: 0.06, vel: 0.22, dur: 1.2 });
+  }
+  // Beat 3-5 (2.25s-3.75s): 밤 shattering into falling jamo
+  if (step >= 12 && step <= 20 && step % 2 === 0) {
+    const rainNotes = [77, 74, 72, 69, 65];
+    events.push({
+      type: 'pluck',
+      midi: rainNotes[(step / 2) % rainNotes.length],
+      vel: 0.20,
+      dur: 0.9,
+    });
+  }
+
+  // Act II Signature 3-Place Landings:
+  // Beat 16 (12.0s): 지붕에 ㅂ
+  if (step === 64) {
+    events.push({ type: 'pluck', midi: 76, vel: 0.30, dur: 1.4 });
+    events.push({ type: 'pluck', midi: 81, delay: 0.025, vel: 0.24, dur: 1.4 });
+  }
+  // Beat 18 (13.5s): 창틀에 ㅏ
+  if (step === 72) {
+    events.push({ type: 'pluck', midi: 72, vel: 0.28, dur: 1.5 });
+    events.push({ type: 'pluck', midi: 77, delay: 0.025, vel: 0.24, dur: 1.5 });
+  }
+  // Beat 20 (15.0s): 네 어깨에 ㅁ
+  if (step === 80) {
+    events.push({ type: 'pluck', midi: 69, vel: 0.26, dur: 1.8 });
+    events.push({ type: 'pluck', midi: 74, delay: 0.03, vel: 0.24, dur: 1.8 });
+  }
+
+  // Act II->III Jamo Cascade (21.75s - 24.0s, steps 116..127)
+  if (step >= 116 && step <= 126 && step % 2 === 0) {
+    const fallScale = [81, 79, 77, 74, 72, 69];
+    events.push({
+      type: 'pluck',
+      midi: fallScale[((step - 116) / 2) % fallScale.length],
+      vel: 0.17,
+      dur: 0.85,
+    });
+  }
+
+  // Act III Signature Morph Beats:
+  // Beat 32 (24.0s: ㅁ->ㅂ), Beat 33 (24.75s: ㅂ->ㅍ), Beat 34 (25.5s: ㅍ->ㅂ), Beat 35 (26.25s: assembly)
+  if (step === 128) events.push({ type: 'bell', midi: 74, vel: 0.26, dur: 1.2 });
+  if (step === 132) events.push({ type: 'bell', midi: 77, vel: 0.28, dur: 1.2 });
+  if (step === 136) events.push({ type: 'bell', midi: 81, vel: 0.30, dur: 1.3 });
+  if (step === 140) events.push({ type: 'bell', midi: 79, vel: 0.24, dur: 1.4 });
+
+  // Act IV Word-Lock Pulse (36.0s, 36.75s, 37.5s, 39.0s)
+  if (step === 192 || step === 196 || step === 200 || step === 208) {
+    const idx = Math.floor((step - 192) / 4);
+    const wordScale = [74, 77, 79, 81, 86];
+    events.push({ type: 'pluck', midi: wordScale[idx % wordScale.length], vel: 0.24, dur: 1.3 });
+  }
+
+  // Act IV->V Bridge (46.5s - 47.25s: 된다 -> 되면,)
+  if (step === 248) events.push({ type: 'bell', midi: 76, vel: 0.22, dur: 1.5 });
+  if (step === 252) events.push({ type: 'pluck', midi: 74, vel: 0.20, dur: 1.8 });
+
+  // Act V DAWN BLOOM (51.0s = step 272!)
+  if (step === 272) {
+    events.push({ type: 'dawnPad', notes: [62, 66, 69, 73, 76], dur: 8.8, vel: 0.22 });
+    [74, 78, 81, 85, 86].forEach((m, i) => {
+      events.push({ type: 'bell', midi: m, delay: i * 0.085, vel: 0.24 - i * 0.02, dur: 2.8 });
+    });
+  }
+  // Gentle morning shimmer echo at Bar 18 (54.0s) and Bar 19 (57.0s)
+  if (step === 288) {
+    events.push({ type: 'bell', midi: 81, vel: 0.16, dur: 2.6 });
+    events.push({ type: 'bell', midi: 86, delay: 0.14, vel: 0.14, dur: 2.8 });
+  }
+  if (step === 304) {
+    events.push({ type: 'bell', midi: 78, vel: 0.15, dur: 3.0 });
+    events.push({ type: 'bell', midi: 81, delay: 0.18, vel: 0.13, dur: 3.2 });
+  }
+
+  // 4. Ambient raindrop arpeggio texture (bars 1..15, pausing at comma bar 16!)
+  if (bar >= 1 && bar <= 15 && subInBeat === 2 && (beatInBar === 1 || beatInBar === 3)) {
+    const nIdx = (bar * 3 + beatInBar) % chord.notes.length;
+    events.push({
+      type: 'pluck',
+      midi: chord.notes[nIdx] + 12,
+      vel: 0.11,
+      dur: 0.9,
+    });
+  }
+
+  // Subtle soft pulse heartbeat on quarter beats during Act III-IV
+  if (bar >= 8 && bar <= 15 && subInBeat === 0 && beatInBar === 2) {
+    events.push({
+      type: 'pulse',
+      midi: chord.root,
+      vel: 0.16,
+      dur: 0.32,
+    });
+  }
+
+  return events;
+}
+class NightAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.dryBus = null;
+    this.reverbSend = null;
+    this.muted = false;
+    this.isPlaying = false;
+    this.nextStep = 0;
+    this.timelineOriginAudioTime = 0;
+    this.timerId = null;
+    this.activeNodes = new Set();
+  }
+
+  _ensureContext() {
+    if (this.ctx) return true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+
+    this.ctx = new AudioCtx();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.72;
+
+    // Gentle mastering lowpass & soft dynamics compressor
+    const comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 18;
+    comp.ratio.value = 3;
+    comp.attack.value = 0.01;
+    comp.release.value = 0.25;
+
+    this.dryBus = this.ctx.createGain();
+    this.dryBus.gain.value = 0.76;
+
+    this.reverbSend = this.ctx.createGain();
+    this.reverbSend.gain.value = 0.42;
+
+    const convolver = this.ctx.createConvolver();
+    convolver.buffer = this._createReverbImpulse(2.6, 2.8);
+
+    const reverbFilter = this.ctx.createBiquadFilter();
+    reverbFilter.type = 'lowpass';
+    reverbFilter.frequency.value = 2600;
+
+    this.dryBus.connect(comp);
+    this.reverbSend.connect(convolver);
+    convolver.connect(reverbFilter);
+    reverbFilter.connect(comp);
+    comp.connect(this.master);
+    this.master.connect(this.ctx.destination);
+    return true;
+  }
+
+  // Deterministic stereo night-hall impulse response
+  _createReverbImpulse(seconds, decay) {
+    const rate = this.ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const buf = this.ctx.createBuffer(2, len, rate);
+    let seed = 0x51a7b3;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return (seed / 4294967296) * 2 - 1;
+    };
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, decay);
+        const n = rand();
+        lp = lp * 0.65 + n * 0.35;
+        data[i] = lp * env;
+      }
+    }
+    return buf;
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(muted ? 0 : 0.72, this.ctx.currentTime, 0.03);
+    }
+  }
+
+  start(currentTimeSec) {
+    if (!this._ensureContext()) return;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    this.stopAllVoices();
+    this.isPlaying = true;
+    const t = Math.max(0, Math.min(DURATION, currentTimeSec));
+    this.timelineOriginAudioTime = this.ctx.currentTime - t;
+    this.nextStep = Math.floor(t / STEP_SEC);
+
+    // If starting midway through a bar, gently bloom the current bar's chord so seek feels warm!
+    const stepFrac = t / STEP_SEC - this.nextStep;
+    if (stepFrac > 0.2) {
+      this.nextStep += 1;
+      const bar = Math.min(BAR_CHORDS.length - 1, Math.floor(t / BAR_SEC));
+      const chord = BAR_CHORDS[bar];
+      this._triggerDrone(this.ctx.currentTime + 0.02, chord.root, 2.2, 0.16, bar >= 17);
+      if (bar >= 17) {
+        this._triggerDawnPad(this.ctx.currentTime + 0.02, [62, 66, 69, 73, 76], Math.max(1, 60 - t), 0.16);
+      }
+    }
+
+    if (this.timerId) clearInterval(this.timerId);
+    this._schedulerTick();
+    this.timerId = setInterval(() => this._schedulerTick(), 45);
+  }
+
+  pause() {
+    this.isPlaying = false;
+    if (this.timerId) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+    this.stopAllVoices();
+  }
+
+  seek(newTimeSec) {
+    if (this.isPlaying) {
+      this.start(newTimeSec);
+    }
+  }
+
+  stopAllVoices() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    for (const voice of this.activeNodes) {
+      try {
+        if (voice.gain) {
+          voice.gain.cancelScheduledValues(now);
+          voice.gain.setValueAtTime(voice.gain.value, now);
+          voice.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        }
+        if (voice.stopFn) voice.stopFn(now + 0.09);
+      } catch (_) {}
+    }
+    this.activeNodes.clear();
+  }
+
+  _schedulerTick() {
+    if (!this.isPlaying || !this.ctx) return;
+    const lookahead = 0.22;
+    const now = this.ctx.currentTime;
+
+    while (this.nextStep < TOTAL_STEPS) {
+      const stepTime = this.timelineOriginAudioTime + this.nextStep * STEP_SEC;
+      if (stepTime > now + lookahead) break;
+      if (stepTime >= now - 0.05) {
+        const events = getEventsForStep(this.nextStep);
+        for (const ev of events) {
+          const when = Math.max(now + 0.005, stepTime + (ev.delay || 0));
+          this._dispatch(ev, when);
+        }
+      }
+      this.nextStep++;
+    }
+  }
+
+  _dispatch(ev, when) {
+    switch (ev.type) {
+      case 'piano':
+        this._triggerPiano(when, ev.midi, ev.dur, ev.vel, ev.bright);
+        break;
+      case 'pluck':
+        this._triggerPluck(when, ev.midi, ev.dur, ev.vel);
+        break;
+      case 'bell':
+        this._triggerBell(when, ev.midi, ev.dur, ev.vel);
+        break;
+      case 'drone':
+        this._triggerDrone(when, ev.midi, ev.dur, ev.vel, ev.bright);
+        break;
+      case 'pulse':
+        this._triggerPulse(when, ev.midi, ev.dur, ev.vel);
+        break;
+      case 'dawnPad':
+        this._triggerDawnPad(when, ev.notes, ev.dur, ev.vel);
+        break;
+    }
+  }
+
+  _trackVoice(gainParam, stopFn, cleanupMs) {
+    const rec = { gain: gainParam, stopFn };
+    this.activeNodes.add(rec);
+    setTimeout(() => this.activeNodes.delete(rec), cleanupMs);
+  }
+
+  // Warm felt piano: triangle + subtle 2nd harmonic sine through gentle low-pass sweep
+  _triggerPiano(when, midi, dur, vel, bright) {
+    const freq = midiToFreq(midi);
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    osc1.type = 'triangle';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, when);
+    osc2.frequency.setValueAtTime(freq * 2, when);
+
+    const g2 = this.ctx.createGain();
+    g2.gain.value = bright ? 0.22 : 0.12;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(bright ? Math.min(4800, freq * 7) : Math.min(2400, freq * 4.5), when);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(280, freq * 1.4), when + dur);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(vel, when + 0.016);
+    env.gain.exponentialRampToValueAtTime(vel * 0.35, when + Math.min(0.45, dur * 0.3));
+    env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+    osc1.connect(filter);
+    osc2.connect(g2);
+    g2.connect(filter);
+    filter.connect(env);
+    env.connect(this.dryBus);
+    env.connect(this.reverbSend);
+
+    osc1.start(when);
+    osc2.start(when);
+    osc1.stop(when + dur + 0.05);
+    osc2.stop(when + dur + 0.05);
+
+    this._trackVoice(env.gain, (t) => { osc1.stop(t); osc2.stop(t); }, (dur + 0.5) * 1000);
+  }
+
+  // Night raindrop marimba/kalimba pluck
+  _triggerPluck(when, midi, dur, vel) {
+    const freq = midiToFreq(midi);
+    const osc = this.ctx.createOscillator();
+    const overtone = this.ctx.createOscillator();
+    osc.type = 'sine';
+    overtone.type = 'sine';
+    osc.frequency.setValueAtTime(freq, when);
+    overtone.frequency.setValueAtTime(freq * 3.01, when);
+
+    const otGain = this.ctx.createGain();
+    otGain.gain.setValueAtTime(vel * 0.24, when);
+    otGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.09);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(vel, when + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+    osc.connect(env);
+    overtone.connect(otGain);
+    otGain.connect(env);
+    env.connect(this.dryBus);
+    env.connect(this.reverbSend);
+
+    osc.start(when);
+    overtone.start(when);
+    osc.stop(when + dur + 0.05);
+    overtone.stop(when + dur + 0.05);
+
+    this._trackVoice(env.gain, (t) => { osc.stop(t); overtone.stop(t); }, (dur + 0.4) * 1000);
+  }
+
+  // Crystalline harmonic bell for morph snaps & dawn blossoms
+  _triggerBell(when, midi, dur, vel) {
+    const freq = midiToFreq(midi);
+    const osc = this.ctx.createOscillator();
+    const partial = this.ctx.createOscillator();
+    osc.type = 'sine';
+    partial.type = 'sine';
+    osc.frequency.setValueAtTime(freq, when);
+    partial.frequency.setValueAtTime(freq * 2.002, when);
+
+    const pGain = this.ctx.createGain();
+    pGain.gain.setValueAtTime(vel * 0.35, when);
+    pGain.gain.exponentialRampToValueAtTime(0.0001, when + dur * 0.45);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(vel, when + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+    osc.connect(env);
+    partial.connect(pGain);
+    pGain.connect(env);
+    env.connect(this.dryBus);
+    env.connect(this.reverbSend);
+
+    osc.start(when);
+    partial.start(when);
+    osc.stop(when + dur + 0.06);
+    partial.stop(when + dur + 0.06);
+
+    this._trackVoice(env.gain, (t) => { osc.stop(t); partial.stop(t); }, (dur + 0.4) * 1000);
+  }
+
+  // Bowed low cello drone
+  _triggerDrone(when, midi, dur, vel, bright) {
+    const freq = midiToFreq(midi);
+    const o1 = this.ctx.createOscillator();
+    const o2 = this.ctx.createOscillator();
+    o1.type = 'sawtooth';
+    o2.type = 'triangle';
+    o1.frequency.setValueAtTime(freq, when);
+    o2.frequency.setValueAtTime(freq * 1.003, when);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(bright ? 360 : 210, when);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(vel, when + 0.45);
+    env.gain.setValueAtTime(vel * 0.85, when + Math.max(0.5, dur - 0.55));
+    env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+    o1.connect(filter);
+    o2.connect(filter);
+    filter.connect(env);
+    env.connect(this.dryBus);
+    env.connect(this.reverbSend);
+
+    o1.start(when);
+    o2.start(when);
+    o1.stop(when + dur + 0.06);
+    o2.stop(when + dur + 0.06);
+
+    this._trackVoice(env.gain, (t) => { o1.stop(t); o2.stop(t); }, (dur + 0.5) * 1000);
+  }
+
+  // Soft low muffled beat pulse
+  _triggerPulse(when, midi, dur, vel) {
+    const freq = midiToFreq(midi);
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq * 1.4, when);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.5, when + dur);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(vel, when + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+    osc.connect(env);
+    env.connect(this.dryBus);
+
+    osc.start(when);
+    osc.stop(when + dur + 0.04);
+    this._trackVoice(env.gain, (t) => osc.stop(t), (dur + 0.3) * 1000);
+  }
+
+  // Radiant warm morning pad at 51.0s
+  _triggerDawnPad(when, notes, dur, vel) {
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(520, when);
+    filter.frequency.exponentialRampToValueAtTime(2200, when + Math.min(3.0, dur * 0.5));
+    filter.frequency.exponentialRampToValueAtTime(1100, when + dur);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(vel, when + 1.4);
+    env.gain.setValueAtTime(vel * 0.85, when + Math.max(1.5, dur - 1.8));
+    env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+    const oscs = [];
+    for (const m of notes) {
+      const f = midiToFreq(m);
+      const o = this.ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, when);
+      const og = this.ctx.createGain();
+      og.gain.value = 1 / notes.length;
+      o.connect(og);
+      og.connect(filter);
+      o.start(when);
+      o.stop(when + dur + 0.08);
+      oscs.push(o);
+    }
+
+    filter.connect(env);
+    env.connect(this.dryBus);
+    env.connect(this.reverbSend);
+
+    this._trackVoice(env.gain, (t) => oscs.forEach((o) => { try { o.stop(t); } catch (_) {} }), (dur + 0.6) * 1000);
+  }
+}
+
+// ---- choreography.js ----
+// 60-second deterministic kinetic typography engine for "낱자로 내리는 밤"
+// Pure function of (t, W, H, isPortrait): same t ALWAYS renders pixel-identical output.
+// Native, distinct artistic direction for 16:9 (horizontal panorama) and 9:16 (vertical sky-to-ground cascade).
+// Strict 3-color palette: NIGHT (#0D1118), PAPER (#F2ECE1), DAWN (#D9823B).
+
+
+
+
+// ---- Deterministic PRNG & math utilities ----
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function clamp01(v) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function invLerp(a, b, v) {
+  if (b === a) return v >= b ? 1 : 0;
+  return clamp01((v - a) / (b - a));
+}
+
+function lerp(a, b, u) {
+  return a + (b - a) * u;
+}
+
+function easeOutCubic(u) {
+  const x = clamp01(u);
+  return 1 - Math.pow(1 - x, 3);
+}
+
+function easeInCubic(u) {
+  const x = clamp01(u);
+  return x * x * x;
+}
+
+function easeOutBack(u) {
+  const x = clamp01(u);
+  const c1 = 1.35;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+// Smooth beat pulse peaking gently on each beat (0.75s)
+function beatPulse(t, decay = 4.5) {
+  const phase = ((t % BEAT_SEC) + BEAT_SEC) % BEAT_SEC;
+  return Math.exp(-phase * decay);
+}
+
+// Quadratic Bezier point
+function quadBez(p0, p1, p2, u) {
+  const m = 1 - u;
+  return [
+    m * m * p0[0] + 2 * m * u * p1[0] + u * u * p2[0],
+    m * m * p0[1] + 2 * m * u * p1[1] + u * u * p2[1],
+  ];
+}
+
+// Precomputed ambient falling night jamo particles (100% deterministic!)
+const RAIN_JAMOS = ['ㅂ', 'ㅏ', 'ㅁ', 'ㄴ', 'ㄹ', 'ㅇ', 'ㅅ', 'ㅎ', 'ㅡ', 'ㅓ', 'ㄷ', 'ㅈ', 'ㅗ', 'ㅜ'];
+const AMBIENT_RAIN = (() => {
+  const rng = mulberry32(20261224);
+  const arr = [];
+  for (let i = 0; i < 42; i++) {
+    arr.push({
+      ch: RAIN_JAMOS[Math.floor(rng() * RAIN_JAMOS.length)],
+      xFrac: rng(),
+      yOff: rng(),
+      speed: 0.032 + rng() * 0.055,
+      sizeFrac: 0.014 + rng() * 0.016,
+      alpha: 0.055 + rng() * 0.095,
+      swayAmp: 0.004 + rng() * 0.010,
+      swayFreq: 0.5 + rng() * 0.9,
+      phase: rng() * Math.PI * 2,
+      rotAmp: (rng() - 0.5) * 0.28,
+      isDawn: rng() < 0.18,
+    });
+  }
+  return arr;
+})();
+
+// Precomputed deterministic scatter seeds for jamo accumulation & calling
+const SCATTER_SEEDS = (() => {
+  const rng = mulberry32(991177);
+  const arr = [];
+  for (let i = 0; i < 96; i++) {
+    arr.push({
+      rx: rng(),
+      ry: rng(),
+      rot: (rng() - 0.5) * 1.15,
+      delay: rng() * 0.65,
+      arcH: (rng() - 0.5) * 0.24,
+      pileX: 0.08 + rng() * 0.84,
+      pileLayer: rng(),
+      speed: 0.75 + rng() * 0.5,
+    });
+  }
+  return arr;
+})();
+
+/**
+ * Computes exact (x, y, size) slot positions for a text string centered at (cx, cy).
+ */
+function layoutTextSlots(text, cx, cy, size, tracking = 0.09, align = 'center') {
+  const chars = [...text];
+  let totalW = 0;
+  for (let i = 0; i < chars.length; i++) {
+    totalW += getCharAdvance(chars[i]) * size;
+    if (i < chars.length - 1) totalW += tracking * size;
+  }
+  let curX = align === 'center' ? cx - totalW * 0.5 : align === 'right' ? cx - totalW : cx;
+  const topY = cy - size * 0.5;
+  const slots = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const adv = getCharAdvance(ch) * size;
+    const drawX = curX + (adv - size) * 0.5;
+    slots.push({ ch, index: i, x: drawX, y: topY, cx: drawX + size * 0.5, cy, size, adv });
+    curX += adv + tracking * size;
+  }
+  return { slots, totalW };
+}
+
+/**
+ * Draws an expanding concentric ripple ring (strictly in our 3-color palette).
+ */
+function drawRipple(ctx, x, y, maxR, u, colorKey = 'DAWN', baseAlpha = 0.45) {
+  if (u <= 0 || u >= 1) return;
+  const e = easeOutCubic(u);
+  const r = Math.max(1, maxR * e);
+  const a = baseAlpha * (1 - u) * (1 - u);
+  if (a <= 0.005) return;
+  ctx.save();
+  ctx.strokeStyle = rgba(colorKey, a);
+  ctx.lineWidth = Math.max(1, (1 - u) * 2.2);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Ambient falling jamo rain across the night sky (fades gently as dawn nears).
+ */
+function drawAmbientRain(ctx, t, W, H, isPortrait, nightFactor) {
+  if (nightFactor <= 0.01) return;
+  const minDim = Math.min(W, H);
+  // Subtle drift: slight breeze in 16:9, pure vertical nocturnal gravity in 9:16
+  const windDrift = isPortrait ? 0.004 : 0.018;
+
+  for (let i = 0; i < AMBIENT_RAIN.length; i++) {
+    const p = AMBIENT_RAIN[i];
+    const yNorm = ((p.yOff + t * p.speed) % 1.24) - 0.12;
+    const xNorm = ((p.xFrac + t * windDrift * p.speed * 8 + Math.sin(t * p.swayFreq + p.phase) * p.swayAmp) % 1.12 + 1.12) % 1.12 - 0.06;
+    const x = xNorm * W;
+    const y = yNorm * H;
+    const sz = p.sizeFrac * minDim * (isPortrait ? 1.25 : 1.0);
+    const rot = Math.sin(t * 0.7 + p.phase) * p.rotAmp;
+
+    // Quiet center zone gently so readable poem text stays crystal-clear
+    const dxC = (x - W * 0.5) / (W * 0.5);
+    const dyC = (y - H * 0.48) / (H * 0.36);
+    const centerQuiet = Math.min(1, 0.32 + 0.68 * Math.hypot(dxC, dyC));
+
+    const alpha = p.alpha * nightFactor * centerQuiet;
+    if (alpha < 0.008) continue;
+
+    drawGlyph(ctx, p.ch, x - sz * 0.5, y - sz * 0.5, sz, {
+      color: p.isDawn ? PALETTE.DAWN : PALETTE.PAPER,
+      alpha,
+      rotation: rot,
+      thicknessScale: 0.9,
+    });
+  }
+}
+
+/**
+ * Gentle floating dawn motes in Act V (morning paper background).
+ */
+function drawDawnMotes(ctx, t, W, H, dawnAlpha) {
+  if (dawnAlpha <= 0.01) return;
+  const minDim = Math.min(W, H);
+  for (let i = 0; i < 18; i++) {
+    const p = AMBIENT_RAIN[i];
+    // Rising gently instead of falling! Night falls, morning lifts.
+    const yNorm = 1.08 - (((p.yOff + (t - 50) * p.speed * 0.45) % 1.16 + 1.16) % 1.16);
+    const xNorm = p.xFrac + Math.sin(t * 0.6 + p.phase) * 0.015;
+    const x = xNorm * W;
+    const y = yNorm * H;
+    const r = (1.5 + (i % 3) * 0.9) * (minDim / 720);
+    const edgeFade = Math.sin(clamp01(yNorm) * Math.PI);
+    const a = 0.28 * dawnAlpha * edgeFade;
+    if (a <= 0.01) continue;
+    ctx.fillStyle = rgba('DAWN', a);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ============================================================================
+// ACT I (0.0s – 12.0s): "밤은 낱자로 내린다"
+// ============================================================================
+// 0.0–1.5s: Solitary ㅁ draws in center -> Beat 1 (0.75s) morphs ㅁ->ㅂ while ㅏ,ㅁ assemble monumental '밤'
+// 1.5–3.75s: Beat 3 (2.25s) '밤' bursts into falling jamo; every jamo rains down and assembles into Line 1
+//            (watch ㄴ->ㅌ stroke morph inside '낱'!)
+// 3.75–9.0s: Full 5.25s crystal-clear hold of "밤은 낱자로 내린다"
+// 9.0–12.0s: Beat 12 (9.0s) '밤' separates cleanly into glowing ㅂ, ㅏ, ㅁ while other jamo rain downward
+function renderAct1(ctx, t, W, H, isPortrait) {
+  if (t < 0 || t > 12.4) return;
+  const minDim = Math.min(W, H);
+
+  // ---- Phase 1A: Monumental opening '밤' (0.0s – 2.9s) ----
+  if (t < 2.95) {
+    const heroSize = isPortrait ? minDim * 0.44 : minDim * 0.34;
+    const hx = W * 0.5 - heroSize * 0.5;
+    const hy = (isPortrait ? H * 0.28 : H * 0.46) - heroSize * 0.5;
+    const bamGlyph = getCachedGlyph('밤');
+    const [choPart, jungPart, jongPart] = bamGlyph.parts;
+
+    // 0.0-0.65s: Draw opening ㅁ; 0.75-1.50s: stroke-morph ㅁ -> ㅂ (in 밤's V1 box!)
+    const drawTrim = easeOutCubic(invLerp(0.0, 0.68, t));
+    const morphU = invLerp(0.75, 1.50, t);
+    const explodeU = invLerp(2.25, 2.95, t);
+    const fadeOut = 1 - easeInCubic(explodeU);
+
+    // Choseong: starts centered as solo ㅁ, morphs into compact V1 ㅂ!
+    const soloBox = { x: 0.24, y: 0.24, w: 0.52, h: 0.52 };
+    const morphedCho = morphJamo(
+      { ch: 'ㅁ', ctx: 'solo', box: soloBox, weight: 1.0 },
+      { ch: 'ㅂ', ctx: 'V1', box: choPart.box, weight: 0.92 },
+      morphU
+    );
+
+    const spreadX = easeInCubic(explodeU) * heroSize * (isPortrait ? 0.55 : 0.95);
+    const spreadY = easeInCubic(explodeU) * heroSize * (isPortrait ? 0.85 : 0.45);
+
+    drawStrokes(ctx, morphedCho, hx - spreadX * 0.7, hy + spreadY * 0.35, heroSize, {
+      color: PALETTE.DAWN,
+      alpha: fadeOut,
+      trim: drawTrim,
+      rotation: -explodeU * 0.25,
+    });
+
+    // Jungseong ㅏ drops from above on Beat 1 (0.75s -> 1.45s)
+    if (t >= 0.72) {
+      const dropU = easeOutBack(invLerp(0.75, 1.48, t));
+      const aDy = (1 - dropU) * -heroSize * 0.55 + spreadY * 0.65;
+      drawStrokes(ctx, jungPart.strokes, hx + spreadX * 0.55, hy + aDy, heroSize, {
+        color: PALETTE.PAPER,
+        alpha: clamp01(invLerp(0.72, 1.05, t)) * fadeOut,
+        rotation: explodeU * 0.18,
+      });
+    }
+
+    // Jongseong ㅁ rises gently from below on Beat 1.5 (1.05s -> 1.65s)
+    if (t >= 1.02) {
+      const riseU = easeOutCubic(invLerp(1.05, 1.68, t));
+      const mDy = (1 - riseU) * heroSize * 0.45 + spreadY * 0.95;
+      drawStrokes(ctx, jongPart.strokes, hx + spreadX * 0.12, hy + mDy, heroSize, {
+        color: PALETTE.PAPER,
+        alpha: clamp01(invLerp(1.02, 1.35, t)) * fadeOut,
+        rotation: -explodeU * 0.15,
+      });
+    }
+
+    // Beat 1 & Beat 3 subtle ripples
+    drawRipple(ctx, W * 0.5, hy + heroSize * 0.5, heroSize * 0.95, invLerp(0.75, 1.85, t), 'DAWN', 0.35);
+    drawRipple(ctx, W * 0.5, hy + heroSize * 0.5, heroSize * 1.45, invLerp(2.25, 3.15, t), 'PAPER', 0.28);
+  }
+
+  // ---- Phase 1B: Full Line 1 "밤은 낱자로 내린다" (2.25s – 12.2s) ----
+  if (t < 2.20) return;
+
+  // Separate native layouts:
+  // 16:9 -> Panoramic centered single line
+  // 9:16 -> Tall vertical 3-tier poetic cascade ("밤은" / "낱자로" / "내린다")
+  let allSlots = [];
+  if (!isPortrait) {
+    const sz = Math.min(W * 0.072, H * 0.132);
+    allSlots = layoutTextSlots('밤은 낱자로 내린다', W * 0.5, H * 0.48, sz, 0.10, 'center').slots;
+  } else {
+    const sz = Math.min(W * 0.155, H * 0.092);
+    const r1 = layoutTextSlots('밤은', W * 0.36, H * 0.31, sz, 0.11, 'center').slots;
+    const r2 = layoutTextSlots('낱자로', W * 0.54, H * 0.46, sz, 0.11, 'center').slots;
+    const r3 = layoutTextSlots('내린다', W * 0.48, H * 0.61, sz, 0.11, 'center').slots;
+    // Re-index sequentially
+    allSlots = [...r1, ...r2, ...r3].map((s, idx) => ({ ...s, index: idx }));
+  }
+
+  // Target positions for ㅂ, ㅏ, ㅁ as they exit toward Act II's roof, window, shoulder!
+  const act2Targets = getAct2FocalTargets(W, H, isPortrait);
+
+  let partCounter = 0;
+  for (let si = 0; si < allSlots.length; si++) {
+    const slot = allSlots[si];
+    if (slot.ch === ' ') continue;
+    const glyph = getCachedGlyph(slot.ch);
+    const isBam = si === 0 && slot.ch === '밤';
+    const isNat = slot.ch === '낱';
+
+    // Arrival timing staggered across 2.25s -> 3.65s (locked 100% by 3.75s!)
+    const slotArrivalStart = 2.25 + (si / Math.max(1, allSlots.length)) * 0.65;
+    const slotArrivalDur = 0.72;
+
+    // Exit timing starts on Beat 12 (9.0s)
+    const exitStart = isBam ? 9.0 : 9.15 + (si * 0.10);
+
+    for (let pi = 0; pi < glyph.parts.length; pi++) {
+      const part = glyph.parts[pi];
+      const seed = SCATTER_SEEDS[(partCounter++) % SCATTER_SEEDS.length];
+
+      // Arrival physics: individual jamo rain down from the top sky (or bursting from opening 밤!)
+      const pStart = slotArrivalStart + pi * 0.09;
+      const arriveU = invLerp(pStart, pStart + slotArrivalDur, t);
+      if (arriveU <= 0) continue;
+
+      const easeArr = easeOutCubic(arriveU);
+      const startY = isPortrait ? -slot.size * (1.5 + seed.ry * 2.5) : -slot.size * (1.2 + seed.ry * 2.2);
+      const startX = isBam
+        ? W * 0.5 - slot.size * 0.5 + (pi - 1) * slot.size * 0.8
+        : slot.x + (seed.rx - 0.5) * W * (isPortrait ? 0.22 : 0.14);
+
+      let drawX = lerp(startX, slot.x, easeArr);
+      let drawY = lerp(startY, slot.y, easeArr);
+      let rot = lerp(seed.rot * 0.6, 0, easeArr);
+      let alpha = clamp01(arriveU * 2.4);
+      let scale = 1.0;
+
+      // Subtle poetic breathing on beats during the 5.25s hold (3.75s – 9.0s)
+      if (t >= 3.75 && t <= 9.0) {
+        const breath = Math.sin((t - 3.75) * 1.4 + si * 0.45) * 1.4;
+        drawY += breath;
+      }
+
+      // Color highlighting: '밤' gently illuminates in DAWN gold at Beat 10 (7.5s) before detaching!
+      let color = PALETTE.PAPER;
+      if (isBam && t >= 7.5) {
+        const glowOn = invLerp(7.5, 8.25, t);
+        if (glowOn > 0.45) color = PALETTE.DAWN;
+      }
+
+      // Exit phase (9.0s -> 12.0s)
+      if (t > exitStart) {
+        const exU = invLerp(exitStart, isBam ? 11.95 : exitStart + 1.85, t);
+        if (isBam) {
+          // ㅂ, ㅏ, ㅁ physically detach from '밤' and glide into Act II's exact Roof/Window/Shoulder!
+          const target = pi === 0 ? act2Targets.bieup : pi === 1 ? act2Targets.a : act2Targets.mieum;
+          // Slight outward drift first, then graceful parabolic fall toward Act II landing!
+          const e = easeInOutCubic(exU);
+          const midX = lerp(slot.x, target.x, 0.45) + (pi - 1) * W * 0.06;
+          const midY = Math.min(slot.y, target.y) - H * 0.10;
+          const [bx, by] = quadBez([slot.x, slot.y], [midX, midY], [target.x, target.y], e);
+          drawX = bx;
+          drawY = by;
+          scale = lerp(1.0, target.size / slot.size, e);
+          rot = Math.sin(exU * Math.PI) * (pi - 1) * 0.22;
+          color = PALETTE.DAWN;
+
+          // Contextual morph! As ㅂ, ㅏ, ㅁ leave '밤', they expand from V1 compressed boxes to solo heroic proportions!
+          if (exU > 0.02 && exU < 1.0) {
+            const soloBox = { x: 0.12, y: 0.12, w: 0.76, h: 0.76 };
+            const morphed = morphJamo(
+              { ch: part.ch, ctx: 'V1', box: part.box, weight: 0.92 },
+              { ch: part.ch, ctx: 'solo', box: soloBox, weight: 1.0 },
+              exU
+            );
+            // Hand off seamlessly at t=11.95 to Act II
+            const handoffFade = 1 - invLerp(11.88, 12.02, t);
+            drawStrokes(ctx, morphed, drawX, drawY, slot.size * scale, {
+              color,
+              alpha: handoffFade,
+              rotation: rot,
+            });
+            continue;
+          } else if (exU >= 1.0) {
+            continue;
+          }
+        } else {
+          // Other jamo unbind and rain downward out of the frame!
+          const fallE = easeInCubic(exU);
+          drawY += fallE * (H * 0.72 + seed.ry * H * 0.35);
+          drawX += fallE * (seed.rx - 0.5) * W * 0.12;
+          rot += fallE * seed.rot * 0.9;
+          alpha *= 1 - invLerp(0.45, 1.0, exU);
+        }
+      }
+
+      if (alpha <= 0.01) continue;
+
+      // Special stroke morph on '낱' jongseong: ㄴ -> ㅌ as it lands!
+      if (isNat && part.role === 'jong' && arriveU < 1.0) {
+        const mU = invLerp(0.35, 1.0, arriveU);
+        const morphedT = morphJamo(
+          { ch: 'ㄴ', ctx: 'J1', box: part.box, weight: 0.88 },
+          { ch: 'ㅌ', ctx: 'J1', box: part.box, weight: 0.88 },
+          mU
+        );
+        drawStrokes(ctx, morphedT, drawX, drawY, slot.size * scale, { color, alpha, rotation: rot });
+      } else {
+        drawStrokes(ctx, part.strokes, drawX, drawY, slot.size * scale, { color, alpha, rotation: rot });
+      }
+    }
+  }
+}
+
+// Helper: shared Act II landing coordinates for ㅂ (roof), ㅏ (window), ㅁ (shoulder)
+function getAct2Layout(W, H, isPortrait) {
+  if (!isPortrait) {
+    // 16:9: Wide panoramic triptych (Roof left-high -> Window center-mid -> Shoulder right-low)
+    const sz = Math.min(W * 0.045, H * 0.084);
+    const heroScale = 1.28;
+    const g1 = { cx: W * 0.19, cy: H * 0.42, text: '지붕에 ㅂ,', focalChar: 'ㅂ', size: sz, heroScale, beatT: 12.0 };
+    const g2 = { cx: W * 0.50, cy: H * 0.50, text: '창틀에 ㅏ,', focalChar: 'ㅏ', size: sz, heroScale, beatT: 13.5 };
+    const g3 = { cx: W * 0.80, cy: H * 0.58, text: '네 어깨에 ㅁ', focalChar: 'ㅁ', size: sz, heroScale, beatT: 15.0 };
+    return [g1, g2, g3];
+  } else {
+    // 9:16: Vertical sky-to-human descent (Top roof -> Middle window -> Lower shoulder!)
+    const sz = Math.min(W * 0.105, H * 0.062);
+    const heroScale = 1.32;
+    const g1 = { cx: W * 0.50, cy: H * 0.24, text: '지붕에 ㅂ,', focalChar: 'ㅂ', size: sz, heroScale, beatT: 12.0 };
+    const g2 = { cx: W * 0.50, cy: H * 0.48, text: '창틀에 ㅏ,', focalChar: 'ㅏ', size: sz, heroScale, beatT: 13.5 };
+    const g3 = { cx: W * 0.50, cy: H * 0.72, text: '네 어깨에 ㅁ', focalChar: 'ㅁ', size: sz, heroScale, beatT: 15.0 };
+    return [g1, g2, g3];
+  }
+}
+
+function getAct2FocalTargets(W, H, isPortrait) {
+  const groups = getAct2Layout(W, H, isPortrait);
+  const findFocal = (g) => {
+    const { slots } = layoutTextSlots(g.text, g.cx, g.cy, g.size, 0.09, 'center');
+    const s = slots.find((sl) => sl.ch === g.focalChar);
+    const hs = g.size * g.heroScale;
+    return { x: s.cx - hs * 0.5, y: s.cy - hs * 0.56, size: hs, cx: s.cx, cy: s.cy };
+  };
+  return {
+    bieup: findFocal(groups[0]),
+    a: findFocal(groups[1]),
+    mieum: findFocal(groups[2]),
+  };
+}
+
+// ============================================================================
+// ACT II (12.0s – 24.0s): "지붕에 ㅂ, 창틀에 ㅏ, 네 어깨에 ㅁ"
+// ============================================================================
+// Beat 16 (12.0s): ㅂ lands on sloped roof eaves + "지붕에"
+// Beat 18 (13.5s): ㅏ leans inside minimalist window frame + "창틀에" (ㅅ->ㅈ->ㅊ on 창!)
+// Beat 20 (15.0s): ㅁ settles gently on curved shoulder arc + "네 어깨에"
+// 16.5–21.75s: Full 5.25s crystal-clear hold of the entire line!
+// 21.75–24.0s: Letters detach, fall & pile up ("쌓이고") along the floor; ㅁ glides to center for Act III morphs!
+//              (Note: t = 23.5s sits right in this rich poetic scatter/pile/calling moment!)
+function renderAct2(ctx, t, W, H, isPortrait) {
+  if (t < 11.85 || t > 24.15) return;
+
+  const groups = getAct2Layout(W, H, isPortrait);
+  const exitU = invLerp(21.75, 23.85, t);
+  const archFadeOut = 1 - easeInCubic(invLerp(21.75, 22.8, t));
+
+  // ---- Minimal architectural linework (roof eaves, window sill, shoulder curve) ----
+  const drawArch = (g, idx) => {
+    const archIn = easeOutCubic(invLerp(g.beatT - 0.35, g.beatT + 0.55, t));
+    const a = archIn * archFadeOut;
+    if (a <= 0.01) return;
+
+    const { slots } = layoutTextSlots(g.text, g.cx, g.cy, g.size, 0.09, 'center');
+    const focal = slots.find((s) => s.ch === g.focalChar);
+    const hs = g.size * g.heroScale;
+    const fx = focal.cx;
+    const fy = focal.cy;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (idx === 0) {
+      // Sloped Korean roof eaves line framed cleanly beneath ㅂ (with subtle cheoma curl!)
+      const leftSpan = hs * 0.64;
+      const rightSpan = hs * (isPortrait ? 1.05 : 0.95);
+      const baseY = fy + hs * 0.44;
+      const peakX = fx - leftSpan;
+      const peakY = baseY - hs * 0.20;
+      const eaveX = fx + rightSpan;
+      const eaveY = baseY + hs * 0.14;
+
+      ctx.strokeStyle = rgba('PAPER', 0.30 * a);
+      ctx.lineWidth = Math.max(1.2, g.size * 0.028);
+      ctx.beginPath();
+      ctx.moveTo(lerp(fx, peakX, archIn), lerp(baseY, peakY, archIn));
+      ctx.quadraticCurveTo(fx + hs * 0.14, baseY + hs * 0.08, lerp(fx, eaveX, archIn), lerp(baseY, eaveY, archIn));
+      ctx.stroke();
+
+      // Subtle second lower eaves shadow line
+      ctx.strokeStyle = rgba('DAWN', 0.18 * a);
+      ctx.lineWidth = Math.max(1, g.size * 0.016);
+      ctx.beginPath();
+      ctx.moveTo(lerp(fx, peakX + leftSpan * 0.22, archIn), lerp(baseY, peakY + hs * 0.13, archIn));
+      ctx.quadraticCurveTo(fx + hs * 0.12, baseY + hs * 0.18, lerp(fx, eaveX - rightSpan * 0.10, archIn), lerp(baseY, eaveY + hs * 0.10, archIn));
+      ctx.stroke();
+    } else if (idx === 1) {
+      // Minimalist rectangular window frame & sill cradling ㅏ cleanly (leaving comma outside!)
+      const fw = hs * 0.82;
+      const fh = hs * 1.44;
+      const winCx = fx - hs * 0.02;
+      const left = winCx - fw * 0.5;
+      const top = fy - fh * 0.52;
+      const sillY = fy + hs * 0.48;
+
+      ctx.strokeStyle = rgba('PAPER', 0.24 * a);
+      ctx.lineWidth = Math.max(1.2, g.size * 0.025);
+      ctx.strokeRect(left, top, fw * archIn, fh * archIn);
+      // Prominent horizontal window sill
+      ctx.strokeStyle = rgba('DAWN', 0.36 * a);
+      ctx.lineWidth = Math.max(1.5, g.size * 0.032);
+      ctx.beginPath();
+      ctx.moveTo(winCx - fw * 0.72 * archIn, sillY);
+      ctx.lineTo(winCx + fw * 0.72 * archIn, sillY);
+      ctx.stroke();
+    } else if (idx === 2) {
+      // Soft sweeping human shoulder curve cradling ㅁ cleanly without crossing '에'!
+      const leftSpan = hs * 0.56;
+      const rightSpan = hs * (isPortrait ? 1.15 : 1.10);
+      const baseY = fy + hs * 0.46;
+      ctx.strokeStyle = rgba('PAPER', 0.30 * a);
+      ctx.lineWidth = Math.max(1.4, g.size * 0.028);
+      ctx.beginPath();
+      ctx.moveTo(lerp(fx, fx - leftSpan, archIn), lerp(baseY, baseY - hs * 0.14, archIn));
+      ctx.bezierCurveTo(
+        fx - leftSpan * 0.25, baseY - hs * 0.06,
+        fx + rightSpan * 0.26, baseY + hs * 0.08,
+        lerp(fx, fx + rightSpan, archIn), lerp(baseY, baseY + hs * 0.42, archIn)
+      );
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  };
+
+  let pSeedIdx = 20;
+
+  for (let gi = 0; gi < groups.length; gi++) {
+    const g = groups[gi];
+    drawArch(g, gi);
+
+    const { slots } = layoutTextSlots(g.text, g.cx, g.cy, g.size, 0.09, 'center');
+
+    for (let si = 0; si < slots.length; si++) {
+      const slot = slots[si];
+      if (slot.ch === ' ') continue;
+      const isFocal = slot.ch === g.focalChar;
+      const glyph = getCachedGlyph(slot.ch);
+
+      // Arrival beat timing
+      const arriveStart = isFocal ? g.beatT - 0.18 : g.beatT + 0.14 + si * 0.09;
+      const arriveEnd = isFocal ? g.beatT + 0.32 : arriveStart + 0.65;
+
+      // Landing ripple on focal jamo impact!
+      if (isFocal && t >= g.beatT && t < g.beatT + 1.4) {
+        drawRipple(ctx, slot.cx, slot.cy, g.size * 1.65, invLerp(g.beatT, g.beatT + 1.35, t), 'DAWN', 0.42);
+      }
+
+      for (let pi = 0; pi < glyph.parts.length; pi++) {
+        const part = glyph.parts[pi];
+        const seed = SCATTER_SEEDS[(pSeedIdx++) % SCATTER_SEEDS.length];
+
+        const aU = invLerp(arriveStart + pi * 0.06, arriveEnd + pi * 0.06, t);
+        if (aU <= 0) continue;
+
+        const baseSize = isFocal ? g.size * g.heroScale : g.size;
+        const isCommaAfterFocal = slot.ch === ',';
+        let baseX = isFocal ? slot.cx - baseSize * 0.5 : slot.x + (isCommaAfterFocal ? g.size * 0.16 : 0);
+        let baseY = isFocal ? slot.cy - baseSize * 0.56 : slot.y;
+
+        // Slight architectural resting tilt for roof ㅂ and shoulder ㅁ!
+        const restRot = isFocal ? (gi === 0 ? 0.075 : gi === 2 ? 0.10 : 0) : 0;
+
+        let drawX = baseX;
+        let drawY = baseY;
+        let rot = restRot;
+        let alpha = clamp01(aU * 2.6);
+
+        if (isFocal) {
+          // Focal jamo settles from short impact drop with tactile elastic bounce
+          const landU = easeOutBack(aU);
+          drawY = lerp(baseY - g.size * 0.65, baseY, landU);
+          rot = lerp(restRot - 0.18, restRot, easeOutCubic(aU));
+          // Blend cleanly with Act I handoff at 12.0s
+          if (gi === 0 && t < 12.05) alpha = invLerp(11.88, 12.02, t);
+        } else {
+          // Accompanying phrase jamo rain softly into their syllables
+          const easeA = easeOutCubic(aU);
+          drawX = lerp(baseX + (seed.rx - 0.5) * g.size * 1.4, baseX, easeA);
+          drawY = lerp(baseY - g.size * (1.8 + seed.ry * 1.4), baseY, easeA);
+          rot = lerp(seed.rot * 0.5, 0, easeA);
+        }
+
+        // Gentle alive settle during hold (16.5 – 21.75s)
+        if (t >= 16.5 && t <= 21.75 && !isFocal) {
+          drawY += Math.sin((t - 16.5) * 1.2 + gi * 1.3 + si * 0.4) * 1.1;
+        }
+
+        let color = isFocal ? PALETTE.DAWN : PALETTE.PAPER;
+        let drawSize = baseSize;
+
+        // ---- Exit Phase (21.75s – 24.0s): Scatter, fall & pile up ("쌓이고"!) ----
+        // Hero 'ㅁ' from "네 어깨에 ㅁ" glides to center stage to launch Act III's ㅁ->ㅂ->ㅍ morph!
+        if (t > 21.75) {
+          const isHeroMieum = gi === 2 && isFocal;
+          if (isHeroMieum) {
+            const centerSz = Math.min(W, H) * (isPortrait ? 0.34 : 0.27);
+            const targetX = W * 0.5 - centerSz * 0.5;
+            const targetY = (isPortrait ? H * 0.42 : H * 0.46) - centerSz * 0.5;
+            const glideU = easeInOutCubic(invLerp(21.85, 23.95, t));
+            drawX = lerp(baseX, targetX, glideU);
+            drawY = lerp(baseY, targetY, glideU) - Math.sin(glideU * Math.PI) * H * 0.08;
+            drawSize = lerp(baseSize, centerSz, glideU);
+            rot = lerp(restRot, 0, glideU);
+            // Calling ripple radiating as ㅁ arrives at center around t=23.5s!
+            if (t >= 22.9 && t <= 24.1) {
+              drawRipple(ctx, drawX + drawSize * 0.5, drawY + drawSize * 0.5, centerSz * 1.6, invLerp(22.9, 24.1, t), 'DAWN', 0.40);
+            }
+            // Seamless handoff at t=24.0s to Act III morph hero
+            alpha *= 1 - invLerp(23.95, 24.08, t);
+          } else {
+            // Every other jamo detaches, falls with parabolic arc, and PILES UP on the bottom floor!
+            const pDelay = seed.delay * 0.38;
+            const fallU = invLerp(21.75 + pDelay, 23.65 + pDelay * 0.3, t);
+            const eFall = easeInOutCubic(fallU);
+            const floorY = H * (isPortrait ? 0.80 : 0.78) - seed.pileLayer * H * (isPortrait ? 0.09 : 0.07);
+            const pileX = seed.pileX * W - drawSize * 0.5;
+            const ctrlX = lerp(baseX, pileX, 0.5);
+            const ctrlY = Math.min(baseY, floorY) - H * 0.06;
+            const [px, py] = quadBez([baseX, baseY], [ctrlX, ctrlY], [pileX, floorY], eFall);
+            drawX = px;
+            drawY = py;
+            rot = lerp(restRot, seed.rot * 0.85, eFall);
+            drawSize = lerp(baseSize, baseSize * (isFocal ? 0.82 : 0.76), eFall);
+            // Slight shimmer as piled jamo begin resonating around t=23.3-24.0s
+            if (isFocal && t > 23.1) {
+              drawRipple(ctx, drawX + drawSize * 0.5, drawY + drawSize * 0.5, drawSize * 1.9, invLerp(23.1, 24.2, t), 'DAWN', 0.30);
+            }
+            // Handoff to Act III scatter-pile seamlessly at 24.0s
+            alpha *= (isFocal ? 0.92 : 0.65) * (1 - invLerp(23.92, 24.10, t));
+          }
+        }
+
+        if (alpha <= 0.01) continue;
+
+        // Special stroke morph on '창' choseong: ㅅ -> ㅈ -> ㅊ as it forms!
+        if (slot.ch === '창' && part.role === 'cho' && aU < 1.0) {
+          const morphedCh = morphChain(
+            [
+              { ch: 'ㅅ', ctx: 'V1', box: part.box, weight: 0.90 },
+              { ch: 'ㅈ', ctx: 'V1', box: part.box, weight: 0.90 },
+              { ch: 'ㅊ', ctx: 'V1', box: part.box, weight: 0.90 },
+            ],
+            aU
+          );
+          drawStrokes(ctx, morphedCh, drawX, drawY, drawSize, { color, alpha, rotation: rot });
+        } else {
+          drawStrokes(ctx, part.strokes, drawX, drawY, drawSize, { color, alpha, rotation: rot });
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// ACT III (24.0s – 36.0s): "흩어진 것들은 서로를 부르고"
+// ============================================================================
+// 24.0–26.25s: SIGNATURE STROKE-LEVEL MORPH SHOWCASE at center:
+//              Beat 32 (24.0s): ㅁ -> ㅂ
+//              Beat 33 (24.75s): ㅂ -> ㅍ
+//              Beat 34 (25.5s): ㅍ -> ㅂ (adapting into wide H0 ㅂ for '부'!)
+//              Meanwhile piled jamo lift off the floor emitting calling ripples!
+// 26.25–28.5s: Scattered jamo converge along curved magnetic paths into "흩어진 것들은 서로를 부르고"
+//              (watch ㅇ->ㅎ and ㄴ->ㄷ->ㅌ forming '흩'!)
+// 28.5–33.75s: Full 5.25s crystal-clear hold of Line 3!
+// 33.75–36.0s: Direct Bridge! "흩어진 것들은 서로를" dissolves upward; "부르고" STAYS and morphs into "부르다"!
+function getAct3Slots(W, H, isPortrait) {
+  if (!isPortrait) {
+    const sz = Math.min(W * 0.052, H * 0.098);
+    return layoutTextSlots('흩어진 것들은 서로를 부르고', W * 0.5, H * 0.48, sz, 0.085, 'center').slots;
+  } else {
+    const sz = Math.min(W * 0.106, H * 0.064);
+    const r1 = layoutTextSlots('흩어진 것들은', W * 0.50, H * 0.40, sz, 0.09, 'center').slots;
+    const r2 = layoutTextSlots('서로를 부르고', W * 0.50, H * 0.54, sz, 0.09, 'center').slots;
+    return [...r1, ...r2].map((s, idx) => ({ ...s, index: idx }));
+  }
+}
+
+function getAct4Slots(W, H, isPortrait) {
+  if (!isPortrait) {
+    const sz = Math.min(W * 0.062, H * 0.115);
+    return layoutTextSlots('부르다 보면 말이 된다', W * 0.5, H * 0.48, sz, 0.09, 'center').slots;
+  } else {
+    // 9:16: 3-tier vertical calligraphic staircase!
+    const sz = Math.min(W * 0.132, H * 0.076);
+    const r1 = layoutTextSlots('부르다', W * 0.36, H * 0.31, sz, 0.10, 'center').slots;
+    const r2 = layoutTextSlots('보면', W * 0.62, H * 0.45, sz, 0.10, 'center').slots;
+    const r3 = layoutTextSlots('말이 된다', W * 0.50, H * 0.61, sz, 0.10, 'center').slots;
+    return [...r1, ...r2, ...r3].map((s, idx) => ({ ...s, index: idx }));
+  }
+}
+
+function renderAct3(ctx, t, W, H, isPortrait) {
+  if (t < 23.92 || t > 36.15) return;
+
+  const slots3 = getAct3Slots(W, H, isPortrait);
+  const slots4 = getAct4Slots(W, H, isPortrait);
+  const buSlot3 = slots3[slots3.length - 3]; // '부' in 부르고
+
+  // ---- Phase 3A: Center-stage Signature Stroke Morph (ㅁ -> ㅂ -> ㅍ -> ㅂ) (24.0s – 27.2s) ----
+  if (t < 27.35) {
+    const centerSz = Math.min(W, H) * (isPortrait ? 0.34 : 0.27);
+    const cx = W * 0.5;
+    const cy = isPortrait ? H * 0.42 : H * 0.46;
+    const soloBox = { x: 0.12, y: 0.12, w: 0.76, h: 0.76 };
+
+    const buGlyph = getCachedGlyph('부');
+    const buChoBox = buGlyph.parts[0].box;
+
+    let strokes;
+    let drawX = cx - centerSz * 0.5;
+    let drawY = cy - centerSz * 0.5;
+    let drawSz = centerSz;
+    let alpha = invLerp(23.92, 24.06, t);
+
+    if (t < 24.75) {
+      // Beat 32: ㅁ -> ㅂ
+      const u = invLerp(24.0, 24.72, t);
+      strokes = morphJamo(
+        { ch: 'ㅁ', ctx: 'solo', box: soloBox, weight: 1.0 },
+        { ch: 'ㅂ', ctx: 'solo', box: soloBox, weight: 1.0 },
+        u
+      );
+      drawRipple(ctx, cx, cy, centerSz * 1.4, u, 'DAWN', 0.36);
+    } else if (t < 25.5) {
+      // Beat 33: ㅂ -> ㅍ
+      const u = invLerp(24.75, 25.47, t);
+      strokes = morphJamo(
+        { ch: 'ㅂ', ctx: 'solo', box: soloBox, weight: 1.0 },
+        { ch: 'ㅍ', ctx: 'solo', box: soloBox, weight: 1.0 },
+        u
+      );
+      drawRipple(ctx, cx, cy, centerSz * 1.6, u, 'DAWN', 0.40);
+    } else if (t < 26.25) {
+      // Beat 34: ㅍ -> wide H0 ㅂ!
+      const u = invLerp(25.5, 26.22, t);
+      strokes = morphJamo(
+        { ch: 'ㅍ', ctx: 'solo', box: soloBox, weight: 1.0 },
+        { ch: 'ㅂ', ctx: 'H0', box: soloBox, weight: 1.0 },
+        u
+      );
+      drawRipple(ctx, cx, cy, centerSz * 1.8, u, 'PAPER', 0.32);
+    } else {
+      // 26.25s -> 27.30s: Hero wide H0 ㅂ flies straight into the '부' slot of "부르고"!
+      const u = easeInOutCubic(invLerp(26.25, 27.28, t));
+      strokes = morphJamo(
+        { ch: 'ㅂ', ctx: 'H0', box: soloBox, weight: 1.0 },
+        { ch: 'ㅂ', ctx: 'H0', box: buChoBox, weight: 0.98 },
+        u
+      );
+      drawX = lerp(cx - centerSz * 0.5, buSlot3.x, u);
+      drawY = lerp(cy - centerSz * 0.5, buSlot3.y, u) - Math.sin(u * Math.PI) * H * 0.08;
+      drawSz = lerp(centerSz, buSlot3.size, u);
+      alpha *= 1 - invLerp(27.20, 27.32, t);
+    }
+
+    drawStrokes(ctx, strokes, drawX, drawY, drawSz, { color: PALETTE.DAWN, alpha });
+  }
+
+  // ---- Phase 3B: Scattered pile rises, calls out, & assembles into "흩어진 것들은 서로를 부르고" ----
+  let seedIdx = 0;
+  for (let si = 0; si < slots3.length; si++) {
+    const slot = slots3[si];
+    if (slot.ch === ' ') continue;
+    const glyph = getCachedGlyph(slot.ch);
+    const isBuRuGo = si >= slots3.length - 3; // '부', '르', '고' bridge directly to Act IV!
+    const isHeut = si === 0 && slot.ch === '흩';
+
+    for (let pi = 0; pi < glyph.parts.length; pi++) {
+      const part = glyph.parts[pi];
+      const seed = SCATTER_SEEDS[(seedIdx++) % SCATTER_SEEDS.length];
+
+      // Hero 'ㅂ' of '부' is handled by Phase 3A until 27.25s
+      if (si === slots3.length - 3 && pi === 0 && t < 27.22) continue;
+
+      // Starting position: piled along the bottom floor (matching Act II exit!)
+      const floorY = H * (isPortrait ? 0.80 : 0.78) - seed.pileLayer * H * (isPortrait ? 0.09 : 0.07);
+      const pileX = seed.pileX * W - slot.size * 0.5;
+
+      // Calling phase (24.0 – 26.25s): piled jamo stir, hover gently upward, and emit faint calling arcs
+      const stirU = easeInOutCubic(invLerp(24.0, 26.2, t));
+      const hoverX = lerp(pileX, lerp(pileX, slot.x, 0.25), stirU);
+      const hoverY = lerp(floorY, floorY - H * (0.08 + seed.ry * 0.14), stirU) + Math.sin(t * 2.4 + seedIdx) * 3.5;
+
+      // Convergence phase (26.0s – 28.45s -> 100% locked by 28.5s!)
+      const convStart = 26.0 + (si / slots3.length) * 0.95 + pi * 0.08;
+      const convEnd = Math.min(28.45, convStart + 1.25);
+      const convU = invLerp(convStart, convEnd, t);
+      const eConv = easeInOutCubic(convU);
+
+      // Curved magnetic attraction arc
+      const ctrlX = lerp(hoverX, slot.x, 0.5) + seed.arcH * W * 0.35;
+      const ctrlY = Math.min(hoverY, slot.y) - H * (0.06 + seed.ry * 0.08);
+      let [drawX, drawY] = quadBez([hoverX, hoverY], [ctrlX, ctrlY], [slot.x, slot.y], eConv);
+      let rot = lerp(seed.rot * 0.85 * (1 - stirU * 0.35), 0, eConv);
+      let drawSz = lerp(slot.size * 0.76, slot.size, eConv);
+      let alpha = invLerp(23.92, 24.12, t) * lerp(0.58, 1.0, eConv);
+      let color = PALETTE.PAPER;
+
+      // Subtle golden calling thread between rising jamo and target during active convergence!
+      if (convU > 0.08 && convU < 0.82 && pi === 0 && si % 3 === 0) {
+        ctx.save();
+        ctx.strokeStyle = rgba('DAWN', 0.22 * Math.sin(convU * Math.PI));
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(drawX + drawSz * 0.5, drawY + drawSz * 0.5);
+        ctx.lineTo(slot.cx, slot.cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Highlight '부' choseong ㅂ warmly briefly when it locks in, then blends to PAPER
+      if (si === slots3.length - 3 && pi === 0 && t >= 27.2 && t < 28.5) {
+        color = t < 27.9 ? PALETTE.DAWN : PALETTE.PAPER;
+      }
+
+      // Gentle rhythmic breathing during the 5.25s readable hold (28.5s – 33.75s)
+      if (t >= 28.5 && t <= 33.75) {
+        const callBeat = si < 7 ? Math.sin((t - 28.5) * 1.4) : Math.sin((t - 28.5) * 1.4 - 0.9);
+        drawY += callBeat * 1.3;
+        // Subtle calling echo ripple between "것들은" and "서로를" on Beats 40 (30.0s) & 42 (31.5s)
+        if (si === 6 && pi === 0 && t >= 30.0 && t < 31.3) {
+          drawRipple(ctx, slot.cx, slot.cy, slot.size * 1.8, invLerp(30.0, 31.3, t), 'DAWN', 0.24);
+        }
+        if (si === 8 && pi === 0 && t >= 31.5 && t < 32.8) {
+          drawRipple(ctx, slot.cx, slot.cy, slot.size * 1.8, invLerp(31.5, 32.8, t), 'DAWN', 0.24);
+        }
+      }
+
+      // ---- Exit / Bridge Phase (33.75s – 36.0s): "부르고" -> "부르다"! ----
+      if (t > 33.75) {
+        if (isBuRuGo) {
+          const bridgeIdx = si - (slots3.length - 3); // 0:'부', 1:'르', 2:'고'->'다'
+          const targetSlot = slots4[bridgeIdx];
+          const bU = easeInOutCubic(invLerp(34.15, 35.95, t));
+
+          drawX = lerp(slot.x, targetSlot.x, bU);
+          drawY = lerp(slot.y, targetSlot.y, bU) - Math.sin(bU * Math.PI) * H * 0.04;
+          drawSz = lerp(slot.size, targetSlot.size, bU);
+          alpha *= 1 - invLerp(35.92, 36.08, t);
+
+          // On bridgeIdx === 2 ('고' -> '다'), morph ㄱ->ㄷ and ㅗ->ㅏ stroke-by-stroke!
+          if (bridgeIdx === 2) {
+            const daGlyph = getCachedGlyph('다');
+            const mU = invLerp(34.35, 35.65, t);
+            if (part.role === 'cho') {
+              const targetPart = daGlyph.parts[0];
+              const morphed = morphJamo(
+                { ch: 'ㄱ', ctx: 'H0', box: part.box, weight: 0.96 },
+                { ch: 'ㄷ', ctx: 'V0', box: targetPart.box, weight: 0.96 },
+                mU
+              );
+              drawStrokes(ctx, morphed, drawX, drawY, drawSz, {
+                color: mU > 0.1 && mU < 0.9 ? PALETTE.DAWN : PALETTE.PAPER,
+                alpha,
+              });
+              continue;
+            } else if (part.role === 'jung') {
+              const targetPart = daGlyph.parts[1];
+              const morphed = morphJamo(
+                { ch: 'ㅗ', ctx: 'H0', box: part.box, weight: 0.98 },
+                { ch: 'ㅏ', ctx: 'V0', box: targetPart.box, weight: 0.98 },
+                mU
+              );
+              drawStrokes(ctx, morphed, drawX, drawY, drawSz, {
+                color: mU > 0.1 && mU < 0.9 ? PALETTE.DAWN : PALETTE.PAPER,
+                alpha,
+              });
+              continue;
+            }
+          }
+        } else {
+          // "흩어진 것들은 서로를" dissolves upward swiftly to clear stage for "부르고 -> 부르다"!
+          const dStart = 33.75 + si * 0.032;
+          const dU = invLerp(dStart, dStart + 0.68, t);
+          const eD = easeInCubic(dU);
+          drawY -= eD * H * 0.24;
+          drawX += (seed.rx - 0.5) * eD * W * 0.06;
+          rot += eD * seed.rot * 0.40;
+          alpha *= 1 - dU;
+        }
+      }
+
+      if (alpha <= 0.01) continue;
+
+      // Special stroke morphs inside '흩' as it locks in: ㅇ->ㅎ (cho) and ㄴ->ㄷ->ㅌ (jong)!
+      if (isHeut && convU > 0.25 && convU < 1.0) {
+        const localU = invLerp(0.25, 1.0, convU);
+        if (part.role === 'cho') {
+          const m = morphJamo(
+            { ch: 'ㅇ', ctx: 'H1', box: part.box, weight: 0.84 },
+            { ch: 'ㅎ', ctx: 'H1', box: part.box, weight: 0.84 },
+            localU
+          );
+          drawStrokes(ctx, m, drawX, drawY, drawSz, { color: PALETTE.DAWN, alpha, rotation: rot });
+          continue;
+        } else if (part.role === 'jong') {
+          const m = morphChain(
+            [
+              { ch: 'ㄴ', ctx: 'J1', box: part.box, weight: 0.84 },
+              { ch: 'ㄷ', ctx: 'J1', box: part.box, weight: 0.84 },
+              { ch: 'ㅌ', ctx: 'J1', box: part.box, weight: 0.84 },
+            ],
+            localU
+          );
+          drawStrokes(ctx, m, drawX, drawY, drawSz, { color: PALETTE.DAWN, alpha, rotation: rot });
+          continue;
+        }
+      }
+
+      drawStrokes(ctx, part.strokes, drawX, drawY, drawSz, { color, alpha, rotation: rot });
+    }
+  }
+}
+
+// ============================================================================
+// ACT IV (36.0s – 48.0s): "부르다 보면 말이 된다"
+// ============================================================================
+// 36.0s: "부르다" arrives seamlessly from Act III ("부르고" -> "부르다")!
+// 36.75s: "보" spawns from '부' (wide H0 ㅂ echoes forward, ㅜ->ㅗ stroke flip!)
+// 37.50s: "면" & "말" spawn via ㅂ->ㅁ stroke morph!
+// 38.25–39.6s: "이 된다" converges and locks cleanly by 39.75s!
+// 39.75–45.75s: Full 6.0s crystal-clear hold of Line 4!
+// 45.75–48.0s: Direct Bridge! "말이" stays anchored; "된다" morphs stroke-by-stroke into "되면,"!
+function getAct5Layout(W, H, isPortrait) {
+  if (!isPortrait) {
+    // 16:9: Poetic balanced wide line with breathing pause after comma
+    const sz = Math.min(W * 0.080, H * 0.145);
+    const full = layoutTextSlots('말이 되면,  아침', W * 0.5, H * 0.49, sz, 0.095, 'center').slots;
+    // Map slots cleanly: indices 0..5 = '말이 되면,' (6 chars incl space), 8..9 = '아침'
+    return {
+      sz,
+      prefix: full.slice(0, 6), // 말, 이, ' ', 되, 면, ,
+      morning: full.slice(8, 10), // 아, 침
+      horizonY: H * 0.64,
+    };
+  } else {
+    // 9:16: "말이 되면," poised high in quiet night sky; monumental "아침" blooms below!
+    const szTop = Math.min(W * 0.125, H * 0.072);
+    const szMorning = Math.min(W * 0.24, H * 0.14);
+    const prefix = layoutTextSlots('말이 되면,', W * 0.50, H * 0.34, szTop, 0.10, 'center').slots;
+    const morning = layoutTextSlots('아침', W * 0.50, H * 0.56, szMorning, 0.14, 'center').slots;
+    return {
+      sz: szTop,
+      szMorning,
+      prefix,
+      morning,
+      horizonY: H * 0.44,
+    };
+  }
+}
+
+function renderAct4(ctx, t, W, H, isPortrait) {
+  if (t < 35.92 || t > 48.15) return;
+
+  const slots4 = getAct4Slots(W, H, isPortrait);
+  const act5 = getAct5Layout(W, H, isPortrait);
+
+  // Locate slots by character position in "부르다 보면 말이 된다"
+  // Note: in 9:16, spaces between rows aren't included, so match by character index list:
+  // Non-space indices: 0:부, 1:르, 2:다, 3:보, 4:면, 5:말, 6:이, 7:된, 8:다
+  const wordSlots = slots4.filter((s) => s.ch !== ' ');
+  const buSlot = wordSlots[0];
+  const boSlot = wordSlots[3];
+  const myeonSlot = wordSlots[4];
+  const malSlot = wordSlots[5];
+
+  // Act V target slots for the direct bridge ("말이 된다" -> "말이 되면,")
+  const act5NonSpace = act5.prefix.filter((s) => s.ch !== ' '); // 0:말, 1:이, 2:되, 3:면, 4:,
+
+  for (let wi = 0; wi < wordSlots.length; wi++) {
+    const slot = wordSlots[wi];
+    const glyph = getCachedGlyph(slot.ch);
+    const isBuRuDa = wi <= 2;
+    const isMalIDoenda = wi >= 5; // 5:말, 6:이, 7:된, 8:다
+
+    for (let pi = 0; pi < glyph.parts.length; pi++) {
+      const part = glyph.parts[pi];
+      const seed = SCATTER_SEEDS[(wi * 4 + pi + 40) % SCATTER_SEEDS.length];
+
+      let drawX = slot.x;
+      let drawY = slot.y;
+      let drawSz = slot.size;
+      let alpha = 1.0;
+      let rot = 0;
+      let color = PALETTE.PAPER;
+
+      // ---- Entry Choreography ----
+      if (isBuRuDa) {
+        // Seamless handoff from Act III at t = 36.0s
+        alpha = invLerp(35.92, 36.06, t);
+      } else if (wi === 3) {
+        // '보' spawns from '부'! Beat 49 (36.75s -> 37.65s)
+        const u = invLerp(36.65, 37.65, t);
+        if (u <= 0) continue;
+        const e = easeInOutCubic(u);
+        drawX = lerp(buSlot.x, slot.x, e);
+        drawY = lerp(buSlot.y, slot.y, e) - Math.sin(e * Math.PI) * slot.size * 0.45;
+        alpha = clamp01(u * 2.5);
+        if (part.role === 'jung' && u < 1.0) {
+          // ㅜ -> ㅗ vertical flip across the horizontal vowel bar!
+          const buJung = getCachedGlyph('부').parts[1];
+          const morphed = morphJamo(
+            { ch: 'ㅜ', ctx: 'H0', box: buJung.box, weight: 1.0 },
+            { ch: 'ㅗ', ctx: 'H0', box: part.box, weight: 1.0 },
+            u
+          );
+          drawStrokes(ctx, morphed, drawX, drawY, drawSz, { color: PALETTE.DAWN, alpha });
+          continue;
+        }
+        if (u < 0.85 && part.role === 'cho') color = PALETTE.DAWN;
+      } else if (wi === 4 || wi === 5) {
+        // '면' (wi=4) & '말' (wi=5) — choseong ㅁ morphs directly from '보'의 ㅂ (ㅂ -> ㅁ)!
+        const startT = wi === 4 ? 37.25 : 37.70;
+        const u = invLerp(startT, startT + 0.95, t);
+        if (u <= 0) continue;
+        const e = easeInOutCubic(u);
+        if (part.role === 'cho') {
+          const srcSlot = wi === 4 ? boSlot : myeonSlot;
+          drawX = lerp(srcSlot.x, slot.x, e);
+          drawY = lerp(srcSlot.y, slot.y, e) - Math.sin(e * Math.PI) * slot.size * 0.32;
+          alpha = clamp01(u * 2.5);
+          if (u < 1.0) {
+            const boCho = getCachedGlyph('보').parts[0];
+            const morphed = morphJamo(
+              { ch: 'ㅂ', ctx: 'H0', box: boCho.box, weight: 0.96 },
+              { ch: 'ㅁ', ctx: 'V1', box: part.box, weight: 0.90 },
+              u
+            );
+            drawStrokes(ctx, morphed, drawX, drawY, drawSz, { color: PALETTE.DAWN, alpha });
+            continue;
+          }
+        } else {
+          // Vowel & final consonant glide smoothly in from gentle orbital drift
+          const pU = invLerp(startT + 0.18 + pi * 0.12, startT + 1.05 + pi * 0.12, t);
+          if (pU <= 0) continue;
+          const ep = easeOutCubic(pU);
+          drawX = lerp(slot.x + (seed.rx - 0.5) * slot.size * 2.0, slot.x, ep);
+          drawY = lerp(slot.y + (pi === 2 ? slot.size * 1.4 : -slot.size * 1.4), slot.y, ep);
+          alpha = clamp01(pU * 2.4);
+          rot = lerp(seed.rot * 0.35, 0, ep);
+        }
+      } else {
+        // '이' (6), '된' (7), '다' (8): converge cleanly onto Beat 52 (39.0s -> locked by 39.65s!)
+        const startT = 38.05 + (wi - 6) * 0.28 + pi * 0.08;
+        const u = invLerp(startT, Math.min(39.65, startT + 0.85), t);
+        if (u <= 0) continue;
+        const e = easeOutCubic(u);
+        const startX = slot.x + (wi === 8 ? slot.size * 1.4 : (seed.rx - 0.5) * slot.size * 1.8);
+        const startY = slot.y + (pi === 2 ? slot.size * 1.5 : -slot.size * 1.5);
+        drawX = lerp(startX, slot.x, e);
+        drawY = lerp(startY, slot.y, e);
+        rot = lerp(seed.rot * 0.4, 0, e);
+        alpha = clamp01(u * 2.4);
+      }
+
+      // Subtle steady pulse on Beat 52 lock (39.0s)
+      if (wi === 7 && pi === 0 && t >= 39.0 && t < 40.3) {
+        drawRipple(ctx, slot.cx, slot.cy, slot.size * 1.9, invLerp(39.0, 40.3, t), 'DAWN', 0.28);
+      }
+
+      // ---- Exit / Bridge Phase (45.75s – 48.0s): "말이 된다" -> "말이 되면," ----
+      if (t > 45.75) {
+        if (!isMalIDoenda) {
+          // "부르다 보면" lifts gently away like clearing night mist
+          const fStart = 45.75 + wi * 0.12;
+          const fU = invLerp(fStart, fStart + 1.15, t);
+          const ef = easeInCubic(fU);
+          drawY -= ef * H * 0.18;
+          alpha *= 1 - fU;
+        } else {
+          // Bridge slots: 5->0('말'), 6->1('이'), 7->2('된'->'되'), 8->3('다'->'면')
+          const bIdx = wi - 5;
+          const targetSlot = act5NonSpace[bIdx];
+          const bU = easeInOutCubic(invLerp(45.85, 47.95, t));
+
+          drawX = lerp(slot.x, targetSlot.x, bU);
+          drawY = lerp(slot.y, targetSlot.y, bU);
+          drawSz = lerp(slot.size, targetSlot.size, bU);
+          alpha *= 1 - invLerp(47.92, 48.08, t);
+
+          if (bIdx === 2) {
+            // '된' -> '되': ㄴ jongseong detaches & flies right into '면's jongseong!
+            const doeGlyph = getCachedGlyph('되');
+            if (part.role === 'jong') {
+              const myeonTarget = act5NonSpace[3];
+              const mJong = getCachedGlyph('면').parts[2];
+              const flyU = easeInOutCubic(invLerp(46.2, 47.6, t));
+              const fx = lerp(drawX, myeonTarget.x, flyU);
+              const fy = lerp(drawY, myeonTarget.y, flyU) + Math.sin(flyU * Math.PI) * drawSz * 0.35;
+              const morphedN = morphJamo(
+                { ch: 'ㄴ', ctx: 'J1', box: part.box, weight: 0.86 },
+                { ch: 'ㄴ', ctx: 'J1', box: mJong.box, weight: 0.88 },
+                flyU
+              );
+              drawStrokes(ctx, morphedN, fx, fy, drawSz, {
+                color: flyU > 0.08 && flyU < 0.92 ? PALETTE.DAWN : PALETTE.PAPER,
+                alpha,
+              });
+              continue;
+            } else {
+              // 'ㄷ' and 'ㅚ' expand gracefully from C1 (with jong) to C0 (without jong)!
+              const targetPart = part.role === 'cho' ? doeGlyph.parts[0] : doeGlyph.parts[1];
+              const morphed = morphJamo(
+                { ch: part.ch, ctx: 'C1', box: part.box, weight: 0.84 },
+                { ch: part.ch, ctx: 'C0', box: targetPart.box, weight: 0.92 },
+                bU
+              );
+              drawStrokes(ctx, morphed, drawX, drawY, drawSz, { color: PALETTE.PAPER, alpha });
+              continue;
+            }
+          } else if (bIdx === 3) {
+            // '다' -> '면': ㄷ->ㅁ stroke morph & ㅏ->ㅕ tick flip/split!
+            const myeonGlyph = getCachedGlyph('면');
+            const mU = invLerp(46.2, 47.6, t);
+            if (part.role === 'cho') {
+              const targetPart = myeonGlyph.parts[0];
+              const morphed = morphJamo(
+                { ch: 'ㄷ', ctx: 'V0', box: part.box, weight: 0.96 },
+                { ch: 'ㅁ', ctx: 'V1', box: targetPart.box, weight: 0.90 },
+                mU
+              );
+              drawStrokes(ctx, morphed, drawX, drawY, drawSz, {
+                color: mU > 0.1 && mU < 0.9 ? PALETTE.DAWN : PALETTE.PAPER,
+                alpha,
+              });
+              continue;
+            } else if (part.role === 'jung') {
+              const targetPart = myeonGlyph.parts[1];
+              const morphed = morphJamo(
+                { ch: 'ㅏ', ctx: 'V0', box: part.box, weight: 0.98 },
+                { ch: 'ㅕ', ctx: 'V1', box: targetPart.box, weight: 0.92 },
+                mU
+              );
+              drawStrokes(ctx, morphed, drawX, drawY, drawSz, {
+                color: mU > 0.1 && mU < 0.9 ? PALETTE.DAWN : PALETTE.PAPER,
+                alpha,
+              });
+              continue;
+            }
+          }
+        }
+      }
+
+      if (alpha <= 0.01) continue;
+      drawStrokes(ctx, part.strokes, drawX, drawY, drawSz, { color, alpha, rotation: rot });
+    }
+  }
+
+  // Comma drops in gently on Beat 63 (47.25s) to complete "말이 되면,"
+  if (t >= 47.15 && t <= 48.08) {
+    const commaSlot = act5NonSpace[4];
+    const cU = easeOutBack(invLerp(47.25, 47.75, t));
+    const handoff = 1 - invLerp(47.92, 48.08, t);
+    drawGlyph(ctx, ',', commaSlot.x, lerp(commaSlot.y - commaSlot.size * 0.4, commaSlot.y, cU), commaSlot.size, {
+      color: PALETTE.DAWN,
+      alpha: clamp01(cU * 2) * handoff,
+    });
+  }
+}
+
+// ============================================================================
+// ACT V (48.0s – 60.0s): "말이 되면, 아침" — THE 3-COLOR DAWN INVERSION
+// ============================================================================
+// 48.0–50.25s: Breathless midnight pause on "말이 되면," while faint echoes of ㅂ,ㅏ,ㅁ merge into dawn seed
+// 50.25–52.5s: Beat 68 (51.0s) — Expanding PAPER (#F2ECE1) sun disc floods the canvas via crisp clip-mask!
+//              Zero intermediate gray colors: outside is NIGHT+PAPER, inside is PAPER+NIGHT!
+//              "아침" blooms in Deep Night Ink (#0D1118) with Dawn Amber (#D9823B) sun crown on ㅊ!
+// 52.5–60.0s:  Full 7.5s serene morning resolution of "말이 되면, 아침"!
+function renderAct5Content(ctx, t, W, H, isPortrait, isMorningPass) {
+  const act5 = getAct5Layout(W, H, isPortrait);
+  const textColor = isMorningPass ? PALETTE.NIGHT : PALETTE.PAPER;
+  const accentColor = PALETTE.DAWN;
+  const entryAlpha = invLerp(47.92, 48.06, t);
+
+  // Subtle horizon hairline in morning pass
+  if (isMorningPass) {
+    const lineU = easeOutCubic(invLerp(51.2, 53.2, t));
+    const hw = W * (isPortrait ? 0.34 : 0.38) * lineU;
+    ctx.save();
+    ctx.strokeStyle = rgba('DAWN', 0.34 * lineU);
+    ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.002);
+    ctx.beginPath();
+    ctx.moveTo(W * 0.5 - hw, act5.horizonY);
+    ctx.lineTo(W * 0.5 + hw, act5.horizonY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw "말이 되면," (present in both night & morning passes so clip-mask cleanly inverts its color!)
+  for (let i = 0; i < act5.prefix.length; i++) {
+    const slot = act5.prefix[i];
+    if (slot.ch === ' ') continue;
+    const isComma = slot.ch === ',';
+    drawGlyph(ctx, slot.ch, slot.x, slot.y, slot.size, {
+      color: isComma ? accentColor : textColor,
+      alpha: entryAlpha,
+    });
+  }
+
+  // Pre-dawn gathering seed of ㅂ, ㅏ, ㅁ converging into the dawn sun origin (48.2s – 51.05s)
+  const aSlot = act5.morning[0]; // '아'
+  const chimSlot = act5.morning[1]; // '침'
+  const sunX = aSlot.cx;
+  const sunY = aSlot.cy;
+
+  if (!isMorningPass && t >= 48.2 && t <= 51.15) {
+    const gatherU = easeInOutCubic(invLerp(48.2, 50.9, t));
+    const seedAlpha = Math.sin(clamp01(invLerp(48.2, 51.1, t)) * Math.PI);
+    const smallSz = aSlot.size * lerp(0.55, 0.16, gatherU);
+    const orbitR = aSlot.size * lerp(1.55, 0.0, gatherU);
+    const trio = ['ㅂ', 'ㅏ', 'ㅁ'];
+    for (let k = 0; k < 3; k++) {
+      const ang = (k / 3) * Math.PI * 2 + gatherU * 2.1 - 0.5;
+      const gx = sunX + Math.cos(ang) * orbitR - smallSz * 0.5;
+      const gy = sunY + Math.sin(ang) * orbitR - smallSz * 0.5;
+      drawGlyph(ctx, trio[k], gx, gy, smallSz, {
+        color: PALETTE.DAWN,
+        alpha: seedAlpha * 0.72,
+      });
+    }
+    // Glowing dawn core dot right before Beat 68!
+    const coreU = invLerp(50.2, 51.0, t);
+    if (coreU > 0) {
+      ctx.fillStyle = PALETTE.DAWN;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, Math.max(2, aSlot.size * 0.075 * easeOutCubic(coreU)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Morning pass: "아침" blooms crisply from the dawn center!
+  if (isMorningPass && t >= 51.0) {
+    // '아': ㅇ contracts smoothly from glowing dawn halo into crisp calligraphic ring; ㅏ draws cleanly!
+    const aGlyph = getCachedGlyph('아');
+    const aU = invLerp(51.05, 52.15, t);
+    if (aU > 0) {
+      const eA = easeOutCubic(aU);
+      const oScale = lerp(1.65, 1.0, eA);
+      drawStrokes(ctx, aGlyph.parts[0].strokes, aSlot.x, aSlot.y, aSlot.size, {
+        color: textColor,
+        alpha: clamp01(aU * 2.5),
+        scaleX: oScale,
+        scaleY: oScale,
+      });
+      // Warm dawn halo echoing outward from ㅇ of '아'!
+      drawRipple(ctx, aSlot.cx, aSlot.cy, aSlot.size * 2.2, invLerp(51.05, 53.4, t), 'DAWN', 0.42);
+
+      const jungU = easeOutCubic(invLerp(51.25, 52.20, t));
+      if (jungU > 0) {
+        drawStrokes(ctx, aGlyph.parts[1].strokes, aSlot.x, aSlot.y, aSlot.size, {
+          color: textColor,
+          alpha: clamp01(jungU * 2.5),
+          trim: jungU,
+        });
+      }
+    }
+
+    // '침': ㅊ blooms via ㅅ->ㅈ->ㅊ with a Dawn Amber crown dewdrop; ㅣ draws down; ㅁ completes the 밤->아침 cycle!
+    const chimGlyph = getCachedGlyph('침');
+    const chU = invLerp(51.40, 52.45, t);
+    if (chU > 0) {
+      const choPart = chimGlyph.parts[0];
+      const jungPart = chimGlyph.parts[1];
+      const jongPart = chimGlyph.parts[2];
+
+      if (chU < 1.0) {
+        const morphedCh = morphChain(
+          [
+            { ch: 'ㅅ', ctx: 'V1', box: choPart.box, weight: 0.90 },
+            { ch: 'ㅈ', ctx: 'V1', box: choPart.box, weight: 0.90 },
+            { ch: 'ㅊ', ctx: 'V1', box: choPart.box, weight: 0.90 },
+          ],
+          chU
+        );
+        drawStrokes(ctx, morphedCh, chimSlot.x, chimSlot.y, chimSlot.size, {
+          color: textColor,
+          alpha: clamp01(chU * 2.5),
+        });
+      } else {
+        // After lock: draw ㅊ with its top dewdrop crown delicately accented in DAWN ochre!
+        const crown = choPart.strokes.filter((s) => s.id === 'crown');
+        const body = choPart.strokes.filter((s) => s.id !== 'crown');
+        drawStrokes(ctx, body, chimSlot.x, chimSlot.y, chimSlot.size, { color: textColor, alpha: 1 });
+        drawStrokes(ctx, crown, chimSlot.x, chimSlot.y, chimSlot.size, { color: accentColor, alpha: 1 });
+      }
+
+      const iU = easeOutCubic(invLerp(51.55, 52.35, t));
+      if (iU > 0) {
+        drawStrokes(ctx, jungPart.strokes, chimSlot.x, chimSlot.y, chimSlot.size, {
+          color: textColor,
+          alpha: clamp01(iU * 2.5),
+          trim: iU,
+        });
+      }
+
+      const mU = easeOutCubic(invLerp(51.65, 52.48, t));
+      if (mU > 0) {
+        const mDy = (1 - mU) * chimSlot.size * 0.28;
+        drawStrokes(ctx, jongPart.strokes, chimSlot.x, chimSlot.y + mDy, chimSlot.size, {
+          color: textColor,
+          alpha: clamp01(mU * 2.5),
+        });
+      }
+    }
+  }
+}
+
+/**
+ * Main deterministic frame renderer!
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} t - Timeline time in seconds [0..60]
+ * @param {number} W - Logical CSS width
+ * @param {number} H - Logical CSS height
+ * @param {boolean} isPortrait - True for 9:16 vertical direction, false for 16:9 horizontal direction
+ */
+function renderScene(ctx, tRaw, W, H, isPortrait) {
+  const t = Math.max(0, Math.min(60, tRaw));
+  const maxDiag = Math.hypot(W, H) * 1.15;
+
+  // Dawn circle expansion progress (starts strictly at Beat 68 = 51.0s!)
+  const dawnExpandU = easeInOutCubic(invLerp(50.95, 52.35, t));
+  const isFullMorning = dawnExpandU >= 0.999;
+
+  // 1. Night Pass (drawn whenever night is still visible)
+  if (!isFullMorning) {
+    ctx.fillStyle = PALETTE.NIGHT;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle ambient falling night jamo (quietens right before the comma pause at 48s)
+    const nightRainFactor = 1 - easeInOutCubic(invLerp(47.2, 49.5, t));
+    drawAmbientRain(ctx, t, W, H, isPortrait, nightRainFactor);
+
+    // Subtle beat breathing frame ticks in the corners (minimal visual metronome)
+    drawSubtleBeatPulse(ctx, t, W, H, 'PAPER', 0.14 * nightRainFactor);
+
+    renderAct1(ctx, t, W, H, isPortrait);
+    renderAct2(ctx, t, W, H, isPortrait);
+    renderAct3(ctx, t, W, H, isPortrait);
+    renderAct4(ctx, t, W, H, isPortrait);
+    if (t >= 47.92) {
+      renderAct5Content(ctx, t, W, H, isPortrait, false);
+    }
+  }
+
+  // 2. Morning Pass (clipped to the expanding PAPER sun disc from '아'!)
+  if (dawnExpandU > 0.001) {
+    const act5 = getAct5Layout(W, H, isPortrait);
+    const sunX = act5.morning[0].cx;
+    const sunY = act5.morning[0].cy;
+    const radius = maxDiag * dawnExpandU;
+
+    ctx.save();
+    if (!isFullMorning) {
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, radius, 0, Math.PI * 2);
+      ctx.clip();
+    }
+
+    ctx.fillStyle = PALETTE.PAPER;
+    ctx.fillRect(0, 0, W, H);
+
+    drawDawnMotes(ctx, t, W, H, invLerp(51.4, 53.0, t));
+    renderAct5Content(ctx, t, W, H, isPortrait, true);
+
+    ctx.restore();
+
+    // Crisp Dawn Amber golden edge ring around the expanding sun disc during transition!
+    if (!isFullMorning && dawnExpandU < 0.96) {
+      ctx.save();
+      ctx.strokeStyle = rgba('DAWN', 0.65 * (1 - dawnExpandU));
+      ctx.lineWidth = Math.max(1.5, Math.min(W, H) * 0.004);
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+// Quiet corner beat indicator (purely atmospheric, reinforces beat synchronization)
+function drawSubtleBeatPulse(ctx, t, W, H, colorKey, maxAlpha) {
+  if (maxAlpha <= 0.01) return;
+  const p = beatPulse(t, 5.2);
+  const pad = Math.min(W, H) * 0.045;
+  const len = Math.min(W, H) * (0.016 + 0.010 * p);
+  ctx.save();
+  ctx.strokeStyle = rgba(colorKey, maxAlpha * (0.35 + 0.65 * p));
+  ctx.lineWidth = 1.2;
+  // Top-left & top-right minimalist registration marks
+  ctx.beginPath();
+  ctx.moveTo(pad, pad);
+  ctx.lineTo(pad + len, pad);
+  ctx.moveTo(W - pad, pad);
+  ctx.lineTo(W - pad - len, pad);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---- specimen.js ----
+// Typeface Specimen View (?specimen=1) for "낱자체" (Natja-che)
+// Strictly uses the 3-color palette (NIGHT, PAPER, DAWN) and renders all Hangul glyphs,
+// anatomical comparisons, and section titles via our custom stroke engine (zero system fonts!).
+
+
+
+const COMPLEX_STRESS = [
+  '의','희','끠','씌','읿','븨',
+  '궤','쉐','뤠','뷁','쮏','휄',
+  'ㅙ','뢕','흙','읊','삶','삷',
+  '뚫','핥','넋','값','앓','뾗',
+];
+
+const CONTEXTUAL_BIEUP = [
+  { ch: '바', tag: '세로·무받침' },
+  { ch: '부', tag: '가로·무받침' },
+  { ch: '봐', tag: '복합·무받침' },
+  { ch: '밤', tag: '세로·받침' },
+  { ch: '붕', tag: '가로·받침' },
+  { ch: '뷁', tag: '복합·겹받침' },
+  { ch: 'ㅂ', tag: '낱자' },
+];
+
+const PRESETS = [
+  { label: '시 전체', text: '밤은 낱자로 내린다 지붕에 ㅂ, 창틀에 ㅏ, 네 어깨에 ㅁ 흩어진 것들은 서로를 부르고 부르다 보면 말이 된다 말이 되면, 아침' },
+  { label: 'ㅂ 비례', text: '밤 부 보 박 붕 밟 뷁 ㅂ' },
+  { label: 'ㅢ·ㅞ', text: '의 희 끠 읿 궤 쉐 뷁 쮏 휄' },
+  { label: '겹받침', text: '흙 읊 삶 넋 값 뚫 핥 앓 뾗 쓺' },
+];
+
+function setupHiDPI(canvas, cssW, cssH) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = Math.max(1, Math.round(cssW * dpr));
+  canvas.height = Math.max(1, Math.round(cssH * dpr));
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function drawHeadingCanvas(canvas, title, darkMode) {
+  const w = Math.max(260, canvas.parentElement ? canvas.parentElement.clientWidth : 640);
+  const h = 38;
+  const ctx = setupHiDPI(canvas, w, h);
+  const fg = darkMode ? PALETTE.PAPER : PALETTE.NIGHT;
+  ctx.clearRect(0, 0, w, h);
+  // Subtle DAWN marker bar
+  ctx.fillStyle = PALETTE.DAWN;
+  ctx.fillRect(0, 9, 4, 20);
+  drawTextLine(ctx, title, 14, h * 0.5, 22, {
+    color: fg,
+    align: 'left',
+    baseline: 'middle',
+    tracking: 0.12,
+  });
+}
+
+function drawGlyphGrid(canvas, chars, opts) {
+  const { cols, cellSize, darkMode, showGuides, highlightRole } = opts;
+  const fg = darkMode ? PALETTE.PAPER : PALETTE.NIGHT;
+  const bg = darkMode ? PALETTE.NIGHT : PALETTE.PAPER;
+  const rows = Math.ceil(chars.length / cols);
+  const gap = 8;
+  const w = cols * cellSize + (cols - 1) * gap;
+  const h = rows * cellSize + (rows - 1) * gap;
+  const ctx = setupHiDPI(canvas, w, h);
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = col * (cellSize + gap);
+    const y = row * (cellSize + gap);
+
+    // Subtle cell frame
+    ctx.strokeStyle = rgba(darkMode ? 'PAPER' : 'NIGHT', 0.16);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+
+    const pad = cellSize * 0.16;
+    const gSize = cellSize - pad * 2;
+    const gx = x + pad;
+    const gy = y + pad;
+
+    if (showGuides) {
+      const g = getCachedGlyph(ch);
+      ctx.save();
+      ctx.strokeStyle = rgba('DAWN', 0.45);
+      ctx.lineWidth = 0.85;
+      ctx.setLineDash([2, 2]);
+      for (const p of g.parts) {
+        ctx.strokeRect(
+          gx + p.box.x * gSize,
+          gy + p.box.y * gSize,
+          p.box.w * gSize,
+          p.box.h * gSize
+        );
+      }
+      ctx.restore();
+    }
+
+    const partColors = highlightRole ? { [highlightRole]: PALETTE.DAWN } : null;
+    drawGlyph(ctx, ch, gx, gy, gSize, {
+      color: fg,
+      partColors,
+    });
+  }
+}
+
+function drawContextualComparison(canvas, darkMode, showGuides) {
+  const fg = darkMode ? PALETTE.PAPER : PALETTE.NIGHT;
+  const bg = darkMode ? PALETTE.NIGHT : PALETTE.PAPER;
+  const containerW = Math.max(320, canvas.parentElement ? canvas.parentElement.clientWidth : 900);
+  const cols = containerW < 620 ? 4 : CONTEXTUAL_BIEUP.length;
+  const rows = Math.ceil(CONTEXTUAL_BIEUP.length / cols);
+  const gap = 10;
+  const cellW = Math.floor((containerW - (cols - 1) * gap) / cols);
+  const cellH = Math.round(cellW * 1.24);
+  const w = cols * cellW + (cols - 1) * gap;
+  const h = rows * cellH + (rows - 1) * gap;
+
+  const ctx = setupHiDPI(canvas, w, h);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  CONTEXTUAL_BIEUP.forEach((item, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = col * (cellW + gap);
+    const y = row * (cellH + gap);
+
+    ctx.strokeStyle = rgba(darkMode ? 'PAPER' : 'NIGHT', 0.22);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+
+    const gSize = Math.min(cellW * 0.72, cellH * 0.64);
+    const gx = x + (cellW - gSize) * 0.5;
+    const gy = y + cellH * 0.12;
+
+    // Show structural guide boxes for ㅂ to reveal contextual proportion shifts!
+    const glyph = getCachedGlyph(item.ch);
+    ctx.save();
+    for (const p of glyph.parts) {
+      const isBieup = p.ch === 'ㅂ';
+      if (isBieup || showGuides) {
+        ctx.strokeStyle = isBieup ? rgba('DAWN', 0.62) : rgba(darkMode ? 'PAPER' : 'NIGHT', 0.20);
+        ctx.lineWidth = isBieup ? 1.1 : 0.8;
+        ctx.setLineDash([3, 2]);
+        ctx.strokeRect(
+          gx + p.box.x * gSize,
+          gy + p.box.y * gSize,
+          p.box.w * gSize,
+          p.box.h * gSize
+        );
+      }
+    }
+    ctx.restore();
+
+    drawGlyph(ctx, item.ch, gx, gy, gSize, {
+      color: fg,
+      partColors: { cho: PALETTE.DAWN, solo: PALETTE.DAWN },
+    });
+
+    // Label rendered in our custom Natja-che!
+    drawTextLine(ctx, item.tag.replace(/·/g, ' '), x + cellW * 0.5, y + cellH * 0.88, Math.max(10, Math.min(13, cellW * 0.12)), {
+      color: rgba(darkMode ? 'PAPER' : 'NIGHT', 0.72),
+      align: 'center',
+      baseline: 'middle',
+      tracking: 0.06,
+    });
+  });
+}
+
+function drawLivePreview(canvas, text, darkMode, showGuides) {
+  const fg = darkMode ? PALETTE.PAPER : PALETTE.NIGHT;
+  const bg = darkMode ? PALETTE.NIGHT : PALETTE.PAPER;
+  const containerW = Math.max(300, canvas.parentElement ? canvas.parentElement.clientWidth : 900);
+
+  const chars = [...(text || '밤은 낱자로 내린다')];
+  const glyphSize = containerW < 540 ? 54 : chars.length <= 10 ? 96 : chars.length <= 24 ? 72 : 56;
+  const tracking = 0.10;
+  const padX = 24;
+  const padY = 26;
+  const lineH = glyphSize * 1.42;
+  const maxW = containerW - padX * 2;
+
+  // Word/character wrapping layout
+  const lines = [];
+  let curLine = [];
+  let curW = 0;
+
+  for (const ch of chars) {
+    if (ch === '\n') {
+      lines.push(curLine);
+      curLine = [];
+      curW = 0;
+      continue;
+    }
+    const adv = (getCharAdvance(ch) + tracking) * glyphSize;
+    if (curLine.length > 0 && curW + adv > maxW) {
+      lines.push(curLine);
+      curLine = [ch];
+      curW = adv;
+    } else {
+      curLine.push(ch);
+      curW += adv;
+    }
+  }
+  if (curLine.length > 0) lines.push(curLine);
+
+  const h = Math.max(150, padY * 2 + lines.length * lineH);
+  const ctx = setupHiDPI(canvas, containerW, h);
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, containerW, h);
+  ctx.strokeStyle = rgba(darkMode ? 'PAPER' : 'NIGHT', 0.22);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, containerW - 1, h - 1);
+
+  for (let li = 0; li < lines.length; li++) {
+    const lineChars = lines[li];
+    let x = padX;
+    const y = padY + li * lineH;
+
+    // Subtle baseline guide
+    if (showGuides) {
+      ctx.strokeStyle = rgba('DAWN', 0.25);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, y + glyphSize);
+      ctx.lineTo(containerW - padX, y + glyphSize);
+      ctx.stroke();
+    }
+
+    for (let ci = 0; ci < lineChars.length; ci++) {
+      const ch = lineChars[ci];
+      const adv = getCharAdvance(ch) * glyphSize;
+      if (ch !== ' ') {
+        const gx = x + (adv - glyphSize) * 0.5;
+        const info = decomposeChar(ch);
+        if (showGuides && (info.kind === 'syllable' || info.kind === 'jamo')) {
+          const g = getCachedGlyph(ch);
+          ctx.save();
+          ctx.strokeStyle = rgba(darkMode ? 'PAPER' : 'NIGHT', 0.14);
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(gx, y, glyphSize, glyphSize);
+          ctx.strokeStyle = rgba('DAWN', 0.5);
+          ctx.setLineDash([2, 2]);
+          for (const p of g.parts) {
+            ctx.strokeRect(
+              gx + p.box.x * glyphSize,
+              y + p.box.y * glyphSize,
+              p.box.w * glyphSize,
+              p.box.h * glyphSize
+            );
+          }
+          ctx.restore();
+        }
+        drawGlyph(ctx, ch, gx, y, glyphSize, { color: fg });
+      }
+      x += adv + tracking * glyphSize;
+    }
+  }
+}
+function mountSpecimenView(rootEl, onBackToFilm) {
+  let darkMode = false; // Default Warm Paper specimen sheet (editorial daylight)
+  let showGuides = false;
+  let currentText = '밤은 낱자로 내린다 뷁 쮏 읿 흙 읊 삶';
+
+  const poemSyllables = getPoemUniqueSyllables();
+
+  rootEl.innerHTML = `
+    <div class="spec-wrap" id="spec-wrap">
+      <header class="spec-header">
+        <div class="spec-title-box">
+          <canvas id="spec-hero-title"></canvas>
+        </div>
+        <div class="spec-actions">
+          <button class="spec-btn" id="spec-guides-btn" type="button" aria-label="구조선 토글">
+            <canvas class="spec-btn-canvas" data-label="구조선"></canvas>
+          </button>
+          <button class="spec-btn" id="spec-theme-btn" type="button" aria-label="배경 반전">
+            <canvas class="spec-btn-canvas" data-label="밤·아침"></canvas>
+          </button>
+          <button class="spec-btn spec-btn-accent" id="spec-back-btn" type="button" aria-label="영상으로 돌아가기">
+            <canvas class="spec-btn-canvas" data-label="영상 보기"></canvas>
+          </button>
+        </div>
+      </header>
+
+      <section class="spec-section">
+        <canvas class="spec-heading" data-title="직접 입력 — 현대 한글 11172자"></canvas>
+        <div class="spec-input-row">
+          <input id="specimen-input" class="spec-input" type="text" value="${currentText}" autocomplete="off" spellcheck="false" aria-label="한글 입력" />
+        </div>
+        <div class="spec-presets" id="spec-presets"></div>
+        <canvas id="spec-live-canvas" class="spec-canvas"></canvas>
+      </section>
+
+      <section class="spec-section">
+        <canvas class="spec-heading" data-title="벌식 비례 비교 — 밤의 ㅂ 과 부의 ㅂ"></canvas>
+        <canvas id="spec-context-canvas" class="spec-canvas"></canvas>
+      </section>
+
+      <section class="spec-section">
+        <canvas class="spec-heading" data-title="자음 19"></canvas>
+        <canvas id="spec-cho-canvas" class="spec-canvas"></canvas>
+      </section>
+
+      <section class="spec-section">
+        <canvas class="spec-heading" data-title="모음 21"></canvas>
+        <canvas id="spec-jung-canvas" class="spec-canvas"></canvas>
+      </section>
+
+      <section class="spec-section">
+        <canvas class="spec-heading" data-title="시의 모든 음절"></canvas>
+        <canvas id="spec-poem-canvas" class="spec-canvas"></canvas>
+      </section>
+
+      <section class="spec-section">
+        <canvas class="spec-heading" data-title="겹받침 · 복합모음 검증"></canvas>
+        <canvas id="spec-stress-canvas" class="spec-canvas"></canvas>
+      </section>
+    </div>
+  `;
+
+  const wrap = rootEl.querySelector('#spec-wrap');
+  const inputEl = rootEl.querySelector('#specimen-input');
+  const presetsEl = rootEl.querySelector('#spec-presets');
+  const guidesBtn = rootEl.querySelector('#spec-guides-btn');
+  const themeBtn = rootEl.querySelector('#spec-theme-btn');
+  const backBtn = rootEl.querySelector('#spec-back-btn');
+
+  // Build preset buttons with custom canvas labels
+  PRESETS.forEach((preset) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'spec-chip';
+    const c = document.createElement('canvas');
+    c.className = 'spec-chip-canvas';
+    c.dataset.label = preset.label;
+    btn.appendChild(c);
+    btn.addEventListener('click', () => {
+      currentText = preset.text;
+      inputEl.value = currentText;
+      drawLivePreview(rootEl.querySelector('#spec-live-canvas'), currentText, darkMode, showGuides);
+    });
+    presetsEl.appendChild(btn);
+  });
+
+  function drawAllButtons() {
+    rootEl.querySelectorAll('.spec-btn-canvas, .spec-chip-canvas').forEach((c) => {
+      const label = c.dataset.label || '';
+      const isChip = c.classList.contains('spec-chip-canvas');
+      const isAccent = c.parentElement.classList.contains('spec-btn-accent');
+      const isActive = c.parentElement.classList.contains('is-active');
+      const fontSize = isChip ? 13 : 14;
+      const w = Math.max(64, [...label].length * fontSize * 1.15 + 16);
+      const h = isChip ? 26 : 30;
+      const ctx = setupHiDPI(c, w, h);
+      ctx.clearRect(0, 0, w, h);
+      let color = darkMode ? PALETTE.PAPER : PALETTE.NIGHT;
+      if (isAccent || isActive) color = PALETTE.NIGHT;
+      drawTextLine(ctx, label, w * 0.5, h * 0.5, fontSize, {
+        color,
+        align: 'center',
+        baseline: 'middle',
+        tracking: 0.08,
+      });
+    });
+  }
+
+  function renderAll() {
+    wrap.classList.toggle('is-dark', darkMode);
+    document.body.style.background = darkMode ? PALETTE.NIGHT : PALETTE.PAPER;
+    guidesBtn.classList.toggle('is-active', showGuides);
+
+    // Hero title canvas
+    const heroCanvas = rootEl.querySelector('#spec-hero-title');
+    const heroW = Math.min(440, Math.max(240, wrap.clientWidth - 40));
+    const heroCtx = setupHiDPI(heroCanvas, heroW, 56);
+    heroCtx.clearRect(0, 0, heroW, 56);
+    drawTextLine(heroCtx, '낱자체 견본', 0, 28, 34, {
+      color: darkMode ? PALETTE.PAPER : PALETTE.NIGHT,
+      align: 'left',
+      baseline: 'middle',
+      tracking: 0.12,
+      colorFn: (ch, i) => (i < 2 ? PALETTE.DAWN : (darkMode ? PALETTE.PAPER : PALETTE.NIGHT)),
+    });
+
+    // Section headings
+    rootEl.querySelectorAll('.spec-heading').forEach((c) => {
+      drawHeadingCanvas(c, c.dataset.title, darkMode);
+    });
+
+    drawAllButtons();
+
+    // Live tester
+    drawLivePreview(rootEl.querySelector('#spec-live-canvas'), currentText, darkMode, showGuides);
+
+    // Contextual comparison (밤 vs 부)
+    drawContextualComparison(rootEl.querySelector('#spec-context-canvas'), darkMode, showGuides);
+
+    // Responsive grid columns
+    const cw = Math.max(300, wrap.clientWidth - 4);
+    const colsStd = cw >= 920 ? 10 : cw >= 640 ? 7 : 5;
+    const cellStd = Math.floor((cw - (colsStd - 1) * 8) / colsStd);
+
+    // 19 Consonants
+    drawGlyphGrid(rootEl.querySelector('#spec-cho-canvas'), CHOSEONG, {
+      cols: colsStd, cellSize: cellStd, darkMode, showGuides,
+    });
+
+    // 21 Vowels
+    drawGlyphGrid(rootEl.querySelector('#spec-jung-canvas'), JUNGSEONG, {
+      cols: colsStd, cellSize: cellStd, darkMode, showGuides,
+    });
+
+    // All 33 unique poem syllables (+ standalone ㅂ ㅏ ㅁ)
+    drawGlyphGrid(rootEl.querySelector('#spec-poem-canvas'), [...poemSyllables, 'ㅂ', 'ㅏ', 'ㅁ'], {
+      cols: colsStd, cellSize: cellStd, darkMode, showGuides,
+    });
+
+    // Complex stress grid (겹받침 · ㅢ · ㅞ)
+    const colsStress = cw >= 920 ? 8 : cw >= 640 ? 6 : 4;
+    const cellStress = Math.floor((cw - (colsStress - 1) * 8) / colsStress);
+    drawGlyphGrid(rootEl.querySelector('#spec-stress-canvas'), COMPLEX_STRESS, {
+      cols: colsStress, cellSize: cellStress, darkMode, showGuides,
+    });
+  }
+
+  inputEl.addEventListener('input', (e) => {
+    currentText = e.target.value;
+    drawLivePreview(rootEl.querySelector('#spec-live-canvas'), currentText, darkMode, showGuides);
+  });
+
+  guidesBtn.addEventListener('click', () => {
+    showGuides = !showGuides;
+    renderAll();
+  });
+
+  themeBtn.addEventListener('click', () => {
+    darkMode = !darkMode;
+    renderAll();
+  });
+
+  backBtn.addEventListener('click', () => {
+    onBackToFilm();
+  });
+
+  const onResize = () => renderAll();
+  window.addEventListener('resize', onResize);
+  renderAll();
+
+  return () => {
+    window.removeEventListener('resize', onResize);
+  };
+}
+
+// ---- main.js ----
+// Main entry point for "낱자로 내리는 밤"
+// Supports:
+//   - ?t=23.5 (opens paused at exact deterministic timestamp t)
+//   - ?specimen=1 (opens full Hangul typeface specimen & 11,172-syllable live tester)
+//   - ?aspect=16:9 | 9:16 | auto (switches native landscape/portrait direction)
+//   - Play / Pause, timeline drag scrubbing, mute, aspect switcher, keyboard shortcuts
+//   - Zero system fonts in main player (timecode digits drawn with custom Natja-che strokes!)
+
+
+
+
+
+function parseParams() {
+  const params = new URLSearchParams(window.location.search);
+  const specimen = params.get('specimen') === '1';
+  const tRaw = params.get('t');
+  const hasT = tRaw !== null && tRaw !== '' && !Number.isNaN(Number(tRaw));
+  const initialT = hasT ? Math.max(0, Math.min(DURATION, Number(tRaw))) : 0;
+  const aspectParam = params.get('aspect');
+  const aspectMode = aspectParam === '16:9' || aspectParam === '9:16' ? aspectParam : 'auto';
+  const hideHud = params.get('hud') === '0';
+  return { specimen, hasT, initialT, aspectMode, hideHud };
+}
+
+function drawVectorTimecode(canvas, tSec, isLight) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const w = 114;
+  const h = 22;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const curStr = tSec.toFixed(1).padStart(4, '0');
+  const label = `${curStr} / 60.0`;
+  drawTextLine(ctx, label, w * 0.5, h * 0.5, 12.5, {
+    color: isLight ? PALETTE.NIGHT : PALETTE.PAPER,
+    align: 'center',
+    baseline: 'middle',
+    tracking: 0.08,
+    colorFn: (ch, i) => (i < 4 ? PALETTE.DAWN : (isLight ? PALETTE.NIGHT : PALETTE.PAPER)),
+  });
+}
+
+function drawAspectBadge(canvas, mode, isLight) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const w = 44;
+  const h = 22;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const fg = isLight ? PALETTE.NIGHT : PALETTE.PAPER;
+  if (mode === '16:9') {
+    drawTextLine(ctx, '16:9', w * 0.5, h * 0.5, 11.5, { color: PALETTE.DAWN, align: 'center', baseline: 'middle', tracking: 0.06 });
+  } else if (mode === '9:16') {
+    drawTextLine(ctx, '9:16', w * 0.5, h * 0.5, 11.5, { color: PALETTE.DAWN, align: 'center', baseline: 'middle', tracking: 0.06 });
+  } else {
+    // Draw subtle dual-frame icon for Auto
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(8, 5, 18, 11);
+    ctx.strokeStyle = PALETTE.DAWN;
+    ctx.strokeRect(29, 3, 9, 15);
+  }
+}
+
+function drawSpecimenBtnCanvas(canvas, isLight) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const w = 42;
+  const h = 22;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  drawTextLine(ctx, '견본', w * 0.5, h * 0.5, 12.5, {
+    color: isLight ? PALETTE.NIGHT : PALETTE.PAPER,
+    align: 'center',
+    baseline: 'middle',
+    tracking: 0.08,
+  });
+}
+
+function mountFilmView(rootEl, params, onOpenSpecimen) {
+  document.body.style.background = PALETTE.NIGHT;
+
+  rootEl.innerHTML = `
+    <div class="stage-root" id="stage-root">
+      <div class="canvas-shell" id="canvas-shell">
+        <canvas id="stage-canvas"></canvas>
+      </div>
+      <div class="hud ${params.hideHud ? 'is-hidden' : ''}" id="hud" role="region" aria-label="재생 제어">
+        <button class="hud-btn" id="play-btn" type="button" aria-label="재생 또는 정지">
+          <svg class="hud-icon" id="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="7,4 20,12 7,20"></polygon>
+          </svg>
+          <svg class="hud-icon is-hidden" id="pause-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="4" width="4.2" height="16"></rect>
+            <rect x="13.8" y="4" width="4.2" height="16"></rect>
+          </svg>
+        </button>
+
+        <div class="timeline-wrap" id="timeline-wrap" role="slider" aria-label="타임라인" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${params.initialT.toFixed(1)}" tabindex="0">
+          <div class="timeline-track">
+            <div class="timeline-fill" id="timeline-fill"></div>
+            <div class="timeline-ticks">
+              <span style="left: 20%"></span>
+              <span style="left: 40%"></span>
+              <span style="left: 60%"></span>
+              <span style="left: 80%"></span>
+            </div>
+            <div class="timeline-thumb" id="timeline-thumb"></div>
+          </div>
+        </div>
+
+        <canvas id="timecode-canvas" class="hud-timecode" aria-hidden="true"></canvas>
+
+        <button class="hud-btn hud-btn-wide" id="aspect-btn" type="button" aria-label="화면 비율 전환 (자동 / 16:9 / 9:16)">
+          <canvas id="aspect-canvas"></canvas>
+        </button>
+
+        <button class="hud-btn" id="mute-btn" type="button" aria-label="음소거 전환">
+          <svg class="hud-icon" id="sound-on-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="4,9 9,9 14,4.5 14,19.5 9,15 4,15"></polygon>
+            <path d="M17.5 8.5 C19.4 10.4 19.4 13.6 17.5 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <svg class="hud-icon is-hidden" id="sound-off-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="4,9 9,9 14,4.5 14,19.5 9,15 4,15"></polygon>
+            <line x1="17" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+            <line x1="22" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+          </svg>
+        </button>
+
+        <button class="hud-btn hud-btn-wide" id="specimen-btn" type="button" aria-label="글자체 견본 보기">
+          <canvas id="specimen-btn-canvas"></canvas>
+        </button>
+      </div>
+    </div>
+  `;
+
+  const stageCanvas = rootEl.querySelector('#stage-canvas');
+  const canvasShell = rootEl.querySelector('#canvas-shell');
+  const hudEl = rootEl.querySelector('#hud');
+  const playBtn = rootEl.querySelector('#play-btn');
+  const playIcon = rootEl.querySelector('#play-icon');
+  const pauseIcon = rootEl.querySelector('#pause-icon');
+  const timelineWrap = rootEl.querySelector('#timeline-wrap');
+  const timelineFill = rootEl.querySelector('#timeline-fill');
+  const timelineThumb = rootEl.querySelector('#timeline-thumb');
+  const timecodeCanvas = rootEl.querySelector('#timecode-canvas');
+  const aspectBtn = rootEl.querySelector('#aspect-btn');
+  const aspectCanvas = rootEl.querySelector('#aspect-canvas');
+  const muteBtn = rootEl.querySelector('#mute-btn');
+  const soundOnIcon = rootEl.querySelector('#sound-on-icon');
+  const soundOffIcon = rootEl.querySelector('#sound-off-icon');
+  const specimenBtn = rootEl.querySelector('#specimen-btn');
+  const specimenBtnCanvas = rootEl.querySelector('#specimen-btn-canvas');
+
+  const audio = new NightAudioEngine();
+  const ctx = stageCanvas.getContext('2d');
+
+  let currentT = params.initialT;
+  let isPlaying = !params.hasT; // ?t=... opens paused at that exact moment!
+  let aspectMode = params.aspectMode;
+  let isScrubbing = false;
+  let lastWallTime = performance.now();
+  let rafId = null;
+  let viewW = 1280;
+  let viewH = 720;
+  let isPortrait = false;
+  let lastHudLight = null;
+  let lastTimecodeTen = -1;
+
+  function computeCanvasSize() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let cw = vw;
+    let ch = vh;
+
+    if (aspectMode === '16:9') {
+      const target = 16 / 9;
+      if (vw / vh > target) {
+        ch = vh;
+        cw = Math.round(vh * target);
+      } else {
+        cw = vw;
+        ch = Math.round(vw / target);
+      }
+      isPortrait = false;
+    } else if (aspectMode === '9:16') {
+      const target = 9 / 16;
+      if (vw / vh > target) {
+        ch = vh;
+        cw = Math.round(vh * target);
+      } else {
+        cw = vw;
+        ch = Math.round(vw / target);
+      }
+      isPortrait = true;
+    } else {
+      cw = vw;
+      ch = vh;
+      isPortrait = vh > vw;
+    }
+
+    viewW = Math.max(240, cw);
+    viewH = Math.max(240, ch);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    stageCanvas.width = Math.round(viewW * dpr);
+    stageCanvas.height = Math.round(viewH * dpr);
+    stageCanvas.style.width = `${viewW}px`;
+    stageCanvas.style.height = `${viewH}px`;
+    canvasShell.style.width = `${viewW}px`;
+    canvasShell.style.height = `${viewH}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function updateHud(force = false) {
+    const pct = (currentT / DURATION) * 100;
+    timelineFill.style.width = `${pct.toFixed(3)}%`;
+    timelineThumb.style.left = `${pct.toFixed(3)}%`;
+    timelineWrap.setAttribute('aria-valuenow', currentT.toFixed(1));
+
+    playIcon.classList.toggle('is-hidden', isPlaying);
+    pauseIcon.classList.toggle('is-hidden', !isPlaying);
+
+    const isLight = currentT >= 51.8;
+    const ten = Math.round(currentT * 10);
+    if (force || isLight !== lastHudLight) {
+      hudEl.classList.toggle('is-light', isLight);
+      document.body.style.background = isLight ? PALETTE.PAPER : PALETTE.NIGHT;
+      drawAspectBadge(aspectCanvas, aspectMode, isLight);
+      drawSpecimenBtnCanvas(specimenBtnCanvas, isLight);
+      lastHudLight = isLight;
+      lastTimecodeTen = -1;
+    }
+    if (force || ten !== lastTimecodeTen) {
+      drawVectorTimecode(timecodeCanvas, currentT, isLight);
+      lastTimecodeTen = ten;
+    }
+  }
+
+  function renderCurrentFrame() {
+    renderScene(ctx, currentT, viewW, viewH, isPortrait);
+    updateHud();
+  }
+
+  function setPlaying(nextPlaying) {
+    if (nextPlaying && currentT >= DURATION - 0.02) {
+      currentT = 0;
+    }
+    isPlaying = nextPlaying;
+    lastWallTime = performance.now();
+    if (isPlaying) {
+      audio.start(currentT);
+    } else {
+      audio.pause();
+    }
+    updateHud(true);
+  }
+
+  function seekTo(newT, fromScrub = false) {
+    currentT = Math.max(0, Math.min(DURATION, newT));
+    if (!fromScrub && isPlaying) {
+      audio.seek(currentT);
+    }
+    renderCurrentFrame();
+  }
+
+  function tick(now) {
+    if (isPlaying && !isScrubbing) {
+      const dt = Math.min(0.1, (now - lastWallTime) / 1000);
+      currentT += dt;
+      if (currentT >= DURATION) {
+        currentT = DURATION;
+        isPlaying = false;
+        audio.pause();
+      }
+      renderCurrentFrame();
+    }
+    lastWallTime = now;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Controls event listeners
+  playBtn.addEventListener('click', () => {
+    setPlaying(!isPlaying);
+  });
+
+  // Also unlock WebAudio cleanly on first user interaction anywhere if auto-playing
+  const unlockAudioOnce = () => {
+    if (isPlaying && !audio.isPlaying) {
+      audio.start(currentT);
+    }
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+  };
+  window.addEventListener('pointerdown', unlockAudioOnce);
+
+  // Scrubber pointer drag
+  function clientXToTime(clientX) {
+    const rect = timelineWrap.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    return frac * DURATION;
+  }
+
+  timelineWrap.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    isScrubbing = true;
+    timelineWrap.setPointerCapture(e.pointerId);
+    if (isPlaying) audio.pause();
+    seekTo(clientXToTime(e.clientX), true);
+  });
+
+  timelineWrap.addEventListener('pointermove', (e) => {
+    if (!isScrubbing) return;
+    seekTo(clientXToTime(e.clientX), true);
+  });
+
+  const endScrub = () => {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    lastWallTime = performance.now();
+    if (isPlaying) {
+      audio.start(currentT);
+    }
+  };
+  timelineWrap.addEventListener('pointerup', endScrub);
+  timelineWrap.addEventListener('pointercancel', endScrub);
+
+  aspectBtn.addEventListener('click', () => {
+    aspectMode = aspectMode === 'auto' ? '16:9' : aspectMode === '16:9' ? '9:16' : 'auto';
+    computeCanvasSize();
+    updateHud(true);
+    renderCurrentFrame();
+  });
+
+  muteBtn.addEventListener('click', () => {
+    audio.setMuted(!audio.muted);
+    soundOnIcon.classList.toggle('is-hidden', audio.muted);
+    soundOffIcon.classList.toggle('is-hidden', !audio.muted);
+  });
+
+  specimenBtn.addEventListener('click', () => {
+    audio.pause();
+    onOpenSpecimen();
+  });
+
+  // Keyboard shortcuts
+  const onKeyDown = (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      setPlaying(!isPlaying);
+    } else if (e.code === 'ArrowLeft') {
+      e.preventDefault();
+      seekTo(currentT - (e.shiftKey ? 3.0 : 0.5));
+    } else if (e.code === 'ArrowRight') {
+      e.preventDefault();
+      seekTo(currentT + (e.shiftKey ? 3.0 : 0.5));
+    } else if (e.code === 'Digit0') {
+      seekTo(0);
+    } else if (e.code === 'KeyM') {
+      muteBtn.click();
+    } else if (e.code === 'KeyR') {
+      aspectBtn.click();
+    }
+  };
+  window.addEventListener('keydown', onKeyDown);
+
+  const onResize = () => {
+    computeCanvasSize();
+    renderCurrentFrame();
+  };
+  window.addEventListener('resize', onResize);
+
+  // Expose deterministic inspection API on window for automated verification
+  window.__NATJA__ = {
+    seek: (sec) => {
+      isPlaying = false;
+      audio.pause();
+      seekTo(sec, true);
+    },
+    setAspect: (mode) => {
+      aspectMode = mode;
+      computeCanvasSize();
+      updateHud(true);
+      renderCurrentFrame();
+    },
+    getState: () => ({ t: currentT, isPlaying, aspectMode, isPortrait, viewW, viewH }),
+  };
+
+  computeCanvasSize();
+  renderCurrentFrame();
+  updateHud(true);
+  rafId = requestAnimationFrame(tick);
+
+  return () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    audio.pause();
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+  };
+}
+
+function bootstrap() {
+  const rootEl = document.getElementById('app');
+  const params = parseParams();
+  let cleanup = null;
+
+  function openSpecimen() {
+    if (cleanup) cleanup();
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('specimen', '1');
+      url.searchParams.delete('t');
+      window.history.replaceState({}, '', url.toString());
+    } catch (_) {}
+    cleanup = mountSpecimenView(rootEl, openFilm);
+  }
+
+  function openFilm(overrideParams) {
+    if (cleanup) cleanup();
+    const p = overrideParams || { ...parseParams(), specimen: false };
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('specimen');
+      window.history.replaceState({}, '', url.toString());
+    } catch (_) {}
+    cleanup = mountFilmView(rootEl, p, openSpecimen);
+  }
+
+  if (params.specimen) {
+    cleanup = mountSpecimenView(rootEl, () => openFilm({ specimen: false, hasT: false, initialT: 0, aspectMode: 'auto', hideHud: false }));
+  } else {
+    cleanup = mountFilmView(rootEl, params, openSpecimen);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrap);
+} else {
+  bootstrap();
+}
+
+})();
+
+  </script>
+</body>
+</html>

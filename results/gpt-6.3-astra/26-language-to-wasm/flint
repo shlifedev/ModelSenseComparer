@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+"use strict";
+const fs=require("node:fs"),F=require("./");
+const args=process.argv.slice(2);
+const help=`Flint · 정적 타입 언어 → WebAssembly
+  ./flint [run|check|build|ast|ir|wat] 파일.flint [-O0|-O1] [--stress-gc]
+  ./flint build 파일.flint -o 파일.wasm
+  ./flint run 파일.wasm [--frames 60] [--stats]
+기본값은 run, -O1이에요. 소스 경로에 - 를 쓰면 표준 입력을 읽어요.`;
+function cli(){
+  if(!args.length || args.includes("--help")) return console.log(help);
+  let mode="run", file, out, frames=0, optimize=true,stress=false,stats=false;
+  for(let i=0;i<args.length;i++){
+    const a=args[i];
+    if(["run","build","check","ast","ir","wat"].includes(a))mode=a;
+    else if(a==="-O0")optimize=false;
+    else if(a==="-O1")optimize=true;
+    else if(a==="--stress-gc")stress=true;
+    else if(a==="--stats")stats=true;
+    else if(a==="--frames")frames=Number(args[++i]);
+    else if(a==="-o"){out=args[++i];if(!out)throw Error(help);}
+    else if((a!=="-" && a.startsWith("-")) || file) throw Error(help);
+    else file=a;
+  }
+  if(!file || !Number.isSafeInteger(frames) || frames<0) throw Error(help);
+  let result;
+  if(file.endsWith(".wasm") && mode==="run"){
+    result={bytes:fs.readFileSync(file),errors:[]};
+  } else {
+    result=F.compile(fs.readFileSync(file==="-"?0:file,"utf8"),{optimize,debug:mode==="wat"});
+    if(result.errors.length) throw Error(file+"\n"+result.message);
+  }
+  if(mode==="build"){
+    out ||=file.replace(/\.flint$/,"")+".wasm";
+    if(require("node:path").resolve(out)===require("node:path").resolve(file))throw Error("다른 출력 경로를 쓰세요.");
+    fs.writeFileSync(out,result.bytes);return;
+  }
+  if(mode==="check"){new WebAssembly.Module(result.bytes);return console.log("OK");}
+  if(mode==="run"){
+    const vm=F.run(result,{stress,outputLimit:0,print:text=>console.log(text)});
+    if(frames && !vm.frame) throw Error("frame 함수가 없어요.");
+    for(let i=0;i<frames;i++) vm.frame();
+    if(stats) console.error(JSON.stringify(vm.stats));
+    return;
+  }
+  const lines=mode==="ast"?F.tree(result.ast):mode==="ir"?F.listing(result.ir):result.wat;
+  console.log(lines.map(x=>x.text).join("\n"));
+}
+try{cli();}catch(e){console.error(e.message);process.exitCode=1;}

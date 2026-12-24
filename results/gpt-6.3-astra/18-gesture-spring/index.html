@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf9f5" />
+    <title>Wayfare · 여행 앨범</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <button id="home" aria-label="첫 화면">
+          <svg viewBox="0 0 62 46" class="logo" aria-hidden="true">
+            <circle cx="40" cy="14" r="12" fill="#ed744a" />
+            <path fill="currentColor" d="M1 37 23 5l13 17 6-7 19 22H1Z" />
+            <path fill="var(--paper)" d="m12 27 11-17 10 16-9-8-3 5-1-5Zm23 1 7-9 8 10-8-6-2 5-1-3Z" />
+            <path
+              d="M2 38Q19 31 32 36T60 35M11 41Q20 37 33 41T56 39"
+              stroke="var(--paper)"
+              stroke-width="2.8"
+              fill="none"
+            />
+            <path d="M9 40Q17 36 31 40T55 38" stroke="currentColor" stroke-width="2.6" fill="none" /></svg
+          >Wayfare
+        </button>
+        <nav aria-label="보기 전환">
+          <button id="album" aria-pressed="true" data-icon="grid">사진</button>
+          <button id="journal" aria-pressed="false" data-icon="book">일기</button>
+        </nav>
+        <div class="tools">
+          <button id="audio" class="icon" aria-label="소리 켜기"></button>
+          <button id="help" class="icon" aria-label="사용법" title="사용법 (?)" data-icon="help"></button>
+        </div>
+      </div>
+    </header>
+    <main id="viewport" aria-label="여행 기록">
+      <div id="refresh"><span data-icon="refresh"></span><span>당겨서 새로고침</span></div>
+      <div id="feed" class="wrap">
+        <div class="heading">
+          <h1>여행 앨범</h1>
+          <span id="count"></span>
+          <button id="liked" data-icon="heart" aria-pressed="false">좋아요</button>
+          <button id="sort" aria-haspopup="true" aria-expanded="false"></button>
+        </div>
+        <div id="cards"></div>
+        <div id="empty" hidden></div>
+        <footer><span data-icon="mountain"></span>여기까지가 여행의 마지막 장이에요.</footer>
+      </div>
+    </main>
+    <div id="menu" hidden>
+      <button data-sort="new">최신순</button><button data-sort="old">오래된순</button
+      ><button data-sort="custom">직접 정렬</button>
+    </div>
+    <section id="detail" role="dialog" aria-label="사진 상세" aria-modal="true" hidden>
+      <div id="shade"></div>
+      <div id="slides"></div>
+      <div id="hud">
+        <div class="top">
+          <button class="circle" id="close" data-icon="back" aria-label="뒤로"></button>
+          <span id="number"></span>
+          <button class="circle" id="zoom" aria-label="확대"></button>
+          <button class="circle" id="detailHeart" aria-label="좋아요"></button>
+        </div>
+        <button id="prev" class="circle" data-icon="left" aria-label="이전 사진"></button>
+        <button id="next" class="circle" data-icon="right" aria-label="다음 사진"></button>
+      </div>
+      <section id="sheet" aria-label="일기">
+        <button id="grip" aria-label="일기 펼치기"></button>
+        <div id="paper"><div id="pageBody"></div></div>
+      </section>
+    </section>
+    <div id="toast" role="status" hidden>
+      <span></span><button id="undo">되돌리기</button
+      ><button class="icon" id="hideToast" aria-label="알림 닫기" data-icon="x"></button>
+    </div>
+    <dialog id="guide" aria-label="사용법">
+      <div class="guideTop">
+        <h2>여행수첩 사용법</h2>
+        <button class="icon" data-icon="x" aria-label="닫기"></button>
+      </div>
+      <dl>
+        <dt>사진 보기</dt>
+        <dd>
+          사진을 누르고 좌우로 넘겨요. 아래로 끌면 앨범으로 돌아가요. 트랙패드로도 같은 방향으로 밀어 보세요.
+        </dd>
+        <dt>확대와 이동</dt>
+        <dd>
+          두 번 탭하거나 두 손가락을 벌려요. 마우스 휠로도 확대해요. 사진 끝에서 더 밀면 다음 장으로 넘어가요.
+        </dd>
+        <dt>일기 읽기</dt>
+        <dd>아래 손잡이를 누르거나 위로 끌어요. 끝까지 펼친 뒤 계속 끌면 본문이 이어져요.</dd>
+        <dt>순서 바꾸기</dt>
+        <dd>사진을 길게 누르고 옮겨요. 화면 가장자리에 머물면 자동으로 스크롤돼요.</dd>
+        <dt>삭제와 새로고침</dt>
+        <dd>일기 목록에서 왼쪽으로 밀면 삭제해요. 목록 맨 위에서 아래로 당기면 저장한 기록을 다시 읽어요.</dd>
+        <dt>키보드</dt>
+        <dd>
+          Tab으로 선택 · Enter로 열기 · 1 / 2 보기 전환 · 방향키로 이동 · + / − 확대와 축소 · Shift + ← / → 사진
+          넘기기 · ↑ / ↓ 일기 펼치기와 접기 · Esc 닫기<br />Alt + 방향키 순서 변경 · Delete 삭제 · Ctrl / ⌘ + Z
+          되돌리기 · R 새로고침 · F 좋아요 · ? 사용법
+        </dd>
+      </dl>
+    </dialog>
+    <aside id="inspect" hidden></aside>
+    <div id="demo" hidden><span></span><button aria-label="시연 종료" data-icon="x"></button></div>
+    <div id="finger1" class="finger" hidden></div>
+    <div id="finger2" class="finger" hidden></div>
+    <div id="report" hidden></div>
+    <script src="src/entries.js"></script>
+    <script src="src/motion.js"></script>
+    <script src="src/app.js"></script>
+    <script src="src/lab.js"></script>
+  </body>
+</html>

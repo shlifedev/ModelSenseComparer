@@ -1,0 +1,3 @@
+struct Marker {}
+fn use_m(m: Marker) -> int { 7 }
+fn main() { let m = Marker {}; print(use_m(m)) }

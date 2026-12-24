@@ -1,0 +1,697 @@
+// STAR DRIFT - Arcade space arena game written entirely in Lumen -> WebAssembly!
+// Features: structs, enums + exhaustive match, generics, closures, growable arrays,
+// strings, and automatic linear-memory mark-and-sweep GC at 60fps.
+
+import fn gfx_clear(r: int, g: int, b: int)
+import fn gfx_circle(x: float, y: float, r: float, color: int, alpha: float)
+import fn gfx_ring(x: float, y: float, r: float, color: int, line_w: float, alpha: float)
+import fn gfx_line(x1: float, y1: float, x2: float, y2: float, color: int, w: float, alpha: float)
+import fn gfx_rect(x: float, y: float, w: float, h: float, color: int, alpha: float)
+import fn gfx_tri(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, color: int, alpha: float)
+import fn gfx_text(s: str, x: float, y: float, size: int, color: int, align_center: bool)
+
+const WORLD_W: float = 640.0
+const WORLD_H: float = 420.0
+const PI: float = 3.141592653589793
+
+// Input bitmask passed from JS host every frame
+const KEY_LEFT: int = 1
+const KEY_RIGHT: int = 2
+const KEY_UP: int = 4
+const KEY_DOWN: int = 8
+const KEY_FIRE: int = 16
+const KEY_DASH: int = 32
+const KEY_START: int = 64
+
+enum GamePhase {
+  Title,
+  Playing,
+  GameOver,
+}
+
+enum EnemyKind {
+  Scout,
+  Chaser,
+  Spinner,
+}
+
+struct Vec2 {
+  x: float,
+  y: float,
+}
+
+struct Pair<A, B> {
+  first: A,
+  second: B,
+}
+
+struct Player {
+  pos: Vec2,
+  vel: Vec2,
+  angle: float,
+  hp: int,
+  invuln: float,
+  fire_cd: float,
+  dash_cd: float,
+  dash_time: float,
+}
+
+struct Bullet {
+  pos: Vec2,
+  vel: Vec2,
+  life: float,
+}
+
+struct Enemy {
+  kind: EnemyKind,
+  pos: Vec2,
+  vel: Vec2,
+  radius: float,
+  hp: int,
+  spin: float,
+}
+
+struct Gem {
+  pos: Vec2,
+  vel: Vec2,
+  life: float,
+  val: int,
+}
+
+struct Particle {
+  pos: Vec2,
+  vel: Vec2,
+  life: float,
+  max_life: float,
+  size: float,
+  color: int,
+}
+
+struct Star {
+  x: float,
+  y: float,
+  speed: float,
+  bright: float,
+}
+
+struct GameState {
+  phase: GamePhase,
+  player: Player,
+  bullets: [Bullet],
+  enemies: [Enemy],
+  gems: [Gem],
+  particles: [Particle],
+  stars: [Star],
+  score: int,
+  high_score: int,
+  wave: int,
+  combo: int,
+  combo_timer: float,
+  spawn_timer: float,
+  time: float,
+  shake: float,
+  rng: int,
+  banner: str,
+  banner_timer: float,
+}
+
+let mut state: GameState = GameState {
+  phase: GamePhase::Title,
+  player: Player {
+    pos: Vec2 { x: WORLD_W * 0.5, y: WORLD_H * 0.5 },
+    vel: Vec2 { x: 0.0, y: 0.0 },
+    angle: -PI * 0.5,
+    hp: 3,
+    invuln: 0.0,
+    fire_cd: 0.0,
+    dash_cd: 0.0,
+    dash_time: 0.0,
+  },
+  bullets: [],
+  enemies: [],
+  gems: [],
+  particles: [],
+  stars: [],
+  score: 0,
+  high_score: 0,
+  wave: 1,
+  combo: 0,
+  combo_timer: 0.0,
+  spawn_timer: 0.8,
+  time: 0.0,
+  shake: 0.0,
+  rng: 1337,
+  banner: "STAR DRIFT",
+  banner_timer: 0.0,
+}
+
+// Generic helper using closure predicate
+fn count_if<T>(items: [T], pred: fn(T) -> bool) -> int {
+  let mut n = 0
+  for item in items {
+    if pred(item) {
+      n += 1
+    }
+  }
+  n
+}
+
+fn clamp_f(v: float, lo: float, hi: float) -> float {
+  if v < lo { lo } else if v > hi { hi } else { v }
+}
+
+fn dist_sq(a: Vec2, b: Vec2) -> float {
+  let dx = a.x - b.x
+  let dy = a.y - b.y
+  dx * dx + dy * dy
+}
+
+fn next_rand() -> float {
+  let mut x = state.rng
+  x = x ^ (x << 13)
+  x = x ^ (x >> 17)
+  x = x ^ (x << 5)
+  state.rng = x
+  let masked = x & 0x7fffffff
+  (masked as float) / 2147483647.0
+}
+
+fn rand_range(lo: float, hi: float) -> float {
+  lo + next_rand() * (hi - lo)
+}
+
+fn enemy_color(kind: EnemyKind) -> int {
+  match kind {
+    EnemyKind::Scout => 0xff5e7e,
+    EnemyKind::Chaser => 0xff9f43,
+    EnemyKind::Spinner => 0xc56cf0,
+  }
+}
+
+fn enemy_score(kind: EnemyKind) -> int {
+  match kind {
+    Scout => 100,
+    Chaser => 180,
+    Spinner => 260,
+  }
+}
+
+fn init_stars() {
+  state.stars.clear()
+  for i in 0..56 {
+    state.stars.push(Star {
+      x: rand_range(0.0, WORLD_W),
+      y: rand_range(0.0, WORLD_H),
+      speed: rand_range(16.0, 95.0),
+      bright: rand_range(0.25, 0.9),
+    })
+  }
+}
+
+fn spawn_burst(x: float, y: float, count: int, color: int, speed_max: float) {
+  for i in 0..count {
+    let ang = rand_range(0.0, PI * 2.0)
+    let spd = rand_range(28.0, speed_max)
+    let ml = rand_range(0.25, 0.65)
+    state.particles.push(Particle {
+      pos: Vec2 { x: x, y: y },
+      vel: Vec2 { x: cos(ang) * spd, y: sin(ang) * spd },
+      life: ml,
+      max_life: ml,
+      size: rand_range(2.0, 5.0),
+      color: color,
+    })
+  }
+}
+
+fn pick_spawn_pos() -> Pair<Vec2, float> {
+  let edge = (next_rand() * 4.0) as int
+  let pos = match edge {
+    0 => Vec2 { x: rand_range(20.0, WORLD_W - 20.0), y: -22.0 },
+    1 => Vec2 { x: WORLD_W + 22.0, y: rand_range(20.0, WORLD_H - 20.0) },
+    2 => Vec2 { x: rand_range(20.0, WORLD_W - 20.0), y: WORLD_H + 22.0 },
+    _ => Vec2 { x: -22.0, y: rand_range(20.0, WORLD_H - 20.0) },
+  }
+  Pair { first: pos, second: rand_range(0.0, PI * 2.0) }
+}
+
+fn spawn_enemy() {
+  let sp = pick_spawn_pos()
+  let roll = next_rand()
+  let kind = if state.wave >= 2 && roll > 0.72 {
+    EnemyKind::Spinner
+  } else if roll > 0.36 {
+    EnemyKind::Chaser
+  } else {
+    EnemyKind::Scout
+  }
+  let radius = match kind {
+    Scout => 13.0,
+    Chaser => 16.0,
+    Spinner => 19.0,
+  }
+  let hp = match kind {
+    Scout => 1,
+    Chaser => 2,
+    Spinner => 3 + state.wave / 3,
+  }
+  state.enemies.push(Enemy {
+    kind: kind,
+    pos: sp.first,
+    vel: Vec2 { x: 0.0, y: 0.0 },
+    radius: radius,
+    hp: hp,
+    spin: sp.second,
+  })
+}
+
+fn start_game() {
+  state.phase = GamePhase::Playing
+  state.player = Player {
+    pos: Vec2 { x: WORLD_W * 0.5, y: WORLD_H * 0.5 },
+    vel: Vec2 { x: 0.0, y: 0.0 },
+    angle: -PI * 0.5,
+    hp: 3,
+    invuln: 1.5,
+    fire_cd: 0.0,
+    dash_cd: 0.0,
+    dash_time: 0.0,
+  }
+  state.bullets.clear()
+  state.enemies.clear()
+  state.gems.clear()
+  state.particles.clear()
+  state.score = 0
+  state.wave = 1
+  state.combo = 0
+  state.combo_timer = 0.0
+  state.spawn_timer = 0.35
+  state.shake = 0.0
+  state.banner = "WAVE 1"
+  state.banner_timer = 1.6
+  for i in 0..3 {
+    spawn_enemy()
+  }
+}
+
+export fn game_init() {
+  init_stars()
+  state.phase = GamePhase::Title
+}
+
+export fn game_start() {
+  if state.stars.len() == 0 {
+    init_stars()
+  }
+  start_game()
+}
+
+fn update_stars(dt: float) {
+  for s in state.stars {
+    s.y = s.y + s.speed * dt
+    if s.y > WORLD_H {
+      s.y = -2.0
+      s.x = rand_range(0.0, WORLD_W)
+    }
+  }
+}
+
+fn update_particles(dt: float) {
+  let mut i = 0
+  while i < state.particles.len() {
+    let p = state.particles[i]
+    p.pos.x = p.pos.x + p.vel.x * dt
+    p.pos.y = p.pos.y + p.vel.y * dt
+    p.vel.x = p.vel.x * 0.94
+    p.vel.y = p.vel.y * 0.94
+    p.life = p.life - dt
+    if p.life <= 0.0 {
+      state.particles.swap_remove(i);
+    } else {
+      i += 1
+    }
+  }
+}
+
+fn update_playing(dt: float, keys: int, aim_x: float, aim_y: float) {
+  let p = state.player
+  let mut ax = 0.0
+  let mut ay = 0.0
+  if (keys & KEY_LEFT) != 0 { ax = ax - 1.0 }
+  if (keys & KEY_RIGHT) != 0 { ax = ax + 1.0 }
+  if (keys & KEY_UP) != 0 { ay = ay - 1.0 }
+  if (keys & KEY_DOWN) != 0 { ay = ay + 1.0 }
+
+  let alen = sqrt(ax * ax + ay * ay)
+  if alen > 0.0 {
+    ax = ax / alen
+    ay = ay / alen
+  }
+
+  // Aim toward mouse cursor (always valid coordinates from host)
+  p.angle = atan2(aim_y - p.pos.y, aim_x - p.pos.x)
+
+  if p.dash_cd > 0.0 { p.dash_cd = p.dash_cd - dt }
+  if p.dash_time > 0.0 { p.dash_time = p.dash_time - dt }
+  if p.invuln > 0.0 { p.invuln = p.invuln - dt }
+  if p.fire_cd > 0.0 { p.fire_cd = p.fire_cd - dt }
+
+  if (keys & KEY_DASH) != 0 && p.dash_cd <= 0.0 && alen > 0.0 {
+    p.vel.x = ax * 540.0
+    p.vel.y = ay * 540.0
+    p.dash_cd = 1.1
+    p.dash_time = 0.16
+    p.invuln = max_f(p.invuln, 0.24)
+    spawn_burst(p.pos.x, p.pos.y, 12, 0x38ef7d, 170.0)
+  }
+
+  let accel = 1150.0
+  p.vel.x = p.vel.x + ax * accel * dt
+  p.vel.y = p.vel.y + ay * accel * dt
+  let damp = if p.dash_time > 0.0 { 0.96 } else { 0.87 }
+  p.vel.x = p.vel.x * pow(damp, dt * 60.0)
+  p.vel.y = p.vel.y * pow(damp, dt * 60.0)
+
+  p.pos.x = clamp_f(p.pos.x + p.vel.x * dt, 18.0, WORLD_W - 18.0)
+  p.pos.y = clamp_f(p.pos.y + p.vel.y * dt, 18.0, WORLD_H - 18.0)
+
+  // Fire plasma bolts
+  if (keys & KEY_FIRE) != 0 && p.fire_cd <= 0.0 {
+    p.fire_cd = 0.115
+    let spd = 560.0
+    let bx = p.pos.x + cos(p.angle) * 16.0
+    let by = p.pos.y + sin(p.angle) * 16.0
+    state.bullets.push(Bullet {
+      pos: Vec2 { x: bx, y: by },
+      vel: Vec2 { x: cos(p.angle) * spd, y: sin(p.angle) * spd },
+      life: 1.4,
+    })
+  }
+
+  // Update bullets
+  let mut bi = 0
+  while bi < state.bullets.len() {
+    let b = state.bullets[bi]
+    b.pos.x = b.pos.x + b.vel.x * dt
+    b.pos.y = b.pos.y + b.vel.y * dt
+    b.life = b.life - dt
+    let out = b.pos.x < -16.0 || b.pos.x > WORLD_W + 16.0 || b.pos.y < -16.0 || b.pos.y > WORLD_H + 16.0
+    if b.life <= 0.0 || out {
+      state.bullets.swap_remove(bi);
+    } else {
+      bi += 1
+    }
+  }
+
+  // Spawn wave enemies
+  let new_wave = 1 + state.score / 1200
+  if new_wave > state.wave {
+    state.wave = new_wave
+    state.banner = "WAVE " + int_to_str(state.wave)
+    state.banner_timer = 1.7
+  }
+  state.spawn_timer = state.spawn_timer - dt
+  if state.spawn_timer <= 0.0 {
+    spawn_enemy()
+    let base = 1.15 - (state.wave as float) * 0.08
+    state.spawn_timer = max_f(0.32, base)
+  }
+
+  // Update enemies with pattern-matched AI
+  let mut ei = 0
+  while ei < state.enemies.len() {
+    let e = state.enemies[ei]
+    let dx = p.pos.x - e.pos.x
+    let dy = p.pos.y - e.pos.y
+    let d = max_f(0.001, sqrt(dx * dx + dy * dy))
+    let nx = dx / d
+    let ny = dy / d
+    let speed = match e.kind {
+      Scout => 88.0 + (state.wave as float) * 7.0,
+      Chaser => 112.0 + (state.wave as float) * 8.0,
+      Spinner => 70.0 + (state.wave as float) * 6.0,
+    }
+    e.spin = e.spin + dt * 2.6
+    match e.kind {
+      EnemyKind::Scout => {
+        e.vel.x = nx * speed
+        e.vel.y = ny * speed
+      },
+      EnemyKind::Chaser => {
+        let sway = sin(e.spin * 1.6) * 58.0
+        e.vel.x = nx * speed - ny * sway
+        e.vel.y = ny * speed + nx * sway
+      },
+      EnemyKind::Spinner => {
+        let orbit = 52.0
+        e.vel.x = nx * speed + ny * orbit
+        e.vel.y = ny * speed - nx * orbit
+      },
+    }
+    e.pos.x = e.pos.x + e.vel.x * dt
+    e.pos.y = e.pos.y + e.vel.y * dt
+
+    // Bullet collisions
+    let mut hit = false
+    let mut j = 0
+    while j < state.bullets.len() {
+      let b = state.bullets[j]
+      let rad = e.radius + 5.0
+      if dist_sq(e.pos, b.pos) <= rad * rad {
+        e.hp -= 1
+        spawn_burst(b.pos.x, b.pos.y, 4, 0x70f8ff, 120.0)
+        state.bullets.swap_remove(j)
+        if e.hp <= 0 {
+          hit = true
+          break
+        }
+      } else {
+        j += 1
+      }
+    }
+
+    if hit {
+      state.combo += 1
+      state.combo_timer = 2.6
+      let mult = min(5, 1 + state.combo / 3)
+      state.score += enemy_score(e.kind) * mult
+      if state.score > state.high_score { state.high_score = state.score }
+      state.shake = max_f(state.shake, 5.5)
+      spawn_burst(e.pos.x, e.pos.y, 16, enemy_color(e.kind), 210.0)
+      state.gems.push(Gem {
+        pos: Vec2 { x: e.pos.x, y: e.pos.y },
+        vel: Vec2 { x: rand_range(-35.0, 35.0), y: rand_range(-35.0, 35.0) },
+        life: 6.0,
+        val: 25 * mult,
+      })
+      state.enemies.swap_remove(ei)
+      continue
+    }
+
+    // Player collision
+    let prad = e.radius + 12.0
+    if p.invuln <= 0.0 && dist_sq(e.pos, p.pos) <= prad * prad {
+      p.hp -= 1
+      p.invuln = 1.6
+      state.combo = 0
+      state.shake = 12.0
+      spawn_burst(p.pos.x, p.pos.y, 22, 0xff4757, 260.0)
+      state.enemies.swap_remove(ei)
+      if p.hp <= 0 {
+        state.phase = GamePhase::GameOver
+        state.banner = "GAME OVER"
+        state.banner_timer = 999.0
+        break
+      }
+      continue
+    }
+
+    ei += 1
+  }
+
+  // Update & collect gems
+  let mut gi = 0
+  while gi < state.gems.len() {
+    let g = state.gems[gi]
+    g.life = g.life - dt
+    let dx = p.pos.x - g.pos.x
+    let dy = p.pos.y - g.pos.y
+    let dsq = dx * dx + dy * dy
+    if dsq < 95.0 * 95.0 {
+      let d = max_f(1.0, sqrt(dsq))
+      g.vel.x = g.vel.x + (dx / d) * 650.0 * dt
+      g.vel.y = g.vel.y + (dy / d) * 650.0 * dt
+    }
+    g.pos.x = g.pos.x + g.vel.x * dt
+    g.pos.y = g.pos.y + g.vel.y * dt
+    g.vel.x = g.vel.x * 0.92
+    g.vel.y = g.vel.y * 0.92
+
+    if dsq <= 20.0 * 20.0 {
+      state.score += g.val
+      if state.score > state.high_score { state.high_score = state.score }
+      spawn_burst(g.pos.x, g.pos.y, 6, 0x38ef7d, 95.0)
+      state.gems.swap_remove(gi);
+    } else if g.life <= 0.0 {
+      state.gems.swap_remove(gi);
+    } else {
+      gi += 1
+    }
+  }
+
+  if state.combo_timer > 0.0 {
+    state.combo_timer = state.combo_timer - dt
+    if state.combo_timer <= 0.0 { state.combo = 0 }
+  }
+}
+
+export fn game_tick(dt_raw: float, keys: int, aim_x: float, aim_y: float) {
+  let dt = clamp_f(dt_raw, 0.001, 0.05)
+  state.time = state.time + dt
+  if state.shake > 0.0 { state.shake = max_f(0.0, state.shake - dt * 28.0) }
+  if state.banner_timer > 0.0 { state.banner_timer = state.banner_timer - dt }
+
+  update_stars(dt)
+  update_particles(dt)
+
+  match state.phase {
+    GamePhase::Title => {
+      if (keys & KEY_START) != 0 || (keys & KEY_FIRE) != 0 {
+        start_game()
+      }
+    },
+    GamePhase::Playing => {
+      update_playing(dt, keys, aim_x, aim_y)
+    },
+    GamePhase::GameOver => {
+      if (keys & KEY_START) != 0 {
+        start_game()
+      }
+    },
+  }
+}
+
+export fn game_render() {
+  gfx_clear(10, 14, 28)
+
+  // Parallax stars
+  for s in state.stars {
+    let sz = if s.speed > 65.0 { 2.0 } else { 1.3 }
+    gfx_circle(s.x, s.y, sz, 0xbcd4ff, s.bright)
+  }
+
+  // Gems
+  for g in state.gems {
+    let pulse = 5.0 + sin(state.time * 7.0) * 1.4
+    gfx_circle(g.pos.x, g.pos.y, pulse + 3.0, 0x38ef7d, 0.22)
+    gfx_circle(g.pos.x, g.pos.y, pulse, 0x55efc4, 1.0)
+  }
+
+  // Bullets
+  for b in state.bullets {
+    gfx_line(b.pos.x, b.pos.y, b.pos.x - b.vel.x * 0.025, b.pos.y - b.vel.y * 0.025, 0x48dbfb, 3.5, 0.95)
+    gfx_circle(b.pos.x, b.pos.y, 2.8, 0xe8ffff, 1.0)
+  }
+
+  // Enemies
+  for e in state.enemies {
+    let col = enemy_color(e.kind)
+    gfx_ring(e.pos.x, e.pos.y, e.radius + 4.0, col, 1.5, 0.3)
+    match e.kind {
+      Scout => {
+        let a = e.spin
+        gfx_tri(
+          e.pos.x + cos(a) * e.radius, e.pos.y + sin(a) * e.radius,
+          e.pos.x + cos(a + 2.2) * e.radius, e.pos.y + sin(a + 2.2) * e.radius,
+          e.pos.x + cos(a - 2.2) * e.radius, e.pos.y + sin(a - 2.2) * e.radius,
+          col, 0.95,
+        )
+      },
+      Chaser => {
+        gfx_circle(e.pos.x, e.pos.y, e.radius * 0.85, col, 0.9)
+        gfx_ring(e.pos.x, e.pos.y, e.radius * 0.45, 0x101424, 2.2, 0.9)
+      },
+      Spinner => {
+        for k in 0..3 {
+          let a = e.spin + (k as float) * (PI * 2.0 / 3.0)
+          gfx_line(
+            e.pos.x + cos(a) * e.radius, e.pos.y + sin(a) * e.radius,
+            e.pos.x - cos(a) * e.radius, e.pos.y - sin(a) * e.radius,
+            col, 4.0, 0.92,
+          )
+        }
+        gfx_circle(e.pos.x, e.pos.y, 6.0, 0xffffff, 0.95)
+      },
+    }
+  }
+
+  // Particles
+  for pt in state.particles {
+    let a = clamp_f(pt.life / pt.max_life, 0.0, 1.0)
+    gfx_circle(pt.pos.x, pt.pos.y, pt.size * a + 0.5, pt.color, a)
+  }
+
+  // Player ship
+  let p = state.player
+  let blink = p.invuln > 0.0 && ((state.time * 18.0) as int) % 2 == 0
+  if !blink && state.phase != GamePhase::GameOver {
+    let a = p.angle
+    let r = 15.0
+    gfx_circle(p.pos.x, p.pos.y, r + 6.0, 0x00d2d3, 0.16)
+    gfx_tri(
+      p.pos.x + cos(a) * r, p.pos.y + sin(a) * r,
+      p.pos.x + cos(a + 2.45) * r * 0.92, p.pos.y + sin(a + 2.45) * r * 0.92,
+      p.pos.x + cos(a - 2.45) * r * 0.92, p.pos.y + sin(a - 2.45) * r * 0.92,
+      0x48dbfb, 1.0,
+    )
+    gfx_circle(p.pos.x, p.pos.y, 4.0, 0xffffff, 0.95)
+  }
+
+  // HUD
+  let high_threat = count_if(state.enemies, fn(e) => e.hp >= 2)
+  gfx_text("SCORE " + int_to_str(state.score), 16.0, 26.0, 16, 0xeef6ff, false)
+  gfx_text("BEST " + int_to_str(state.high_score), 16.0, 46.0, 11, 0x7e95b8, false)
+  gfx_text("WAVE " + int_to_str(state.wave), WORLD_W * 0.5, 26.0, 15, 0x70f8ff, true)
+  gfx_text("HP " + int_to_str(p.hp) + "  ELITE " + int_to_str(high_threat), WORLD_W - 140.0, 26.0, 13, 0xff9f43, false)
+
+  if state.combo >= 3 {
+    let mult = min(5, 1 + state.combo / 3)
+    gfx_text("COMBO x" + int_to_str(mult) + "!", WORLD_W * 0.5, 48.0, 13, 0x38ef7d, true)
+  }
+
+  if state.banner_timer > 0.0 && state.phase == GamePhase::Playing {
+    gfx_text(state.banner, WORLD_W * 0.5, WORLD_H * 0.28, 28, 0x70f8ff, true)
+  }
+
+  match state.phase {
+    GamePhase::Title => {
+      gfx_rect(WORLD_W * 0.5 - 170.0, WORLD_H * 0.5 - 66.0, 340.0, 132.0, 0x0b1224, 0.82)
+      gfx_text("STAR DRIFT", WORLD_W * 0.5, WORLD_H * 0.5 - 18.0, 34, 0x48dbfb, true)
+      gfx_text("WASD Move  |  Mouse Aim/Fire  |  Shift Dash", WORLD_W * 0.5, WORLD_H * 0.5 + 16.0, 12, 0xbcd4ff, true)
+      gfx_text("Click or Press Space to Launch", WORLD_W * 0.5, WORLD_H * 0.5 + 44.0, 14, 0x38ef7d, true)
+    },
+    GamePhase::Playing => (),
+    GamePhase::GameOver => {
+      gfx_rect(WORLD_W * 0.5 - 165.0, WORLD_H * 0.5 - 62.0, 330.0, 126.0, 0x160a14, 0.86)
+      gfx_text("GAME OVER", WORLD_W * 0.5, WORLD_H * 0.5 - 16.0, 30, 0xff5e7e, true)
+      gfx_text("Final Score: " + int_to_str(state.score), WORLD_W * 0.5, WORLD_H * 0.5 + 16.0, 16, 0xffffff, true)
+      gfx_text("Press Space / Enter to Restart", WORLD_W * 0.5, WORLD_H * 0.5 + 44.0, 13, 0x38ef7d, true)
+    },
+  }
+}
+
+export fn game_score() -> int {
+  state.score
+}
+
+export fn game_enemy_count() -> int {
+  state.enemies.len()
+}
+
+export fn game_phase_id() -> int {
+  match state.phase {
+    Title => 0,
+    Playing => 1,
+    GameOver => 2,
+  }
+}

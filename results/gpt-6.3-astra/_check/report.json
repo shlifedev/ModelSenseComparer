@@ -1,0 +1,3688 @@
+{
+  "01-rts-thousand-units": {
+    "name": "01-rts-thousand-units",
+    "entry": "index.html",
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "IRON TIDE · 루멘 협곡",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        30,
+        45
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 7,
+      "done": true,
+      "checks": [
+        {
+          "name": "결정성 · 일치한 틱",
+          "pass": true,
+          "measured": 12000,
+          "expected": 12000
+        },
+        {
+          "name": "중간 탐색 · 해시 일치",
+          "pass": true,
+          "measured": 7,
+          "expected": 7
+        },
+        {
+          "name": "최장 탐색 시간",
+          "pass": true,
+          "measured": "35.1 ms",
+          "expected": "< 1000 ms"
+        },
+        {
+          "name": "처음부터 명령 재생 · 불일치",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "다리 · 미도착 또는 이동 중",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "다리 · 중복 점유",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "다리 · 사용한 통로 폭",
+          "pass": true,
+          "measured": 6,
+          "expected": 6
+        },
+        {
+          "name": "동일 비용 · 조합 교체",
+          "pass": true,
+          "measured": "패배 → 승리",
+          "expected": "패배 → 승리"
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "errors": [],
+      "external": []
+    },
+    "stills": {}
+  },
+  "06-lighthouse-90s": {
+    "entry": "index.html",
+    "verify": {
+      "seconds": 2,
+      "done": true,
+      "checks": [
+        {
+          "name": "픽셀 비교 · 0.375 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 5.25 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 9 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 14.1 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 19.5 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 26.17 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 30.64 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 37.5 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 42 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 47.3 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 49.51 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 53.95 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 54 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 57.375 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 62.4 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 66.1 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 72 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 76.5 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 80.5 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "픽셀 비교 · 87.1 s",
+          "pass": true,
+          "measured": "0 px, Δ 0",
+          "expected": "0 px, Δ 0"
+        },
+        {
+          "name": "평균 · 0 ~ 9 s",
+          "pass": true,
+          "measured": 1.767,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 9 ~ 16.5 s",
+          "pass": true,
+          "measured": 1.667,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 16.5 ~ 24 s",
+          "pass": true,
+          "measured": 1.317,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 24 ~ 30 s",
+          "pass": true,
+          "measured": 1.483,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 30 ~ 36 s",
+          "pass": true,
+          "measured": 1.45,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 36 ~ 42 s",
+          "pass": true,
+          "measured": 1.017,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 42 ~ 48 s",
+          "pass": true,
+          "measured": 1.408,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 48 ~ 54 s",
+          "pass": true,
+          "measured": 1.175,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 54 ~ 60 s",
+          "pass": true,
+          "measured": 1.575,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 60 ~ 67.5 s",
+          "pass": true,
+          "measured": 1.525,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 67.5 ~ 75 s",
+          "pass": true,
+          "measured": 1.333,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 75 ~ 82.5 s",
+          "pass": true,
+          "measured": 1.217,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "평균 · 82.5 ~ 90 s",
+          "pass": true,
+          "measured": 1.392,
+          "expected": "≤ 16.667 ms"
+        },
+        {
+          "name": "1초 최대 번쩍임 · 1×",
+          "pass": true,
+          "measured": 2,
+          "expected": "1 ~ 3회"
+        },
+        {
+          "name": "1초 최대 번쩍임 · 2×",
+          "pass": true,
+          "measured": 2,
+          "expected": "1 ~ 3회"
+        }
+      ],
+      "passed": 35,
+      "total": 35,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "등대가 깨어나는 90초",
+      "errors": [],
+      "external": []
+    },
+    "stills": {
+      "t=12": {
+        "errors": [],
+        "external": []
+      },
+      "t=38": {
+        "errors": [],
+        "external": []
+      },
+      "t=62": {
+        "errors": [],
+        "external": []
+      },
+      "t=80": {
+        "errors": [],
+        "external": []
+      }
+    }
+  },
+  "07-hangul-kinetic": {
+    "entry": "index.html",
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "낱자로 내리는 밤",
+      "errors": [],
+      "external": []
+    },
+    "stills": {
+      "t=8": {
+        "errors": [],
+        "external": []
+      },
+      "t=24": {
+        "errors": [],
+        "external": []
+      },
+      "t=44": {
+        "errors": [],
+        "external": []
+      },
+      "specimen=1": {
+        "errors": [],
+        "external": []
+      }
+    }
+  },
+  "02-belt-factory": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "직선 처리량",
+          "pass": true,
+          "measured": "2.500 개/초",
+          "expected": "2.500 개/초 ±1%"
+        },
+        {
+          "name": "곡선 처리량",
+          "pass": true,
+          "measured": "2.500 개/초",
+          "expected": "2.500 개/초 ±1%"
+        },
+        {
+          "name": "측면 합류 처리량",
+          "pass": true,
+          "measured": "2.500 개/초",
+          "expected": "2.500 개/초 ±1%"
+        },
+        {
+          "name": "분배기 처리량",
+          "pass": true,
+          "measured": "2.500 개/초 (240 / 240)",
+          "expected": "2.500 개/초 ±1%"
+        },
+        {
+          "name": "지하 벨트 처리량",
+          "pass": true,
+          "measured": "2.500 개/초",
+          "expected": "2.500 개/초 ±1%"
+        },
+        {
+          "name": "아이템 보존",
+          "pass": true,
+          "measured": "100,000틱 · 오차 0 · 부품 60개",
+          "expected": "매 틱 8종 오차 0 · 부품 60개"
+        },
+        {
+          "name": "저장 · 복원",
+          "pass": true,
+          "measured": "10,000틱 뒤 일치",
+          "expected": "전체 상태 일치"
+        }
+      ],
+      "passed": 7,
+      "total": 7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Beltforge · 벨트 위의 공장",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        30,
+        45
+      ],
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "03-deckbuilder-balance": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "무작위 전투 종료",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "적 예고와 실제 체력 감소 일치",
+          "pass": true,
+          "measured": 3713,
+          "expected": 3713
+        },
+        {
+          "name": "저장 복원 후 매 수와 최종 상태 일치",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "순환 효과 차단 후 다음 턴 진행",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "심해 항로 · 덱빌딩 로그라이크",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "04-grapple-city": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "60초 스윙 · 최대 에너지 변화",
+          "pass": true,
+          "measured": "0.000089%",
+          "expected": "≤ 2%"
+        },
+        {
+          "name": "60초 스윙 · 로프 길이 오차",
+          "pass": true,
+          "measured": "4.974e-12 cm",
+          "expected": "≤ 1 cm"
+        },
+        {
+          "name": "180초 무작위 입력 · 건물 관통",
+          "pass": true,
+          "measured": "0회 / 21600 틱",
+          "expected": "0회"
+        },
+        {
+          "name": "갈고리 · 허공 고정",
+          "pass": true,
+          "measured": "0회 / 282번 발사",
+          "expected": "0회"
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "SLIPLINE · 그래플 시티",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "09-boss-three-phases": {
+    "entry": "index.html",
+    "stills": {
+      "phase=2": {
+        "errors": [],
+        "external": []
+      },
+      "phase=3": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "낙일의 성흔 · VESPER",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "05-pixel-alchemy": {
+    "entry": "index.html",
+    "stills": {
+      "sandbox=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "밀폐 용기 · 물 보존",
+          "pass": true,
+          "measured": 3888,
+          "expected": 3888
+        },
+        {
+          "name": "중앙 낙하 · 모래 대칭",
+          "pass": true,
+          "measured": 0.179,
+          "expected": "≤ 2%"
+        },
+        {
+          "name": "전체 활성 · 틱 시간",
+          "pass": true,
+          "measured": 5.68,
+          "expected": "≤ 16.67 ms"
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "별불의 연금술사 · Pixel Alchemy",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "08-one-take-zoom": {
+    "entry": "index.html",
+    "stills": {
+      "t=8": {
+        "errors": [],
+        "external": []
+      },
+      "t=25": {
+        "errors": [],
+        "external": []
+      },
+      "t=50": {
+        "errors": [],
+        "external": []
+      },
+      "t=78": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 8,
+      "done": true,
+      "checks": [
+        {
+          "name": "0.1초 간격 비교 횟수",
+          "pass": true,
+          "measured": 900,
+          "expected": 900
+        },
+        {
+          "name": "컷 의심 지점 수",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "루프 직전과 첫 화면의 평균 차이",
+          "pass": true,
+          "measured": 12.637,
+          "expected": "≤ 25.947"
+        },
+        {
+          "name": "0초와 90초의 평균 차이",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "최소 줌 증가량",
+          "pass": true,
+          "measured": 0.017,
+          "expected": "> 0 stop"
+        },
+        {
+          "name": "누적 배율",
+          "pass": true,
+          "measured": 295147905179352830000,
+          "expected": "> 10²⁰"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "별나방의 꿈 · A Moth's Dream",
+      "errors": [],
+      "external": []
+    }
+  },
+  "10-summon-ritual": {
+    "entry": "index.html",
+    "stills": {
+      "force=5": {
+        "errors": [],
+        "external": []
+      },
+      "force=5fake": {
+        "errors": [],
+        "external": []
+      },
+      "force=ten": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "5성 비율",
+          "pass": true,
+          "measured": "1.6056%",
+          "expected": "1.6052%"
+        },
+        {
+          "name": "4성 비율",
+          "pass": true,
+          "measured": "11.7720%",
+          "expected": "11.7916%"
+        },
+        {
+          "name": "임의 건너뛰기",
+          "pass": true,
+          "measured": 500,
+          "expected": 500
+        },
+        {
+          "name": "일시 정지",
+          "pass": true,
+          "measured": 500,
+          "expected": 500
+        },
+        {
+          "name": "확률 경계",
+          "pass": true,
+          "measured": 6,
+          "expected": 6
+        }
+      ],
+      "passed": 5,
+      "total": 5,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "월하소환 · 달빛에 띄우는 소원등",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        26,
+        34,
+        42,
+        50
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "11-rollback-super": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "Client A · 확정 프레임",
+          "pass": true,
+          "measured": 10000,
+          "expected": 10000
+        },
+        {
+          "name": "Client A · 상태 해시 불일치",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client A · 확정 사운드",
+          "pass": true,
+          "measured": 285,
+          "expected": 285
+        },
+        {
+          "name": "Client A · 사운드 중복",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client A · 사운드 누락",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client A · 기준에 없는 사운드",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client A · 최대 롤백 깊이",
+          "pass": true,
+          "measured": 8,
+          "expected": "1 ~ 8 F"
+        },
+        {
+          "name": "Client B · 확정 프레임",
+          "pass": true,
+          "measured": 10000,
+          "expected": 10000
+        },
+        {
+          "name": "Client B · 상태 해시 불일치",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client B · 확정 사운드",
+          "pass": true,
+          "measured": 285,
+          "expected": 285
+        },
+        {
+          "name": "Client B · 사운드 중복",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client B · 사운드 누락",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client B · 기준에 없는 사운드",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "Client B · 최대 롤백 깊이",
+          "pass": true,
+          "measured": 8,
+          "expected": "1 ~ 8 F"
+        },
+        {
+          "name": "초필살기 연출 프레임 불일치",
+          "pass": true,
+          "measured": 0,
+          "expected": 0
+        },
+        {
+          "name": "초필살기 연출 프레임",
+          "pass": true,
+          "measured": 4291,
+          "expected": "> 0"
+        },
+        {
+          "name": "예측 취소 이벤트",
+          "pass": true,
+          "measured": 16,
+          "expected": "> 0"
+        },
+        {
+          "name": "손실 패킷",
+          "pass": true,
+          "measured": 991,
+          "expected": "> 0"
+        },
+        {
+          "name": "초필살기 발생",
+          "pass": true,
+          "measured": 31,
+          "expected": "> 0"
+        },
+        {
+          "name": "타격 발생",
+          "pass": true,
+          "measured": 185,
+          "expected": "> 0"
+        }
+      ],
+      "passed": 20,
+      "total": 20,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Rollback Rush · 롤백 대전",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "12-hit-feel-lab": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "타격감 해부실 · Hit Feel Lab",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "13-chain-resolve": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 2,
+      "done": true,
+      "checks": [
+        {
+          "name": "1배속 · 최종 상태 (판)",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "2배속 · 최종 상태 (판)",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "4배속 · 최종 상태 (판)",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "즉시 완료 · 최종 상태 (판)",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "도중 배속 변경 · 최종 상태 (판)",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "다음 수 예약 · 최종 상태 (판)",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "화면 숫자와 엔진 일치 (회)",
+          "pass": true,
+          "measured": 63088,
+          "expected": 63088
+        },
+        {
+          "name": "되감기 후 재생 (판)",
+          "pass": true,
+          "measured": 1000,
+          "expected": 1000
+        },
+        {
+          "name": "배속 전환 실행 (수)",
+          "pass": true,
+          "measured": 10348,
+          "expected": 10348
+        },
+        {
+          "name": "예약 실행 (수)",
+          "pass": true,
+          "measured": 9348,
+          "expected": 9348
+        },
+        {
+          "name": "예약 등록 (수)",
+          "pass": true,
+          "measured": 9348,
+          "expected": 9348
+        },
+        {
+          "name": "인과 순서와 동시 재생 (수)",
+          "pass": true,
+          "measured": 10348,
+          "expected": 10348
+        },
+        {
+          "name": "데모 연쇄 (단계)",
+          "pass": true,
+          "measured": 145,
+          "expected": "> 60"
+        }
+      ],
+      "passed": 13,
+      "total": 13,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "스타 체인 · STAR CHAIN",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "20-third-time-quitter": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "코드캠프 · 코드로 그리는 숲속의 밤",
+      "errors": [],
+      "external": []
+    }
+  },
+  "15-shader-node-editor": {
+    "entry": "index.html",
+    "stills": {
+      "stress=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "Prism — Shader Editor",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 4,
+      "done": true,
+      "checks": [
+        {
+          "name": "Example shaders",
+          "expected": 6,
+          "measured": 6,
+          "pass": true
+        },
+        {
+          "name": "Random shaders",
+          "expected": 200,
+          "measured": 200,
+          "pass": true
+        },
+        {
+          "name": "JSON round-trip",
+          "expected": 206,
+          "measured": 206,
+          "pass": true
+        },
+        {
+          "name": "Undo all edits",
+          "expected": 200,
+          "measured": 200,
+          "pass": true
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "17-liveops-3am": {
+    "entry": "index.html",
+    "stills": {
+      "scenario=1": {
+        "errors": [],
+        "external": []
+      },
+      "scenario=2": {
+        "errors": [],
+        "external": []
+      },
+      "scenario=3": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "서울 리전 성능 저하 · PulseOps",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "14-arpg-inventory": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "월해 기사단 · 인벤토리",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "19-free-coding-school": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 2,
+      "done": true,
+      "checks": [
+        {
+          "name": "레슨 01 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 01 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 01 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 02 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 02 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 02 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 03 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 03 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 03 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 04 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 04 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 04 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 05 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 05 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 05 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 06 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 06 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 06 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 07 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 07 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 07 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 08 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 08 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 08 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 09 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 09 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 09 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 10 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 10 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 10 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 11 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 11 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 11 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "레슨 12 · 모범 답안",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 12 · 다른 풀이",
+          "pass": true,
+          "measured": "통과",
+          "expected": "통과"
+        },
+        {
+          "name": "레슨 12 · 흔한 오답",
+          "pass": true,
+          "measured": "미통과",
+          "expected": "미통과"
+        },
+        {
+          "name": "무한 루프 종료",
+          "pass": true,
+          "measured": "1053ms",
+          "expected": "2000ms 이내"
+        }
+      ],
+      "passed": 37,
+      "total": 37,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "코드숲 · 게임으로 배우는 JavaScript",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "18-gesture-spring": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "열다가 잡아 닫기",
+          "pass": true,
+          "measured": "진행률 0.50에서 닫힘 · 83f · width 5.7% · Δv width 2.56",
+          "expected": "중간 위치 유지, 앨범 복귀 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "빠르게 두 번 넘기기",
+          "pass": true,
+          "measured": "재입력 0.79 → 3번째 · 126f · page 11.8% · Δv page 4.23",
+          "expected": "첫 스프링 도중 재입력, 3번째 사진 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "시트에서 본문 스크롤로",
+          "pass": true,
+          "measured": "본문 107.0px · 141f · width 5.7% · Δv width 2.56",
+          "expected": "완전 확장 후 본문 1px 이상 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "짧은 당김과 빠른 당김",
+          "pass": true,
+          "measured": "복원 → 닫힘 · 178f · width 5.7% · Δv cy 3.46",
+          "expected": "같은 거리에서 복원 후 닫기 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "두 손가락 확대와 가장자리 이동",
+          "pass": true,
+          "measured": "1.85배 → 2번째 · 189f · page 7.8% · Δv page 2.95",
+          "expected": "1.7배 이상, 다음 사진으로 이동 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "두 번 탭해 확대와 복원",
+          "pass": true,
+          "measured": "2.45배 → 1.00배 · 168f · zoom 8.0% · Δv width 2.56",
+          "expected": "2배 이상, 다시 1배 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "닫히는 사진을 잡아 다시 열기",
+          "pass": true,
+          "measured": "0.34 → 1.00 · 149f · cy 6.5% · Δv width 2.56",
+          "expected": "위로 끌어 상세 유지 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "길게 눌러 가장자리 정렬",
+          "pass": true,
+          "measured": "이동 14번째, 483px · 159f · dragY 3.4% · Δv dragY 1.16",
+          "expected": "순서 변경, 자동 스크롤 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "일기 밀어 삭제 후 되돌리기",
+          "pass": true,
+          "measured": "59편 → 60편 · 132f · swipe 5.4% · Δv swipe 1.33",
+          "expected": "59편 → 60편, 원래 순서 · <14.5%, Δv<4.8/s"
+        },
+        {
+          "name": "고무줄 저항과 새로고침",
+          "pass": true,
+          "measured": "당김 94px → 0.0px, 1회 · 131f · scroll 0.7% · Δv scroll 0.37",
+          "expected": "1회 새로고침, 원점 복귀 · <14.5%, Δv<4.8/s"
+        }
+      ],
+      "passed": 10,
+      "total": 10,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Wayfare · 여행 앨범",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "16-five-design-languages": {
+    "entry": "index.html",
+    "stills": {
+      "theme=1": {
+        "errors": [],
+        "external": []
+      },
+      "theme=2": {
+        "errors": [],
+        "external": []
+      },
+      "theme=3": {
+        "errors": [],
+        "external": []
+      },
+      "theme=4": {
+        "errors": [],
+        "external": []
+      },
+      "theme=5": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "Relay · 게임 라이브러리",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "26-language-to-wasm": {
+    "entry": "playground/index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Flint · WebAssembly Playground",
+      "errors": [],
+      "external": []
+    }
+  },
+  "22-planet-descent": {
+    "entry": "index.html",
+    "stills": {
+      "shot=1": {
+        "errors": [],
+        "external": []
+      },
+      "shot=2": {
+        "errors": [],
+        "external": []
+      },
+      "shot=3": {
+        "errors": [],
+        "external": []
+      },
+      "shot=4": {
+        "errors": [],
+        "external": []
+      },
+      "shot=5": {
+        "errors": [],
+        "external": []
+      },
+      "shot=6": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "AERIS · 궤도에서 모래알까지",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "30-rigidbody-tower": {
+    "entry": "index.html",
+    "stills": {
+      "scene=1": {
+        "errors": [],
+        "external": []
+      },
+      "scene=4": {
+        "errors": [],
+        "external": []
+      },
+      "scene=5": {
+        "errors": [],
+        "external": []
+      },
+      "scene=8": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 7,
+      "done": true,
+      "checks": [
+        {
+          "name": "탑 · 60초",
+          "pass": true,
+          "measured": "0.1718 cm",
+          "expected": "수평 이동 ≤ 1 cm"
+        },
+        {
+          "name": "운동량 · 100회",
+          "pass": true,
+          "measured": "9.348e-14%",
+          "expected": "최대 오차 ≤ 0.1%"
+        },
+        {
+          "name": "각운동량 · 100회",
+          "pass": true,
+          "measured": "4.128e-12%",
+          "expected": "최대 오차 ≤ 0.1%"
+        },
+        {
+          "name": "경사면 · μ = 0.56",
+          "pass": true,
+          "measured": "29.312°",
+          "expected": "29.249° ± 1°"
+        },
+        {
+          "name": "포물선 · 5초",
+          "pass": true,
+          "measured": "0.2713%",
+          "expected": "위치 오차 ≤ 1%"
+        },
+        {
+          "name": "T자 · 반전 간격",
+          "pass": true,
+          "measured": "2.95487 s (0.006%)",
+          "expected": "2.95468 s ± 3%"
+        },
+        {
+          "name": "총알 · 100발",
+          "pass": true,
+          "measured": "0발",
+          "expected": "관통 또는 미충돌 0발"
+        },
+        {
+          "name": "출렁다리 · 10초",
+          "pass": true,
+          "measured": "0.2145 cm",
+          "expected": "최대 간격 ≤ 1 cm"
+        },
+        {
+          "name": "결정론 · 10초 × 2",
+          "pass": true,
+          "measured": "53bac09c / 53bac09c",
+          "expected": "상태 해시 일치"
+        },
+        {
+          "name": "3,000개 · 평균 스텝",
+          "pass": true,
+          "measured": "2.840 ms",
+          "expected": "2000 스텝 실측"
+        },
+        {
+          "name": "3,000개 · 최악 스텝",
+          "pass": true,
+          "measured": "28.400 ms",
+          "expected": "2000 스텝 실측"
+        }
+      ],
+      "passed": 11,
+      "total": 11,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Rigid Lab · 3D 물리 실험실",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "28-atlas-packing": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Atlas Lab · 스프라이트 패킹",
+      "errors": [],
+      "external": []
+    }
+  },
+  "21-code-time-travel": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "수 연산 · 7 // -3",
+          "pass": true,
+          "measured": "-3\n",
+          "expected": "-3\n"
+        },
+        {
+          "name": "수 연산 · -17 // 5",
+          "pass": true,
+          "measured": "-4\n",
+          "expected": "-4\n"
+        },
+        {
+          "name": "수 연산 · -19 % -4",
+          "pass": true,
+          "measured": "-3\n",
+          "expected": "-3\n"
+        },
+        {
+          "name": "수 연산 · -7 % 3",
+          "pass": true,
+          "measured": "2\n",
+          "expected": "2\n"
+        },
+        {
+          "name": "수 연산 · divmod(7, -3)",
+          "pass": true,
+          "measured": "(-3, -2)\n",
+          "expected": "(-3, -2)\n"
+        },
+        {
+          "name": "수 연산 · divmod(-5.5, 2)",
+          "pass": true,
+          "measured": "(-3.0, 0.5)\n",
+          "expected": "(-3.0, 0.5)\n"
+        },
+        {
+          "name": "수 연산 · 1.0 // 0.1",
+          "pass": true,
+          "measured": "9.0\n",
+          "expected": "9.0\n"
+        },
+        {
+          "name": "수 연산 · -2 ** 4, (-2) ** 4",
+          "pass": true,
+          "measured": "-16 16\n",
+          "expected": "-16 16\n"
+        },
+        {
+          "name": "수 연산 · 2 ** 3 ** 2",
+          "pass": true,
+          "measured": "512\n",
+          "expected": "512\n"
+        },
+        {
+          "name": "수 연산 · 2 ** -3",
+          "pass": true,
+          "measured": "0.125\n",
+          "expected": "0.125\n"
+        },
+        {
+          "name": "수 연산 · 10**60 + 1",
+          "pass": true,
+          "measured": "1000000000000000000000000000000000000000000000000000000000001\n",
+          "expected": "1000000000000000000000000000000000000000000000000000000000001\n"
+        },
+        {
+          "name": "수 연산 · (2**120 - 1) // 17",
+          "pass": true,
+          "measured": "78189882104995051347282768251784975\n",
+          "expected": "78189882104995051347282768251784975\n"
+        },
+        {
+          "name": "수 연산 · 0xFF + 0b11 + 0o7",
+          "pass": true,
+          "measured": "265\n",
+          "expected": "265\n"
+        },
+        {
+          "name": "수 연산 · 1_000_000 // 3",
+          "pass": true,
+          "measured": "333333\n",
+          "expected": "333333\n"
+        },
+        {
+          "name": "수 연산 · 1 << 75",
+          "pass": true,
+          "measured": "37778931862957161709568\n",
+          "expected": "37778931862957161709568\n"
+        },
+        {
+          "name": "수 연산 · -100 >> 3",
+          "pass": true,
+          "measured": "-13\n",
+          "expected": "-13\n"
+        },
+        {
+          "name": "수 연산 · ~12 & 0xff",
+          "pass": true,
+          "measured": "243\n",
+          "expected": "243\n"
+        },
+        {
+          "name": "수 연산 · 7 ^ 3 | 16",
+          "pass": true,
+          "measured": "20\n",
+          "expected": "20\n"
+        },
+        {
+          "name": "수 연산 · True + True, False * 2",
+          "pass": true,
+          "measured": "2 0\n",
+          "expected": "2 0\n"
+        },
+        {
+          "name": "수 연산 · 4 / 2, 7 / 3",
+          "pass": true,
+          "measured": "2.0 2.3333333333333335\n",
+          "expected": "2.0 2.3333333333333335\n"
+        },
+        {
+          "name": "수 연산 · 0.1 + 0.2",
+          "pass": true,
+          "measured": "0.30000000000000004\n",
+          "expected": "0.30000000000000004\n"
+        },
+        {
+          "name": "수 연산 · 3.0, 1e-5, 1e-4, 1e16, 1.2e8",
+          "pass": true,
+          "measured": "3.0 1e-05 0.0001 1e+16 120000000.0\n",
+          "expected": "3.0 1e-05 0.0001 1e+16 120000000.0\n"
+        },
+        {
+          "name": "수 연산 · -0.0, 0.0, -1e-8",
+          "pass": true,
+          "measured": "-0.0 0.0 -1e-08\n",
+          "expected": "-0.0 0.0 -1e-08\n"
+        },
+        {
+          "name": "수 연산 · round(2.5), round(3.5), round(-1.5)",
+          "pass": true,
+          "measured": "2 4 -2\n",
+          "expected": "2 4 -2\n"
+        },
+        {
+          "name": "수 연산 · round(2.675, 2)",
+          "pass": true,
+          "measured": "2.67\n",
+          "expected": "2.67\n"
+        },
+        {
+          "name": "수 연산 · int('-123'), int('FF', 16), int(-2.9)",
+          "pass": true,
+          "measured": "-123 255 -2\n",
+          "expected": "-123 255 -2\n"
+        },
+        {
+          "name": "수 연산 · abs(-4), pow(2, 10), pow(3, 4, 7)",
+          "pass": true,
+          "measured": "4 1024 4\n",
+          "expected": "4 1024 4\n"
+        },
+        {
+          "name": "수 연산 · bin(31), hex(255), oct(-8)",
+          "pass": true,
+          "measured": "0b11111 0xff -0o10\n",
+          "expected": "0b11111 0xff -0o10\n"
+        },
+        {
+          "name": "조건과 자료형 · 1 < 3 <= 3 != 2",
+          "pass": true,
+          "measured": "True\n",
+          "expected": "True\n"
+        },
+        {
+          "name": "조건과 자료형 · not (1 > 2 or 3 < 2)",
+          "pass": true,
+          "measured": "True\n",
+          "expected": "True\n"
+        },
+        {
+          "name": "조건과 자료형 · [] or 'fallback'",
+          "pass": true,
+          "measured": "fallback\n",
+          "expected": "fallback\n"
+        },
+        {
+          "name": "조건과 자료형 · 'yes' and 0",
+          "pass": true,
+          "measured": "0\n",
+          "expected": "0\n"
+        },
+        {
+          "name": "조건과 자료형 · None is None, False is not None",
+          "pass": true,
+          "measured": "True True\n",
+          "expected": "True True\n"
+        },
+        {
+          "name": "조건과 자료형 · 3 in (1,2,3), 7 not in [1,2]",
+          "pass": true,
+          "measured": "True True\n",
+          "expected": "True True\n"
+        },
+        {
+          "name": "조건과 자료형 · '짝' if 8 % 2 == 0 else '홀'",
+          "pass": true,
+          "measured": "짝\n",
+          "expected": "짝\n"
+        },
+        {
+          "name": "조건과 자료형 · bool([]), bool({}), bool('0'), bool(None)",
+          "pass": true,
+          "measured": "False False True False\n",
+          "expected": "False False True False\n"
+        },
+        {
+          "name": "조건과 자료형 · isinstance(True, int), isinstance(2.0, (int, float))",
+          "pass": true,
+          "measured": "True True\n",
+          "expected": "True True\n"
+        },
+        {
+          "name": "조건과 자료형 · type(2), type(3.0), type('a'), type([])",
+          "pass": true,
+          "measured": "<class 'int'> <class 'float'> <class 'str'> <class 'list'>\n",
+          "expected": "<class 'int'> <class 'float'> <class 'str'> <class 'list'>\n"
+        },
+        {
+          "name": "조건과 자료형 · all([]), any([]), all([1,2]), any([0,''])",
+          "pass": true,
+          "measured": "True False True False\n",
+          "expected": "True False True False\n"
+        },
+        {
+          "name": "조건과 자료형 · [0] * 3 == [0,0,0]",
+          "pass": true,
+          "measured": "True\n",
+          "expected": "True\n"
+        },
+        {
+          "name": "조건과 자료형 · [1,2] < [1,3]",
+          "pass": true,
+          "measured": "True\n",
+          "expected": "True\n"
+        },
+        {
+          "name": "문자열 · 'py' + 'thon' * 2",
+          "pass": true,
+          "measured": "pythonthon\n",
+          "expected": "pythonthon\n"
+        },
+        {
+          "name": "문자열 · 'abcdef'[-3:], 'abcdef'[::-2]",
+          "pass": true,
+          "measured": "def fdb\n",
+          "expected": "def fdb\n"
+        },
+        {
+          "name": "문자열 · 'Python'.lower(), 'abc'.upper()",
+          "pass": true,
+          "measured": "python ABC\n",
+          "expected": "python ABC\n"
+        },
+        {
+          "name": "문자열 · 'hi there'.title(), 'HEY'.capitalize()",
+          "pass": true,
+          "measured": "Hi There Hey\n",
+          "expected": "Hi There Hey\n"
+        },
+        {
+          "name": "문자열 · 'AbC'.swapcase()",
+          "pass": true,
+          "measured": "aBc\n",
+          "expected": "aBc\n"
+        },
+        {
+          "name": "문자열 · '  가 나 '.strip()",
+          "pass": true,
+          "measured": "가 나\n",
+          "expected": "가 나\n"
+        },
+        {
+          "name": "문자열 · 'xxabcxx'.strip('x')",
+          "pass": true,
+          "measured": "abc\n",
+          "expected": "abc\n"
+        },
+        {
+          "name": "문자열 · ' a   b c '.split()",
+          "pass": true,
+          "measured": "['a', 'b', 'c']\n",
+          "expected": "['a', 'b', 'c']\n"
+        },
+        {
+          "name": "문자열 · 'a,b,c'.split(',', 1)",
+          "pass": true,
+          "measured": "['a', 'b,c']\n",
+          "expected": "['a', 'b,c']\n"
+        },
+        {
+          "name": "문자열 · 'a,b,c'.rsplit(',', 1)",
+          "pass": true,
+          "measured": "['a,b', 'c']\n",
+          "expected": "['a,b', 'c']\n"
+        },
+        {
+          "name": "문자열 · ' '.join(['one','two'])",
+          "pass": true,
+          "measured": "one two\n",
+          "expected": "one two\n"
+        },
+        {
+          "name": "문자열 · 'banana'.replace('a', 'o', 2)",
+          "pass": true,
+          "measured": "bonona\n",
+          "expected": "bonona\n"
+        },
+        {
+          "name": "문자열 · 'banana'.find('na'), 'banana'.rfind('na')",
+          "pass": true,
+          "measured": "2 4\n",
+          "expected": "2 4\n"
+        },
+        {
+          "name": "문자열 · 'ababa'.count('aba')",
+          "pass": true,
+          "measured": "1\n",
+          "expected": "1\n"
+        },
+        {
+          "name": "문자열 · 'abc'.startswith(('x','a')), 'abc'.endswith('z')",
+          "pass": true,
+          "measured": "True False\n",
+          "expected": "True False\n"
+        },
+        {
+          "name": "문자열 · '123'.isdigit(), '한글'.isalpha(), 'a3'.isalnum()",
+          "pass": true,
+          "measured": "True True True\n",
+          "expected": "True True True\n"
+        },
+        {
+          "name": "문자열 · 'Hello'.center(9, '-'), 'x'.ljust(3), 'x'.rjust(3)",
+          "pass": true,
+          "measured": "--Hello-- x     x\n",
+          "expected": "--Hello-- x     x\n"
+        },
+        {
+          "name": "문자열 · '-5'.zfill(4)",
+          "pass": true,
+          "measured": "-005\n",
+          "expected": "-005\n"
+        },
+        {
+          "name": "문자열 · 'filename.py'.removesuffix('.py')",
+          "pass": true,
+          "measured": "filename\n",
+          "expected": "filename\n"
+        },
+        {
+          "name": "문자열 · 'k=v'.partition('=')",
+          "pass": true,
+          "measured": "('k', '=', 'v')\n",
+          "expected": "('k', '=', 'v')\n"
+        },
+        {
+          "name": "문자열 · ord('가'), chr(65)",
+          "pass": true,
+          "measured": "44032 A\n",
+          "expected": "44032 A\n"
+        },
+        {
+          "name": "문자열 · len('가나다🐍'), '🍎🍐'[1]",
+          "pass": true,
+          "measured": "4 🍐\n",
+          "expected": "4 🍐\n"
+        },
+        {
+          "name": "문자열 · repr(\"it's\"), repr('hello')",
+          "pass": true,
+          "measured": "\"it's\" 'hello'\n",
+          "expected": "\"it's\" 'hello'\n"
+        },
+        {
+          "name": "문자열 · '{1} {0} {name}'.format(1, 2, name='cat')",
+          "pass": true,
+          "measured": "2 1 cat\n",
+          "expected": "2 1 cat\n"
+        },
+        {
+          "name": "문자열 · f'{12:04d} {3.14159:.2f} {0.125:.1%}'",
+          "pass": true,
+          "measured": "0012 3.14 12.5%\n",
+          "expected": "0012 3.14 12.5%\n"
+        },
+        {
+          "name": "문자열 · f'{{sum}} = {2+3}'",
+          "pass": true,
+          "measured": "{sum} = 5\n",
+          "expected": "{sum} = 5\n"
+        },
+        {
+          "name": "문자열 · f'{2**50:,}'",
+          "pass": true,
+          "measured": "1,125,899,906,842,624\n",
+          "expected": "1,125,899,906,842,624\n"
+        },
+        {
+          "name": "문자열 · f'{\"hi\"!r:>8}'",
+          "pass": true,
+          "measured": "    'hi'\n",
+          "expected": "    'hi'\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(range(5, -2, -2))",
+          "pass": true,
+          "measured": "[5, 3, 1, -1]\n",
+          "expected": "[5, 3, 1, -1]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · len(range(3, 1000, 7))",
+          "pass": true,
+          "measured": "143\n",
+          "expected": "143\n"
+        },
+        {
+          "name": "컬렉션과 반복 · tuple(range(3))",
+          "pass": true,
+          "measured": "(0, 1, 2)\n",
+          "expected": "(0, 1, 2)\n"
+        },
+        {
+          "name": "컬렉션과 반복 · (3,), (), (1,2)*2",
+          "pass": true,
+          "measured": "(3,) () (1, 2, 1, 2)\n",
+          "expected": "(3,) () (1, 2, 1, 2)\n"
+        },
+        {
+          "name": "컬렉션과 반복 · [1,2] + [3,4]",
+          "pass": true,
+          "measured": "[1, 2, 3, 4]\n",
+          "expected": "[1, 2, 3, 4]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list('ABC')",
+          "pass": true,
+          "measured": "['A', 'B', 'C']\n",
+          "expected": "['A', 'B', 'C']\n"
+        },
+        {
+          "name": "컬렉션과 반복 · [2,3,2].count(2), [1,2,3].index(3)",
+          "pass": true,
+          "measured": "2 2\n",
+          "expected": "2 2\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(reversed([1,2,3]))",
+          "pass": true,
+          "measured": "[3, 2, 1]\n",
+          "expected": "[3, 2, 1]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sorted('banana', reverse=True)",
+          "pass": true,
+          "measured": "['n', 'n', 'b', 'a', 'a', 'a']\n",
+          "expected": "['n', 'n', 'b', 'a', 'a', 'a']\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sorted(['zz','z','aaa','bb'], key=len)",
+          "pass": true,
+          "measured": "['z', 'zz', 'bb', 'aaa']\n",
+          "expected": "['z', 'zz', 'bb', 'aaa']\n"
+        },
+        {
+          "name": "컬렉션과 반복 · min([7,3,1]), max([], default=9)",
+          "pass": true,
+          "measured": "1 9\n",
+          "expected": "1 9\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sum(range(101)), sum([1,2,3], 10)",
+          "pass": true,
+          "measured": "5050 16\n",
+          "expected": "5050 16\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(enumerate('abc', 1))",
+          "pass": true,
+          "measured": "[(1, 'a'), (2, 'b'), (3, 'c')]\n",
+          "expected": "[(1, 'a'), (2, 'b'), (3, 'c')]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(zip([1,2,3], 'ab'))",
+          "pass": true,
+          "measured": "[(1, 'a'), (2, 'b')]\n",
+          "expected": "[(1, 'a'), (2, 'b')]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(map(str, [1,2,3]))",
+          "pass": true,
+          "measured": "['1', '2', '3']\n",
+          "expected": "['1', '2', '3']\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(filter(None, [0,1,2,False]))",
+          "pass": true,
+          "measured": "[1, 2]\n",
+          "expected": "[1, 2]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · dict([('x',1), ('y',2)])",
+          "pass": true,
+          "measured": "{'x': 1, 'y': 2}\n",
+          "expected": "{'x': 1, 'y': 2}\n"
+        },
+        {
+          "name": "컬렉션과 반복 · dict(a=1,b=2)",
+          "pass": true,
+          "measured": "{'a': 1, 'b': 2}\n",
+          "expected": "{'a': 1, 'b': 2}\n"
+        },
+        {
+          "name": "컬렉션과 반복 · dict.fromkeys('ab', 0)",
+          "pass": true,
+          "measured": "{'a': 0, 'b': 0}\n",
+          "expected": "{'a': 0, 'b': 0}\n"
+        },
+        {
+          "name": "컬렉션과 반복 · {'x':1} | {'x':2,'y':3}",
+          "pass": true,
+          "measured": "{'x': 2, 'y': 3}\n",
+          "expected": "{'x': 2, 'y': 3}\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sorted({1,2,3} | {3,4})",
+          "pass": true,
+          "measured": "[1, 2, 3, 4]\n",
+          "expected": "[1, 2, 3, 4]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sorted({1,2,3} & {2,3,4})",
+          "pass": true,
+          "measured": "[2, 3]\n",
+          "expected": "[2, 3]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sorted({1,2,3} - {2})",
+          "pass": true,
+          "measured": "[1, 3]\n",
+          "expected": "[1, 3]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sorted({1,2,3} ^ {2,3,4})",
+          "pass": true,
+          "measured": "[1, 4]\n",
+          "expected": "[1, 4]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · {1,2} <= {1,2,3}",
+          "pass": true,
+          "measured": "True\n",
+          "expected": "True\n"
+        },
+        {
+          "name": "컬렉션과 반복 · set('abc').isdisjoint('xyz')",
+          "pass": true,
+          "measured": "True\n",
+          "expected": "True\n"
+        },
+        {
+          "name": "컬렉션과 반복 · set([1,1]) == {1}",
+          "pass": true,
+          "measured": "True\n",
+          "expected": "True\n"
+        },
+        {
+          "name": "컬렉션과 반복 · [*range(3), 9]",
+          "pass": true,
+          "measured": "[0, 1, 2, 9]\n",
+          "expected": "[0, 1, 2, 9]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · {**{'x':1}, 'y':2}",
+          "pass": true,
+          "measured": "{'x': 1, 'y': 2}\n",
+          "expected": "{'x': 1, 'y': 2}\n"
+        },
+        {
+          "name": "컬렉션과 반복 · [x*x for x in range(7) if x%2]",
+          "pass": true,
+          "measured": "[1, 9, 25]\n",
+          "expected": "[1, 9, 25]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · [(i,j) for i in range(2) for j in range(3) if i!=j]",
+          "pass": true,
+          "measured": "[(0, 1), (0, 2), (1, 0), (1, 2)]\n",
+          "expected": "[(0, 1), (0, 2), (1, 0), (1, 2)]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · [[i*j for j in range(3)] for i in range(2)]",
+          "pass": true,
+          "measured": "[[0, 0, 0], [0, 1, 2]]\n",
+          "expected": "[[0, 0, 0], [0, 1, 2]]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · {i: i*i for i in range(4)}",
+          "pass": true,
+          "measured": "{0: 0, 1: 1, 2: 4, 3: 9}\n",
+          "expected": "{0: 0, 1: 1, 2: 4, 3: 9}\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sorted({x%3 for x in range(9)})",
+          "pass": true,
+          "measured": "[0, 1, 2]\n",
+          "expected": "[0, 1, 2]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · sum(i*i for i in range(8))",
+          "pass": true,
+          "measured": "140\n",
+          "expected": "140\n"
+        },
+        {
+          "name": "컬렉션과 반복 · [x if x>0 else 0 for x in [-2,2,-3]]",
+          "pass": true,
+          "measured": "[0, 2, 0]\n",
+          "expected": "[0, 2, 0]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(map(lambda x: x**2, range(4)))",
+          "pass": true,
+          "measured": "[0, 1, 4, 9]\n",
+          "expected": "[0, 1, 4, 9]\n"
+        },
+        {
+          "name": "컬렉션과 반복 · list(filter(lambda x: x%2, range(6)))",
+          "pass": true,
+          "measured": "[1, 3, 5]\n",
+          "expected": "[1, 3, 5]\n"
+        },
+        {
+          "name": "변수 맞교환",
+          "pass": true,
+          "measured": "2 1\n",
+          "expected": "2 1\n"
+        },
+        {
+          "name": "나머지 대입",
+          "pass": true,
+          "measured": "0 [1, 2, 3, 4] 5\n",
+          "expected": "0 [1, 2, 3, 4] 5\n"
+        },
+        {
+          "name": "중첩 구조 분해",
+          "pass": true,
+          "measured": "1 2 3\n",
+          "expected": "1 2 3\n"
+        },
+        {
+          "name": "연속 대입",
+          "pass": true,
+          "measured": "[3] True\n",
+          "expected": "[3] True\n"
+        },
+        {
+          "name": "리스트 얕은 복사",
+          "pass": true,
+          "measured": "[[0], [1, 2]] [[0], [1, 2]] False True\n",
+          "expected": "[[0], [1, 2]] [[0], [1, 2]] False True\n"
+        },
+        {
+          "name": "리스트 복제",
+          "pass": true,
+          "measured": "[[1, 0], [1, 0], [1, 0]]\n",
+          "expected": "[[1, 0], [1, 0], [1, 0]]\n"
+        },
+        {
+          "name": "슬라이스 복사",
+          "pass": true,
+          "measured": "[1, 2, 3] [1, 2, 9]\n",
+          "expected": "[1, 2, 3] [1, 2, 9]\n"
+        },
+        {
+          "name": "슬라이스 대입",
+          "pass": true,
+          "measured": "[5, 11, 6, 4, 7, 6]\n",
+          "expected": "[5, 11, 6, 4, 7, 6]\n"
+        },
+        {
+          "name": "리스트 삭제",
+          "pass": true,
+          "measured": "[0, 2, 4, 6, 8]\n",
+          "expected": "[0, 2, 4, 6, 8]\n"
+        },
+        {
+          "name": "리스트 메서드",
+          "pass": true,
+          "measured": "4 [0, 1, 3]\n",
+          "expected": "4 [0, 1, 3]\n"
+        },
+        {
+          "name": "정렬과 뒤집기",
+          "pass": true,
+          "measured": "None [1, 2, 2, 3]\n[3, 2, 2, 1]\n",
+          "expected": "None [1, 2, 2, 3]\n[3, 2, 2, 1]\n"
+        },
+        {
+          "name": "제자리 덧셈",
+          "pass": true,
+          "measured": "True [1, 2]\n",
+          "expected": "True [1, 2]\n"
+        },
+        {
+          "name": "순환 참조",
+          "pass": true,
+          "measured": "[[...]]\n",
+          "expected": "[[...]]\n"
+        },
+        {
+          "name": "딕셔너리 메서드",
+          "pass": true,
+          "measured": "0 1 {'b': 2}\n",
+          "expected": "0 1 {'b': 2}\n"
+        },
+        {
+          "name": "키와 값",
+          "pass": true,
+          "measured": "[('b', 0), ('a', 1)] [0, 1] ['b', 'a']\n",
+          "expected": "[('b', 0), ('a', 1)] [0, 1] ['b', 'a']\n"
+        },
+        {
+          "name": "집합 메서드",
+          "pass": true,
+          "measured": "[1, 3, 4, 5] [4, 5]\n",
+          "expected": "[1, 3, 4, 5] [4, 5]\n"
+        },
+        {
+          "name": "반복 제어",
+          "pass": true,
+          "measured": "0 2 3 ",
+          "expected": "0 2 3 "
+        },
+        {
+          "name": "while else",
+          "pass": true,
+          "measured": "3\n2\n1\nend\n",
+          "expected": "3\n2\n1\nend\n"
+        },
+        {
+          "name": "조건 분기",
+          "pass": true,
+          "measured": "-\n0\n+\n",
+          "expected": "-\n0\n+\n"
+        },
+        {
+          "name": "피보나치",
+          "pass": true,
+          "measured": "144\n",
+          "expected": "144\n"
+        },
+        {
+          "name": "출력 옵션",
+          "pass": true,
+          "measured": "a/b!\n",
+          "expected": "a/b!\n"
+        },
+        {
+          "name": "함수 인자",
+          "pass": true,
+          "measured": "5 7\n",
+          "expected": "5 7\n"
+        },
+        {
+          "name": "재귀 팩토리얼",
+          "pass": true,
+          "measured": "265252859812191058636308480000000\n",
+          "expected": "265252859812191058636308480000000\n"
+        },
+        {
+          "name": "트리 재귀",
+          "pass": true,
+          "measured": "34\n",
+          "expected": "34\n"
+        },
+        {
+          "name": "가변 기본 인자",
+          "pass": true,
+          "measured": "[1]\n[1, 2]\n[3]\n",
+          "expected": "[1]\n[1, 2]\n[3]\n"
+        },
+        {
+          "name": "가변 인자",
+          "pass": true,
+          "measured": "1 (2, 3) {'a': 4}\n",
+          "expected": "1 (2, 3) {'a': 4}\n"
+        },
+        {
+          "name": "키워드 인자",
+          "pass": true,
+          "measured": "hi lee\n",
+          "expected": "hi lee\n"
+        },
+        {
+          "name": "전역 변수",
+          "pass": true,
+          "measured": "1\n",
+          "expected": "1\n"
+        },
+        {
+          "name": "클로저",
+          "pass": true,
+          "measured": "7\n",
+          "expected": "7\n"
+        },
+        {
+          "name": "비지역 변수",
+          "pass": true,
+          "measured": "1 2\n",
+          "expected": "1 2\n"
+        },
+        {
+          "name": "늦은 바인딩",
+          "pass": true,
+          "measured": "[2, 2, 2]\n",
+          "expected": "[2, 2, 2]\n"
+        },
+        {
+          "name": "람다 기본 인자",
+          "pass": true,
+          "measured": "[0, 1, 2]\n",
+          "expected": "[0, 1, 2]\n"
+        },
+        {
+          "name": "제너레이터",
+          "pass": true,
+          "measured": "0 [1, 4] []\n",
+          "expected": "0 [1, 4] []\n"
+        },
+        {
+          "name": "yield from",
+          "pass": true,
+          "measured": "[0, 1, 2, 3]\n",
+          "expected": "[0, 1, 2, 3]\n"
+        },
+        {
+          "name": "느린 평가",
+          "pass": true,
+          "measured": "1 25 None\n",
+          "expected": "1 25 None\n"
+        },
+        {
+          "name": "이터레이터",
+          "pass": true,
+          "measured": "h i done\n",
+          "expected": "h i done\n"
+        },
+        {
+          "name": "클래스와 메서드",
+          "pass": true,
+          "measured": "6\n",
+          "expected": "6\n"
+        },
+        {
+          "name": "상속과 super",
+          "pass": true,
+          "measured": "6 True True\n",
+          "expected": "6 True True\n"
+        },
+        {
+          "name": "클래스 속성",
+          "pass": true,
+          "measured": "1 42\n",
+          "expected": "1 42\n"
+        },
+        {
+          "name": "특수 메서드",
+          "pass": true,
+          "measured": "box 4\n",
+          "expected": "box 4\n"
+        },
+        {
+          "name": "나누기 예외",
+          "pass": true,
+          "measured": "division by zero\ndone\n",
+          "expected": "division by zero\ndone\n"
+        },
+        {
+          "name": "예외 상속",
+          "pass": true,
+          "measured": "KeyError 'x'\n",
+          "expected": "KeyError 'x'\n"
+        },
+        {
+          "name": "예외 발생",
+          "pass": true,
+          "measured": "bad\n",
+          "expected": "bad\n"
+        },
+        {
+          "name": "예외 없는 경우",
+          "pass": true,
+          "measured": "1\n3\n4\n",
+          "expected": "1\n3\n4\n"
+        },
+        {
+          "name": "assert 처리",
+          "pass": true,
+          "measured": "oops\n",
+          "expected": "oops\n"
+        },
+        {
+          "name": "사용자 예외",
+          "pass": true,
+          "measured": "hello\n",
+          "expected": "hello\n"
+        },
+        {
+          "name": "함수에서 예외",
+          "pass": true,
+          "measured": "checked\nNone\n",
+          "expected": "checked\nNone\n"
+        },
+        {
+          "name": "수학 모듈",
+          "pass": true,
+          "measured": "-2 3.0 720\n",
+          "expected": "-2 3.0 720\n"
+        },
+        {
+          "name": "깊은 복사",
+          "pass": true,
+          "measured": "[[1]] [[1, 2]]\n",
+          "expected": "[[1]] [[1, 2]]\n"
+        },
+        {
+          "name": "큐",
+          "pass": true,
+          "measured": "1 2\n",
+          "expected": "1 2\n"
+        },
+        {
+          "name": "딕셔너리 뷰",
+          "pass": true,
+          "measured": "dict_keys(['one', 'two']) dict_values([1, 2]) dict_items([('one', 1), ('two', 2)])\n",
+          "expected": "dict_keys(['one', 'two']) dict_values([1, 2]) dict_items([('one', 1), ('two', 2)])\n"
+        },
+        {
+          "name": "많은 키와 삭제",
+          "pass": true,
+          "measured": "169 7 9801 100\n",
+          "expected": "169 7 9801 100\n"
+        },
+        {
+          "name": "숫자 키의 동등성",
+          "pass": true,
+          "measured": "1 16 True\n",
+          "expected": "1 16 True\n"
+        },
+        {
+          "name": "집합 삭제와 추가",
+          "pass": true,
+          "measured": "False True True 60\n",
+          "expected": "False True True 60\n"
+        },
+        {
+          "name": "컨테이너 속 객체의 repr",
+          "pass": true,
+          "measured": "[X(1), X(2)]\n",
+          "expected": "[X(1), X(2)]\n"
+        },
+        {
+          "name": "사용자 정의 연산자",
+          "pass": true,
+          "measured": "7 True False\n",
+          "expected": "7 True False\n"
+        },
+        {
+          "name": "사용자 정의 반복",
+          "pass": true,
+          "measured": "[3, 5] 5\n",
+          "expected": "[3, 5] 5\n"
+        },
+        {
+          "name": "반복 대입과 제너레이터",
+          "pass": true,
+          "measured": "0 0\n1 1\n2 4\n",
+          "expected": "0 0\n1 1\n2 4\n"
+        },
+        {
+          "name": "키워드로 정렬",
+          "pass": true,
+          "measured": "['ant', 'new', 'cat', 'bag']\n",
+          "expected": "['ant', 'new', 'cat', 'bag']\n"
+        },
+        {
+          "name": "중첩 제너레이터",
+          "pass": true,
+          "measured": "[4, 3, 2, 1]\n",
+          "expected": "[4, 3, 2, 1]\n"
+        },
+        {
+          "name": "논리 연산 단축 평가",
+          "pass": true,
+          "measured": "True False 0\n",
+          "expected": "True False 0\n"
+        },
+        {
+          "name": "함수 반환 전 finally",
+          "pass": true,
+          "measured": "finally\n42\n",
+          "expected": "finally\n42\n"
+        },
+        {
+          "name": "클로저에서 리스트 수정",
+          "pass": true,
+          "measured": "1 2 1\n",
+          "expected": "1 2 1\n"
+        },
+        {
+          "name": "음수 인덱스 슬라이스",
+          "pass": true,
+          "measured": "[7, 5, 3] [7, 4, 1] [7, 6, 5, 4, 3, 2, 1, 0]\n",
+          "expected": "[7, 5, 3] [7, 4, 1] [7, 6, 5, 4, 3, 2, 1, 0]\n"
+        },
+        {
+          "name": "재귀 연결 리스트",
+          "pass": true,
+          "measured": "1\n2\n3\n",
+          "expected": "1\n2\n3\n"
+        },
+        {
+          "name": "다중행",
+          "pass": true,
+          "measured": "3\n7\n",
+          "expected": "3\n7\n"
+        },
+        {
+          "name": "교실 예제 · 재귀 호출",
+          "pass": true,
+          "measured": "4!의 값은?\n24\n",
+          "expected": "4!의 값은?\n24\n"
+        },
+        {
+          "name": "교실 예제 · 얕은 복사",
+          "pass": true,
+          "measured": "[[9, 2], [3, 4]]\n[[9, 2], [0, 0]]\n",
+          "expected": "[[9, 2], [3, 4]]\n[[9, 2], [0, 0]]\n"
+        },
+        {
+          "name": "교실 예제 · 버블 정렬",
+          "pass": true,
+          "measured": "정렬 전 [5, 3, 8, 4, 2, 7, 1]\n[3, 5, 4, 2, 7, 1, 8]\n정렬 후 [1, 2, 3, 4, 5, 7, 8]\n",
+          "expected": "정렬 전 [5, 3, 8, 4, 2, 7, 1]\n[3, 5, 4, 2, 7, 1, 8]\n정렬 후 [1, 2, 3, 4, 5, 7, 8]\n"
+        },
+        {
+          "name": "교실 예제 · 너비 우선 탐색",
+          "pass": true,
+          "measured": "방문 순서\nA B C D\n",
+          "expected": "방문 순서\nA B C D\n"
+        },
+        {
+          "name": "교실 예제 · 클로저",
+          "pass": true,
+          "measured": "[2, 2, 2]\n",
+          "expected": "[2, 2, 2]\n"
+        },
+        {
+          "name": "교실 예제 · 제너레이터",
+          "pass": true,
+          "measured": "0\n[1, 4, 9]\n",
+          "expected": "0\n[1, 4, 9]\n"
+        },
+        {
+          "name": "교실 예제 · 기본 인자",
+          "pass": true,
+          "measured": "[1]\n[1, 2]\n",
+          "expected": "[1]\n[1, 2]\n"
+        },
+        {
+          "name": "교실 예제 · 음수 나눗셈",
+          "pass": true,
+          "measured": "-3 2\n",
+          "expected": "-3 2\n"
+        },
+        {
+          "name": "교실 예제 · 연결 리스트",
+          "pass": true,
+          "measured": "30\n",
+          "expected": "30\n"
+        },
+        {
+          "name": "교실 예제 · 이진 트리",
+          "pass": true,
+          "measured": "7\n",
+          "expected": "7\n"
+        },
+        {
+          "name": "교실 예제 · 예외 처리",
+          "pass": true,
+          "measured": "정리\n0\n",
+          "expected": "정리\n0\n"
+        },
+        {
+          "name": "교실 예제 · 상속과 메서드",
+          "pass": true,
+          "measured": "안녕, 파이썬\n",
+          "expected": "안녕, 파이썬\n"
+        }
+      ],
+      "passed": 185,
+      "total": 185,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "PyTrace · 파이썬 실행 시각화",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "23-spectral-path-tracer": {
+    "entry": "index.html",
+    "stills": {
+      "scene=1": {
+        "errors": [],
+        "external": []
+      },
+      "scene=2": {
+        "errors": [],
+        "external": []
+      },
+      "scene=3": {
+        "errors": [],
+        "external": []
+      },
+      "scene=4": {
+        "errors": [],
+        "external": []
+      },
+      "scene=5": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 3,
+      "done": true,
+      "checks": [
+        {
+          "name": "화이트 퍼니스 · 확산 / 0.33 · 24°",
+          "pass": true,
+          "measured": 1,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 백색 금속 / 0.33 · 24°",
+          "pass": true,
+          "measured": 0.9999975444887085,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 유리 / 0.33 · 24°",
+          "pass": true,
+          "measured": 1.000700338157426,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 금 / 0.33 · 24°",
+          "pass": true,
+          "measured": 0.7109191563720293,
+          "expected": 0.7109209748566647
+        },
+        {
+          "name": "화이트 퍼니스 · 비누막 / 0.33 · 24°",
+          "pass": true,
+          "measured": 0.9999975264276653,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 기름막 / 0.33 · 24°",
+          "pass": true,
+          "measured": 0.07923613519854178,
+          "expected": 0.07923630138426373
+        },
+        {
+          "name": "화이트 퍼니스 · 은 / 0.33 · 24°",
+          "pass": true,
+          "measured": 0.929998068484492,
+          "expected": 0.9300003380937334
+        },
+        {
+          "name": "화이트 퍼니스 · 황동 / 0.33 · 24°",
+          "pass": true,
+          "measured": 0.7261668339628365,
+          "expected": 0.7261686695259754
+        },
+        {
+          "name": "화이트 퍼니스 · 다이아몬드 / 0.33 · 24°",
+          "pass": true,
+          "measured": 1.0019036405951782,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 확산 / 0.67 · 57°",
+          "pass": true,
+          "measured": 1,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 백색 금속 / 0.67 · 57°",
+          "pass": true,
+          "measured": 1.0000027545850443,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 유리 / 0.67 · 57°",
+          "pass": true,
+          "measured": 1.0000003696136113,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 금 / 0.67 · 57°",
+          "pass": true,
+          "measured": 0.7165813091379022,
+          "expected": 0.7165793341585688
+        },
+        {
+          "name": "화이트 퍼니스 · 비누막 / 0.67 · 57°",
+          "pass": true,
+          "measured": 1.0000027532150453,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 기름막 / 0.67 · 57°",
+          "pass": true,
+          "measured": 0.07771641423059468,
+          "expected": 0.0777161998666266
+        },
+        {
+          "name": "화이트 퍼니스 · 은 / 0.67 · 57°",
+          "pass": true,
+          "measured": 0.931373054294655,
+          "expected": 0.9313704936692929
+        },
+        {
+          "name": "화이트 퍼니스 · 황동 / 0.67 · 57°",
+          "pass": true,
+          "measured": 0.7315305847093405,
+          "expected": 0.7315285743311483
+        },
+        {
+          "name": "화이트 퍼니스 · 다이아몬드 / 0.67 · 57°",
+          "pass": true,
+          "measured": 0.9999895905454933,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 확산 / 0.97 · 81°",
+          "pass": true,
+          "measured": 1,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 백색 금속 / 0.97 · 81°",
+          "pass": true,
+          "measured": 1.0000001187090106,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 유리 / 0.97 · 81°",
+          "pass": true,
+          "measured": 1.0000023749985303,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 금 / 0.97 · 81°",
+          "pass": true,
+          "measured": 0.8344042921999062,
+          "expected": 0.8344041838685673
+        },
+        {
+          "name": "화이트 퍼니스 · 비누막 / 0.97 · 81°",
+          "pass": true,
+          "measured": 1.0000001194696893,
+          "expected": 1
+        },
+        {
+          "name": "화이트 퍼니스 · 기름막 / 0.97 · 81°",
+          "pass": true,
+          "measured": 0.361464192590617,
+          "expected": 0.36146425558956496
+        },
+        {
+          "name": "화이트 퍼니스 · 은 / 0.97 · 81°",
+          "pass": true,
+          "measured": 0.9599015924072489,
+          "expected": 0.9599014451617683
+        },
+        {
+          "name": "화이트 퍼니스 · 황동 / 0.97 · 81°",
+          "pass": true,
+          "measured": 0.8431387388142468,
+          "expected": 0.8431386620675145
+        },
+        {
+          "name": "화이트 퍼니스 · 다이아몬드 / 0.97 · 81°",
+          "pass": true,
+          "measured": 1.0000018958546661,
+          "expected": 1
+        },
+        {
+          "name": "프리즘 편향각 · 450 nm",
+          "pass": true,
+          "measured": 82.22087477678313,
+          "expected": 82.22087477678265
+        },
+        {
+          "name": "프리즘 편향각 · 550 nm",
+          "pass": true,
+          "measured": 71.15676575348616,
+          "expected": 71.156765753486
+        },
+        {
+          "name": "프리즘 편향각 · 650 nm",
+          "pass": true,
+          "measured": 68.06267774166636,
+          "expected": 68.06267774166632
+        },
+        {
+          "name": "코넬 평균 Y · 광원 샘플링 / MIS",
+          "pass": true,
+          "measured": 0.33853048092405263,
+          "expected": 0.33853486907264174
+        },
+        {
+          "name": "코넬 평균 Y · 재질 샘플링 / MIS",
+          "pass": true,
+          "measured": 0.3372315056316891,
+          "expected": 0.33853486907264174
+        },
+        {
+          "name": "코넬 평균 Y · 광원 샘플링 / 재질 샘플링",
+          "pass": true,
+          "measured": 0.33853048092405263,
+          "expected": 0.3372315056316891
+        },
+        {
+          "name": "BVH · 최근접 일치 광선 수",
+          "pass": true,
+          "measured": 10000,
+          "expected": 10000
+        },
+        {
+          "name": "BVH · 최대 거리 오차",
+          "pass": true,
+          "measured": 0.000009650117120507673,
+          "expected": 0
+        }
+      ],
+      "passed": 35,
+      "total": 35,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Spectra · Spectral Path Tracer",
+      "errors": [],
+      "external": []
+    }
+  },
+  "24-kerr-black-hole": {
+    "entry": "index.html",
+    "stills": {
+      "shot=1": {
+        "errors": [],
+        "external": []
+      },
+      "shot=2": {
+        "errors": [],
+        "external": []
+      },
+      "shot=3": {
+        "errors": [],
+        "external": []
+      },
+      "shot=4": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "임계 충돌 변수 b · a = 0",
+          "pass": true,
+          "measured": 5.196150779724121,
+          "expected": 5.196152422706632,
+          "cpu64": 5.196150131523609,
+          "gpu32": 5.196150779724121
+        },
+        {
+          "name": "빛의 휘어짐 · b = 1000 M",
+          "pass": true,
+          "measured": 0.004011825192719698,
+          "expected": 0.004,
+          "cpu64": 0.0040118178773534945,
+          "gpu32": 0.004011825192719698
+        },
+        {
+          "name": "광자 구 반지름 · a = 0",
+          "pass": true,
+          "measured": 3,
+          "expected": 3,
+          "cpu64": 3.0000000074505806,
+          "gpu32": 3
+        },
+        {
+          "name": "순행 ISCO · a = 0",
+          "pass": true,
+          "measured": 6,
+          "expected": 6,
+          "cpu64": 6,
+          "gpu32": 6
+        },
+        {
+          "name": "역행 ISCO · a = 0",
+          "pass": true,
+          "measured": 6,
+          "expected": 6,
+          "cpu64": 6,
+          "gpu32": 6
+        },
+        {
+          "name": "순행 ISCO · a = 0.9",
+          "pass": true,
+          "measured": 2.32088303565979,
+          "expected": 2.320883041761887,
+          "cpu64": 2.320883041761887,
+          "gpu32": 2.32088303565979
+        },
+        {
+          "name": "역행 ISCO · a = 0.9",
+          "pass": true,
+          "measured": 8.717351913452148,
+          "expected": 8.71735227960649,
+          "cpu64": 8.717352279606489,
+          "gpu32": 8.717351913452148
+        },
+        {
+          "name": "에너지 E",
+          "pass": true,
+          "measured": 0.0001163482666015625,
+          "expected": 0,
+          "cpu64": 0.00011552546114890205,
+          "gpu32": 0.0001163482666015625
+        },
+        {
+          "name": "축 각운동량 Lz",
+          "pass": true,
+          "measured": 8.344650268554688e-7,
+          "expected": 0,
+          "cpu64": 2.147329000168341e-7,
+          "gpu32": 8.344650268554688e-7
+        },
+        {
+          "name": "카터 상수 Q",
+          "pass": true,
+          "measured": 0.0002905130386352539,
+          "expected": 0,
+          "cpu64": 0.00021168988998732097,
+          "gpu32": 0.0002905130386352539
+        }
+      ],
+      "passed": 10,
+      "total": 10,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "KERR · 블랙홀 시뮬레이터",
+      "errors": [],
+      "external": []
+    }
+  },
+  "27-gameboy-and-rom": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "CPU / 부팅 직후",
+          "pass": true,
+          "measured": "01 B0 00 13 00 D8 01 4D FF FE",
+          "expected": "01 B0 00 13 00 D8 01 4D FF FE"
+        },
+        {
+          "name": "CPU / ADD 하프 캐리",
+          "pass": true,
+          "measured": "10 20",
+          "expected": "10 20"
+        },
+        {
+          "name": "CPU / ADC 캐리",
+          "pass": true,
+          "measured": "00 B0",
+          "expected": "00 B0"
+        },
+        {
+          "name": "CPU / SBC 빌림",
+          "pass": true,
+          "measured": "FF 70",
+          "expected": "FF 70"
+        },
+        {
+          "name": "CPU / DAA 덧셈",
+          "pass": true,
+          "measured": "83 00",
+          "expected": "83 00"
+        },
+        {
+          "name": "CPU / DAA 자리 올림",
+          "pass": true,
+          "measured": "01 10",
+          "expected": "01 10"
+        },
+        {
+          "name": "CPU / DAA 뺄셈",
+          "pass": true,
+          "measured": "29 40",
+          "expected": "29 40"
+        },
+        {
+          "name": "CPU / ADD HL",
+          "pass": true,
+          "measured": "80 20 10 00",
+          "expected": "80 20 10 00"
+        },
+        {
+          "name": "CPU / LD HL,SP-2",
+          "pass": true,
+          "measured": "00 00 FF FE",
+          "expected": "00 00 FF FE"
+        },
+        {
+          "name": "CPU / ADD SP,+3",
+          "pass": true,
+          "measured": "00 30 00 01",
+          "expected": "00 30 00 01"
+        },
+        {
+          "name": "CPU / CB 메모리",
+          "pass": true,
+          "measured": "03 10 03 B0 30 00 18 00",
+          "expected": "03 10 03 B0 30 00 18 00"
+        },
+        {
+          "name": "CPU / 회전 Z 차이",
+          "pass": true,
+          "measured": "00 10 00 90",
+          "expected": "00 10 00 90"
+        },
+        {
+          "name": "CPU / POP AF",
+          "pass": true,
+          "measured": "A5 F0",
+          "expected": "A5 F0"
+        },
+        {
+          "name": "CPU / 조건 분기와 스택",
+          "pass": true,
+          "measured": "02",
+          "expected": "02"
+        },
+        {
+          "name": "TIMER / DIV 하강 에지",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "TIMER / TAC 하강 에지",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "TIMER / 오버플로 직후",
+          "pass": true,
+          "measured": "00",
+          "expected": "00"
+        },
+        {
+          "name": "TIMER / 4T 지연 재로드",
+          "pass": true,
+          "measured": "73",
+          "expected": "73"
+        },
+        {
+          "name": "TIMER / 타이머 IF",
+          "pass": true,
+          "measured": "04",
+          "expected": "04"
+        },
+        {
+          "name": "TIMER / 재로드 취소",
+          "pass": true,
+          "measured": "55",
+          "expected": "55"
+        },
+        {
+          "name": "TIMER / 재로드 충돌",
+          "pass": true,
+          "measured": "73",
+          "expected": "73"
+        },
+        {
+          "name": "TIMER / TMA 동시 쓰기",
+          "pass": true,
+          "measured": "55",
+          "expected": "55"
+        },
+        {
+          "name": "TIMER / DIV 주기",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "TIMER / 메모리 접근 순서",
+          "pass": true,
+          "measured": "03",
+          "expected": "03"
+        },
+        {
+          "name": "IRQ / EI 지연과 우선순위",
+          "pass": true,
+          "measured": "11 41",
+          "expected": "11 41"
+        },
+        {
+          "name": "IRQ / IF 자동 해제",
+          "pass": true,
+          "measured": "00",
+          "expected": "00"
+        },
+        {
+          "name": "IRQ / HALT 버그",
+          "pass": true,
+          "measured": "02",
+          "expected": "02"
+        },
+        {
+          "name": "IRQ / HALT 즉시값",
+          "pass": true,
+          "measured": "3E",
+          "expected": "3E"
+        },
+        {
+          "name": "IRQ / DI 즉시 적용",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "IRQ / 인터럽트 진입 시간",
+          "pass": true,
+          "measured": "02",
+          "expected": "02"
+        },
+        {
+          "name": "IRQ / EI 다음 HALT",
+          "pass": true,
+          "measured": "00",
+          "expected": "00"
+        },
+        {
+          "name": "IRQ / IME=0 대기",
+          "pass": true,
+          "measured": "04",
+          "expected": "04"
+        },
+        {
+          "name": "IRQ / 진입 시간 경계",
+          "pass": true,
+          "measured": "02 03",
+          "expected": "02 03"
+        },
+        {
+          "name": "VIDEO / 모드 경계",
+          "pass": true,
+          "measured": "02 03 00",
+          "expected": "02 03 00"
+        },
+        {
+          "name": "VIDEO / VRAM 잠금",
+          "pass": true,
+          "measured": "FF 5A",
+          "expected": "FF 5A"
+        },
+        {
+          "name": "VIDEO / 스캔라인",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "VIDEO / STAT 인터럽트",
+          "pass": true,
+          "measured": "02",
+          "expected": "02"
+        },
+        {
+          "name": "VIDEO / STAT 차단",
+          "pass": true,
+          "measured": "00",
+          "expected": "00"
+        },
+        {
+          "name": "VIDEO / 수직 귀선",
+          "pass": true,
+          "measured": "01 90",
+          "expected": "01 90"
+        },
+        {
+          "name": "VIDEO / VBlank 및 STAT",
+          "pass": true,
+          "measured": "03",
+          "expected": "03"
+        },
+        {
+          "name": "PIXELS / 배경 타일",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "PIXELS / 윈도 시작",
+          "pass": true,
+          "measured": "02",
+          "expected": "02"
+        },
+        {
+          "name": "PIXELS / 윈도 숨김",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "PIXELS / 윈도 내부 Y",
+          "pass": true,
+          "measured": "03",
+          "expected": "03"
+        },
+        {
+          "name": "PIXELS / OBJ X 우선",
+          "pass": true,
+          "measured": "03",
+          "expected": "03"
+        },
+        {
+          "name": "PIXELS / OBJ 동률",
+          "pass": true,
+          "measured": "02",
+          "expected": "02"
+        },
+        {
+          "name": "PIXELS / OBJ와 BG",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "PIXELS / 한 줄 10개",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "PIXELS / 중간 스크롤 전",
+          "pass": true,
+          "measured": "01",
+          "expected": "01"
+        },
+        {
+          "name": "PIXELS / 중간 스크롤 후",
+          "pass": true,
+          "measured": "02",
+          "expected": "02"
+        },
+        {
+          "name": "BUS / MBC1 ROM",
+          "pass": true,
+          "measured": "11 22 11",
+          "expected": "11 22 11"
+        },
+        {
+          "name": "BUS / MBC1 RAM",
+          "pass": true,
+          "measured": "FF 88 99 FF",
+          "expected": "FF 88 99 FF"
+        },
+        {
+          "name": "BUS / DMA 복사",
+          "pass": true,
+          "measured": "00 50 9F",
+          "expected": "00 50 9F"
+        },
+        {
+          "name": "BUS / DMA 버스 잠금",
+          "pass": true,
+          "measured": "FF",
+          "expected": "FF"
+        },
+        {
+          "name": "BUS / 에코 RAM",
+          "pass": true,
+          "measured": "77",
+          "expected": "77"
+        },
+        {
+          "name": "AUDIO / APU 전원",
+          "pass": true,
+          "measured": "70 00",
+          "expected": "70 00"
+        },
+        {
+          "name": "AUDIO / 4채널 트리거",
+          "pass": true,
+          "measured": "FF",
+          "expected": "FF"
+        },
+        {
+          "name": "AUDIO / DAC 차단",
+          "pass": true,
+          "measured": "F7 F3 F1 F0",
+          "expected": "F7 F3 F1 F0"
+        },
+        {
+          "name": "AUDIO / 길이 카운터",
+          "pass": true,
+          "measured": "F2 F0",
+          "expected": "F2 F0"
+        },
+        {
+          "name": "AUDIO / 주파수 스윕",
+          "pass": true,
+          "measured": "F0",
+          "expected": "F0"
+        },
+        {
+          "name": "AUDIO / Wave RAM",
+          "pass": true,
+          "measured": "A5",
+          "expected": "A5"
+        }
+      ],
+      "passed": 61,
+      "total": 61,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Pocket Lab · Luna Leap",
+      "errors": [],
+      "external": []
+    }
+  },
+  "25-radiance-cascades": {
+    "entry": "index.html",
+    "stills": {
+      "sandbox=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "기준 오차 · 별의 신전",
+          "pass": true,
+          "measured": "MAE 0.01058 / RMSE 0.02510",
+          "expected": "≤ 0.030 / 0.065"
+        },
+        {
+          "name": "기준 오차 · 프리즘",
+          "pass": true,
+          "measured": "MAE 0.00342 / RMSE 0.00958",
+          "expected": "≤ 0.030 / 0.065"
+        },
+        {
+          "name": "기준 오차 · 빛의 숲",
+          "pass": true,
+          "measured": "MAE 0.01375 / RMSE 0.02727",
+          "expected": "≤ 0.030 / 0.065"
+        },
+        {
+          "name": "밀폐실 휘도",
+          "pass": true,
+          "measured": "평균 0.00000 / 최대 0.00000",
+          "expected": "≤ 0.001 / 0.01"
+        },
+        {
+          "name": "벽 색 반사 · R−B",
+          "pass": true,
+          "measured": "0.02255 / -0.02255",
+          "expected": "빨강 > 0.005 / 파랑 < −0.005"
+        },
+        {
+          "name": "게임 판정 ↔ 화면",
+          "pass": true,
+          "measured": "32 / 32 일치 · 최대 Δ 0.00000",
+          "expected": "전부 일치 · Δ ≤ 1/255"
+        },
+        {
+          "name": "광원 1개 → 1,000개",
+          "pass": true,
+          "measured": "1.49 → 1.67 ms (1.12×)",
+          "expected": "≤ 1.25×"
+        },
+        {
+          "name": "1080p · 프레임 예산",
+          "pass": true,
+          "measured": "1.67 ms",
+          "expected": "≤ 16.67 ms"
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "빛이 새는 던전 · Radiance Cascades",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "29-job-system-bughunt": {
+    "entry": null
+  }
+}

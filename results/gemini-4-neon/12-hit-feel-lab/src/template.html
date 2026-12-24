@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>타격감 해부실 — Hit-Feel Anatomy Lab</title>
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Toolbar -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="brand">
+          <div class="brand-mark">HF</div>
+          <span class="brand-title">타격감 해부실</span>
+          <span class="brand-sub">60fps LAB</span>
+        </div>
+
+        <div class="seg-group" id="presetButtons" aria-label="타격감 프리셋">
+          <button class="btn preset-flat" data-preset="flat" title="단축키 1">1 밋밋함</button>
+          <button class="btn preset-heavy" data-preset="heavy" title="단축키 2">2 묵직함</button>
+          <button class="btn preset-snappy" data-preset="snappy" title="단축키 3">3 경쾌함</button>
+          <button class="btn preset-overcooked" data-preset="overcooked" title="단축키 4">4 과함</button>
+        </div>
+
+        <div class="topbar-divider"></div>
+
+        <div class="seg-group" id="viewModeButtons">
+          <button class="btn active" data-view="single">단일 화면</button>
+          <button class="btn" data-view="split" title="단축키 Tab">반반 비교 A/B</button>
+        </div>
+
+        <div class="topbar-divider"></div>
+
+        <div class="seg-group" id="enemyCountButtons" aria-label="적 수">
+          <button class="btn active" data-count="6">적 6</button>
+          <button class="btn" data-count="20">20</button>
+          <button class="btn" data-count="50">50</button>
+          <button class="btn" data-count="80">80 난전</button>
+        </div>
+        <button class="btn btn-outline" id="btnReset" title="단축키 R — 동일 시드 리셋">동기화 리셋</button>
+      </div>
+
+      <div class="topbar-group">
+        <button class="btn btn-outline btn-demo" id="btnDemoToggle">자동 데모</button>
+        <button class="btn btn-outline" id="btnAudioMute" title="사운드 음소거 토글">🔊 소리 ON</button>
+        <button class="btn btn-primary" id="btnExportJson">JSON 복사</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Arena Canvas + Frame Timeline -->
+      <section class="stage-column">
+        <!-- Dedicated Split-Screen A/B Sub-bar (never overlaps canvas HUD) -->
+        <div class="split-controls-bar" id="splitControlsBar">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="color:#38bdf8;font-weight:800;font-size:11.5px;">A (좌)</span>
+            <select id="selectPresetA">
+              <option value="flat">밋밋함</option>
+              <option value="heavy">묵직함</option>
+              <option value="snappy">경쾌함</option>
+              <option value="overcooked">과함</option>
+              <option value="custom">커스텀</option>
+            </select>
+            <span style="color:var(--text-2);font-size:11px;margin:0 2px;">VS</span>
+            <span style="color:#ff6b3d;font-weight:800;font-size:11.5px;">B (우)</span>
+            <select id="selectPresetB">
+              <option value="flat">밋밋함</option>
+              <option value="heavy">묵직함</option>
+              <option value="snappy">경쾌함</option>
+              <option value="overcooked">과함</option>
+              <option value="custom">커스텀</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="color:var(--text-2);font-size:11px;">비교 오디오</span>
+            <select id="selectSplitAudio">
+              <option value="stereo">좌/우 스테레오 (A=L, B=R)</option>
+              <option value="A">A만 듣기</option>
+              <option value="B">B만 듣기</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="arena-wrap">
+          <canvas id="combatCanvas"></canvas>
+
+          <!-- Top-Center Demo Banner & Audio Unlock Hint -->
+          <div class="hud-top-center">
+            <div class="demo-banner" id="demoBanner">
+              <div class="demo-banner-head">
+                <span class="demo-stage-title" id="demoStageTitle">자동 데모</span>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn btn-outline" id="btnDemoPrev" style="padding:2px 7px;font-size:11px;">◀ 이전</button>
+                  <button class="btn btn-outline" id="btnDemoNext" style="padding:2px 7px;font-size:11px;">다음 ▶</button>
+                  <button class="btn btn-primary" id="btnDemoTakeover" style="padding:2px 8px;font-size:11px;">직접 조작</button>
+                </div>
+              </div>
+              <div class="demo-stage-desc" id="demoStageDesc"></div>
+              <div class="demo-progress-track"><div class="demo-progress-fill" id="demoProgressFill"></div></div>
+            </div>
+            <button class="audio-unlock-pill" id="audioUnlockPill">🔇 소리 켜려면 여기를 클릭하세요</button>
+          </div>
+
+          <!-- Bottom Controls Legend & VFX Priority Budget Pill -->
+          <div class="hud-bottom-strip">
+            <div class="controls-legend" id="controlsLegend">
+              <span class="key-chip" data-action="move"><kbd>WASD</kbd>/<kbd>←↑↓→</kbd> 이동</span>
+              <span class="key-chip" data-action="attack"><kbd>J</kbd>/<kbd>좌클릭</kbd> 3타 콤보</span>
+              <span class="key-chip" data-action="heavy"><kbd>K</kbd>/<kbd>우클릭</kbd> 강공격(가드파괴)</span>
+              <span class="key-chip" data-action="dash"><kbd>Shift</kbd>/<kbd>Space</kbd> 대시</span>
+              <span class="key-chip" data-action="finisher"><kbd>E</kbd>/<kbd>U</kbd> 마무리 일격</span>
+            </div>
+
+            <div class="budget-pill" id="budgetPill" title="80마리 과밀 시인성 우선순위 정책 확인">
+              <span class="budget-dot" id="budgetDot"></span>
+              <span id="budgetSummary">시인성 예산 ON · 파편 0/140 · 숫자 0/18</span>
+            </div>
+          </div>
+
+          <!-- VFX Budget Priority Popover -->
+          <div class="budget-popover" id="budgetPopover">
+            <div class="budget-pop-head">
+              <span class="budget-pop-title">80마리 과밀 시인성 우선순위 (P0 → P4)</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="btn btn-outline active" id="btnToggleBudget" style="font-size:11px;padding:3px 8px;">예산 보호: ON</button>
+                <button class="btn" id="btnCloseBudget" style="padding:2px 6px;">✕</button>
+              </div>
+            </div>
+            <div class="budget-meters" id="budgetMeters"></div>
+            <div id="budgetTierList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <!-- Frame-by-Frame Timeline Dock -->
+        <div class="timeline-dock">
+          <div class="timeline-toolbar">
+            <div class="timeline-group">
+              <button class="btn btn-outline" id="btnStepBack" title="단축키 , 또는 [">◀ -1f</button>
+              <button class="btn btn-primary" id="btnPausePlay" title="단축키 P">⏸ 일시정지</button>
+              <button class="btn btn-outline" id="btnStepFwd" title="단축키 . 또는 ]">+1f ▶</button>
+              <button class="btn btn-outline" id="btnStepFwd5">+5f ▶▶</button>
+              <button class="btn btn-outline" id="btnReturnLive" style="display:none;color:#38bdf8;border-color:#38bdf8;">● 라이브 복귀</button>
+            </div>
+            <div class="timeline-group">
+              <div class="seg-group" id="speedButtons">
+                <button class="btn" data-speed="0.25">0.25x</button>
+                <button class="btn" data-speed="0.5">0.5x</button>
+                <button class="btn active" data-speed="1">1.0x</button>
+              </div>
+              <button class="btn btn-outline" id="btnDebugOverlay">판정·페이즈 표시</button>
+              <span id="fpsReadout" style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);min-width:54px;text-align:right;">60 fps</span>
+            </div>
+          </div>
+          <div class="frame-readout" id="frameReadout">프레임 타임라인을 클릭하거나 P로 멈춘 뒤 , / . 키로 한 프레임씩 해부할 수 있습니다.</div>
+          <div class="timeline-canvas-wrap">
+            <canvas id="timelineCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: 21-Element Anatomy Drawer -->
+      <aside class="anatomy-panel">
+        <div class="anatomy-header">
+          <div class="anatomy-title-row">
+            <div>
+              <span class="anatomy-title">타격감 요소 해부</span>
+              <span class="anatomy-count" id="enabledCountLabel">(21/21 활성)</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-outline" id="btnAllOn" style="padding:2px 7px;font-size:11px;">전부 ON</button>
+              <button class="btn btn-outline" id="btnAllOff" style="padding:2px 7px;font-size:11px;">전부 OFF</button>
+            </div>
+          </div>
+
+          <div class="edit-target-bar" id="editTargetBar">
+            <button class="btn btn-outline active" data-target="A" style="border-color:#38bdf8;color:#bae6fd;">A 설정 편집 중</button>
+            <button class="btn btn-outline" data-target="B">B 설정 편집</button>
+          </div>
+
+          <div class="cat-tabs" id="catTabs"></div>
+        </div>
+
+        <div class="anatomy-list" id="anatomyList"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- JSON Export / Import Modal -->
+  <div class="modal-backdrop" id="jsonModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span style="font-weight:800;font-size:13.5px;">실무 이식용 타격감 설정 JSON (단위 포함)</span>
+        <button class="btn" id="btnCloseModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:11.5px;color:var(--text-2);">
+          60fps 기준 프레임(<code>frames</code>), 픽셀(<code>px</code>), 속도(<code>px/s</code>), 배율(<code>multiplier</code>), 반음(<code>semitones</code>), 각도(<code>deg</code>) 단위가 포함되어 있습니다.
+        </div>
+        <textarea class="json-textarea" id="jsonTextarea" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span id="jsonStatus" style="font-size:11.5px;color:var(--accent-green);"></span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline" id="btnImportJson">편집한 JSON 적용</button>
+          <button class="btn btn-primary" id="btnCopyJsonNow">클립보드 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>

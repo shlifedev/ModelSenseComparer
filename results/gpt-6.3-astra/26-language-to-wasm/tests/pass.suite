@@ -1,0 +1,357 @@
+=== precedence
+fn main(){ print(4 + 3 * 6 - 7); }
+>>> 15
+=== parentheses
+fn main(){ print((9 + 3) * 2); }
+>>> 24
+=== left associative
+fn main(){ print(20 - 4 - 3); }
+>>> 13
+=== negative division
+fn main(){print(-17 / 3);}
+>>> -5
+=== signed remainder
+fn main(){print(-17 % 3);}
+>>> -2
+=== wrap addition
+fn main(){print(2147483647 + 1);}
+>>> -2147483648
+=== wrapping product
+fn main(){print(65536 * 65536);}
+>>> 0
+=== hex
+fn main(){print(0xff - 0x10);}
+>>> 239
+=== double minus
+fn main(){print(4 - -3);}
+>>> 7
+=== boolean precedence
+fn main(){print(false || true && !false);}
+>>> true
+=== less or equal
+fn main(){let x = 12;print(x <= 12);}
+>>> true
+=== signed greater
+fn main(){print(-1 > -2);}
+>>> true
+=== signed less
+fn main(){print(0xffffffff < 0);}
+>>> true
+=== greater or equal
+fn main(){print(3 >= 4);}
+>>> false
+=== equality
+fn main(){print((8 == 8) == (6 != 2));}
+>>> true
+=== lazy and
+fn main(){print(false && 1 / 0 == 9);}
+>>> false
+=== lazy or
+fn main(){print(true || pop([0]) / 0 == 1);}
+>>> true
+=== variable update
+fn main(){ let xp = 4; xp = xp + 32; print(xp); }
+>>> 36
+=== explicit type
+fn main(){let x: Bool = false; x = !x; print(x);}
+>>> true
+=== branch
+fn main(){let x=7; if x > 5 {print(1);} else {print(0);}}
+>>> 1
+=== else if
+fn main(){let x=7; if x < 0 {print(1);} else if x == 7 {print(2);} else {print(3);}}
+>>> 2
+=== shadow
+fn main(){ let a=3; if true {let a=7; print(a);} print(a); }
+>>> 7
+3
+=== counter
+fn main(){let i=0; let s=0; while i < 10 {s=s+i; i=i+1;} print(s);}
+>>> 45
+=== nested loop
+fn main(){let s=0;let i=1;while i<=4 {let j=1;while j<=3 {s=s+i*j;j=j+1;}i=i+1;} print(s);}
+>>> 60
+=== zero trip
+fn main(){let n=0;while n>0 {print(3/n);}print(8);}
+>>> 8
+=== recursive
+fn fact(n:Int)->Int{if n<=1 {return 1;}return n*fact(n-1);}
+fn main(){print(fact(6));}
+>>> 720
+=== mutually recursive
+fn odd(n:Int)->Bool{if n==0{return false;}return even(n-1);}
+fn even(n:Int)->Bool{if n==0{return true;}return odd(n-1);}
+fn main(){print(even(9));}
+>>> false
+=== early return
+fn first(n:Int)->Int{while n>0 {if n%3==0 {return n;} n=n-1;} return 0;}
+fn main(){print(first(14));}
+>>> 12
+=== void
+fn log(){print("ok");return;print("unreachable");}
+fn main(){log();}
+>>> ok
+=== forward declaration
+fn main(){print(area(3,4));}
+fn area(a:Int,b:Int)->Int{return a*b;}
+>>> 12
+=== branches return
+fn abs(n:Int)->Int{if n<0{return -n;}else{return n;}}
+fn main(){print(abs(-9));}
+>>> 9
+=== comment
+fn main(){ // this has no effect
+ print("//");
+}
+>>> //
+=== unicode
+fn main(){print("별빛 🛰");}
+>>> 별빛 🛰
+=== length counts codepoints
+fn main(){print(len("a가🚀"));}
+>>> 3
+=== escaped
+fn main(){print("a\nb\"c");}
+>>> a
+b"c
+=== string addition
+fn main(){print("team " + "red");}
+>>> team red
+=== string equality
+fn main(){print(("ab"+"cd") == "abcd");}
+>>> true
+=== string inequality
+fn main(){print("a" != "b");}
+>>> true
+=== number conversion
+fn main(){print("speed " + str(-15));}
+>>> speed -15
+=== bool conversion
+fn main(){print(str(2!=2) + "!");}
+>>> false!
+=== empty string
+fn main(){print(len(""));}
+>>> 0
+=== concat loop
+fn main(){let s="";let n=5;while n>0{s=s+str(n);n=n-1;}print(s);}
+>>> 54321
+=== nested call with string
+fn join(a:Str,b:Str)->Str{return a+b;}
+fn main(){print(join(join("a","b"),join("c","d")));}
+>>> abcd
+=== array literal
+fn main(){print([5,6,7][2]);}
+>>> 7
+=== empty array push
+fn main(){let xs:[Int]=[];push(xs,8);print(xs[0]);}
+>>> 8
+=== stack order
+fn main(){let xs=[1,2,3];print(pop(xs)-pop(xs));}
+>>> 1
+=== length pop
+fn main(){let xs=[1,2,3];pop(xs);print(len(xs));}
+>>> 2
+=== array assignment
+fn main(){let a=[4];a[0]=a[0]*5;print(a[0]);}
+>>> 20
+=== sharing
+fn main(){let a=[4];let b=a;push(b,3);print(a[1]);}
+>>> 3
+=== geometric growth
+fn main(){let a:[Int]=[];let n=0;while n<513{push(a,n*2);n=n+1;} print(a[255]+a[512]);}
+>>> 1534
+=== array of arrays
+fn main(){let m=[[1,2],[3,4]];m[0][1]=42;collect();print(m[0][1]);}
+>>> 42
+=== strings survive growth
+fn main(){let a:[Str]=[];let i=0;while i<33{push(a,"x"+str(i));i=i+1;}collect();print(a[12]+pop(a));}
+>>> x12x32
+=== array of bool
+fn main(){let bits=[false,true];print(bits[1]&&!bits[0]);}
+>>> true
+=== mutate via function
+fn add(xs:[Int]){push(xs,42);}
+fn main(){let a:[Int]=[];add(a);print(pop(a));}
+>>> 42
+=== alias put
+fn main(){let a=["a"];let b=a;b[0]="b"+"c";print(a[0]);}
+>>> bc
+=== record
+struct Vec{x:Int,y:Int}
+fn main(){let v=Vec(3,4); print(v.x*v.x+v.y*v.y);}
+>>> 25
+=== field assignment
+struct Mob{hp:Int}
+fn main(){let m=Mob(100);m.hp=m.hp-27;print(m.hp);}
+>>> 73
+=== nested record
+struct Point{x:Int} struct Body{p:Point}
+fn main(){let b=Body(Point(5));b.p.x=8;collect();print(b.p.x);}
+>>> 8
+=== record sharing
+struct Counter{n:Int}
+fn main(){let a=Counter(0);let b=a;b.n=101;print(a.n);}
+>>> 101
+=== field replacement
+struct Text{value:Str}
+fn main(){let t=Text("a"+"b");t.value="c"+"d";collect();print(t.value);}
+>>> cd
+=== record array
+struct Enemy{name:Str}
+fn main(){let es=[Enemy("a"+str(3)),Enemy("b"+str(4))];collect();print(es[1].name);}
+>>> b4
+=== generic identity
+fn id<T>(v:T)->T{return v;}
+fn main(){print(id(7));print(id("ok"));print(id(true));}
+>>> 7
+ok
+true
+=== generic collection
+fn single<T>(x:T)->[T]{return [x];}
+fn main(){print(single("a"+"b")[0]);}
+>>> ab
+=== generic record
+struct Box<T>{value:T}
+fn main(){let a=Box(7);let b=Box("B");print(str(a.value)+b.value);}
+>>> 7B
+=== two parameters
+struct Pair<A,B>{left:A,right:B}
+fn flip<A,B>(p:Pair<A,B>)->Pair<B,A>{return Pair(p.right,p.left);}
+fn main(){let p=flip(Pair(4,"x"));print(p.left+str(p.right));}
+>>> x4
+=== nested generic
+struct Wrap<T>{item:T}
+fn main(){let x:Wrap<Wrap<Str>> = Wrap(Wrap("Hi"));print(x.item.item);}
+>>> Hi
+=== inferred array param
+fn last<T>(a:[T])->T{return a[len(a)-1];}
+fn main(){print(last([3,5,7]));}
+>>> 7
+=== generic mutation
+fn swap<T>(a:[T]){let x=a[0];a[0]=a[1];a[1]=x;}
+fn main(){let a=["f","g"];swap(a);print(a[0]);}
+>>> g
+=== generic result context
+fn empty<T>()->[T]{return [];}
+fn main(){let a:[Bool]=empty();push(a,true);print(a[0]);}
+>>> true
+=== generic recursion
+fn repeat<T>(v:T,n:Int)->[T]{if n==0{return [];}let a=repeat(v,n-1);push(a,v);return a;}
+fn main(){let a=repeat("x"+str(1),8);collect();print(a[6]);}
+>>> x1
+=== simple lambda
+fn main(){let cube=fn(x:Int)->Int{return x*x*x;};print(cube(3));}
+>>> 27
+=== captured by value
+fn main(){let n=5;let f=fn()->Int{return n;};n=9;print(f());}
+>>> 5
+=== closure escape
+fn make(n:Int)->fn(Int)->Int{return fn(x:Int)->Int{return x+n;};}
+fn main(){let plus=make(7);collect();print(plus(6));}
+>>> 13
+=== higher order
+fn twice(f:fn(Int)->Int,x:Int)->Int{return f(f(x));}
+fn main(){print(twice(fn(n:Int)->Int{return n*2;},5));}
+>>> 20
+=== shared environment
+struct Cell{v:Int}
+fn main(){let c=Cell(0);let inc=fn()->Int{c.v=c.v+1;return c.v;};print(inc()+inc());}
+>>> 3
+=== nested capture
+fn make(x:Str)->fn()->fn()->Str{return fn()->fn()->Str{return fn()->Str{return x;};};}
+fn main(){let f=make("h"+"i")();collect();print(f());}
+>>> hi
+=== generic closure
+fn keep<T>(value:T)->fn()->T{return fn()->T{return value;};}
+fn main(){let f=keep("a"+str(1));collect();print(f()+str(keep(3)()));}
+>>> a13
+=== closure array
+fn main(){let a=[fn()->Int{return 2;},fn()->Int{return 3;}];collect();print(a[0]()*a[1]());}
+>>> 6
+=== callback field
+struct Job{run:fn(Int)->Int}
+fn main(){let j=Job(fn(n:Int)->Int{return n-1;});print(j.run(9));}
+>>> 8
+=== void callback
+fn main(){let f=fn(){print("go");};f();}
+>>> go
+=== nullary variant
+enum Mode{On,Off}
+fn main(){let x=On();print(match x {Off=>0,On=>1});}
+>>> 1
+=== variant payload
+enum Event{Damage(Int),Heal(Int)}
+fn main(){print(match Damage(13){Damage(n)=>-n,Heal(n)=>n});}
+>>> -13
+=== several payloads
+enum Packet{Empty,Move(Int,Int)}
+fn main(){let p=Move(3,4);print(match p{Empty=>0,Move(x,y)=>x+y});}
+>>> 7
+=== generic enum
+enum Option<T>{None,Some(T)}
+fn read<T>(o:Option<T>,fallback:T)->T{return match o{Some(v)=>v,None=>fallback};}
+fn main(){let x:Option<Str> = None();print(read(x,"ok"));print(read(Some(9),3));}
+>>> ok
+9
+=== nested match
+enum Coin{Gold,Silver} enum Item{Money(Coin),Key}
+fn main(){let x=Money(Gold());print(match x{Money(c)=>match c{Gold=>5,Silver=>1},Key=>0});}
+>>> 5
+=== branch side effect
+enum E{A,B}
+fn main(){let a=[1,2];let b=match A(){A=>3,B=>pop(a)};print(b+len(a));}
+>>> 5
+=== sum holds ref
+enum Name{Unknown,Known(Str)}
+fn main(){let a=Known("a"+"b");collect();print(match a{Known(v)=>v,Unknown=>"?"});}
+>>> ab
+=== recursive sum
+enum List{Nil,Cons(Int,List)}
+fn sum(xs:List)->Int{return match xs{Nil=>0,Cons(n,tail)=>n+sum(tail)};}
+fn main(){let xs=Cons(1,Cons(2,Cons(3,Nil())));collect();print(sum(xs));}
+>>> 6
+=== self reference
+struct Node{children:[Node],v:Int}
+fn main(){let x=Node([],3);push(x.children,x);collect();print(x.children[0].children[0].v);}
+>>> 3
+=== two-node cycle
+struct Node{links:[Node],name:Str}
+fn main(){let a=Node([],"a");let b=Node([],"b");push(a.links,b);push(b.links,a);collect();print(b.links[0].name);}
+>>> a
+=== cyclic closure
+struct Bus{listeners:[fn()->Int]}
+fn main(){let b=Bus([]);push(b.listeners,fn()->Int{return len(b.listeners);});collect();print(b.listeners[0]());}
+>>> 1
+=== live return during later alloc
+fn first(a:Str,b:Str)->Str{return a;}
+fn main(){print(first(pop(["a"+"b"]),"x"+"y"));}
+>>> ab
+=== inline argument order
+fn rev(a:Int,b:Int)->Int{return b-a;}
+fn main(){let a=[1,2];print(rev(pop(a),pop(a)));}
+>>> -1
+=== licm mutable binding
+fn main(){let i=1;let s=0;while i<=4{s=s+i*2;i=i+1;}print(s);}
+>>> 20
+=== licm changing pattern
+enum A{V(Int)}
+fn main(){let i=1;let s=0;while i<=4{s=s+match V(i){V(n)=>n*3};i=i+1;}print(s);}
+>>> 30
+=== licm heap writes
+struct P{v:Int}
+fn main(){let p=P(2);while p.v<10{p.v=p.v*2;} print(p.v);}
+>>> 16
+=== unreachable operation
+fn main(){if false { print(5/0); }print(true);}
+>>> true
+=== evaluation order of string arguments
+fn join(a:Str,b:Str)->Str{return a+b;}
+fn main(){let a=["A"+"!","B"+"!"];print(join(pop(a),pop(a)));}
+>>> B!A!
+=== null character
+fn main(){print(len("a\u0000b"));}
+>>> 3
+=== zero field record
+struct Tag{}
+fn main(){let x=[Tag(),Tag()];collect();print(len(x));}
+>>> 2

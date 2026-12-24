@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko" data-theme="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Relay · 게임 라이브러리</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="instrument.css">
+<link rel="stylesheet" href="press.css">
+<link rel="stylesheet" href="pop.css">
+<link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="swiss.css">
+<script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')?.match(/^[1-5]$/)?.[0]||'1'</script>
+<script defer src="art.js"></script>
+<script defer src="catalog.js"></script>
+<script defer src="relay.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" id="plates" width="0" height="0" xmlns="http://www.w3.org/2000/svg"></svg>
+<a href="#content" class="skip">본문으로 이동</a>
+<div id="shell">
+  <header>
+    <div class="folio"><span>VOL. 48 &nbsp; / &nbsp; NO. 01</span><time></time></div>
+    <button class="brand" data-act="home" aria-label="The Relay 홈">
+      <svg viewBox="0 0 48 36" aria-hidden="true"><path fill="currentColor" d="M13 2H24L11 34H0ZM28 2H39L26 34H15ZM39 12H48L39 34H30Z"/></svg>
+      <span>RELAY</span><b>The Relay</b>
+    </button>
+    <nav aria-label="주 메뉴"></nav>
+    <div class="utilities">
+      <button class="themeBtn" data-act="themes" aria-haspopup="dialog" aria-label="테마 변경" title="테마 변경 (Alt + 1~5)"><i data-icon="layers"></i><span>테마</span><i data-icon="down"></i></button>
+      <button id="user" data-act="profile" aria-label="프로필 및 계정 전환" aria-haspopup="dialog" title="프로필 및 계정 전환"></button>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+    <section id="library" aria-label="라이브러리">
+      <div id="feature"></div>
+      <div class="toolbar">
+        <div class="headline"><h1 tabindex="-1" aria-label="라이브러리"><span id="libheading"></span></h1><span id="digits" aria-live="polite"></span></div>
+        <label class="search"><i data-icon="search"></i><input type="search" autocomplete="off" id="query" aria-label="게임 검색" placeholder="게임 검색" maxlength="100"><kbd>/</kbd></label>
+        <label class="picker"><i data-icon="sort"></i><select id="sort" aria-label="게임 정렬"><option value="recent">최근 플레이순</option><option value="title">이름순</option><option value="hours">플레이 시간순</option><option value="size">용량순</option></select><i data-icon="down"></i></label>
+        <div class="view" role="group" aria-label="보기 방식">
+          <button data-act="grid" aria-label="그리드 보기" title="그리드 보기"><i data-icon="grid"></i></button>
+          <button data-act="list" aria-label="목록 보기" title="목록 보기"><i data-icon="list"></i></button>
+        </div>
+      </div>
+      <aside class="filters" aria-label="게임 필터">
+        <div class="groupTitle">COLLECTION</div>
+        <div class="group"></div>
+        <div class="groupTitle">GENRE</div>
+        <div class="genres"></div>
+        <label class="genreSel picker"><i data-icon="filter"></i><select aria-label="장르 선택" id="genre"></select><i data-icon="down"></i></label>
+        <div class="storage"></div>
+      </aside>
+      <div id="shelf"></div>
+    </section>
+    <section id="other" hidden></section>
+  </main>
+  <footer>
+    <div class="online"><em></em><span>시스템 정상</span></div>
+    <button id="transfer" data-page="downloads"></button>
+    <button class="goTop" data-act="top" title="맨 위로" aria-label="맨 위로"><i data-icon="up"></i></button>
+  </footer>
+</div>
+<dialog aria-labelledby="modalTitle"></dialog>
+<div class="toast" role="status"></div>
+<button id="stop" data-act="stop" hidden>데모 종료 · Esc</button>
+<div id="wipe" aria-hidden="true"></div>
+</body>
+</html>

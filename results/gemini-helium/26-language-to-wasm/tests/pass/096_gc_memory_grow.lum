@@ -1,0 +1,1 @@
+fn main() { let a: [str] = []; for i in 0..600 { a.push("item_" + int_to_str(i)) }; gc_collect(); print(a.len()); print(a[0]); print(a[599]) }

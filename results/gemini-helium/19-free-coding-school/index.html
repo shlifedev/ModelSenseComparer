@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; font-src 'self' data:; media-src 'none'; frame-src 'self' blob: data:; base-uri 'none'; form-action 'none';">
+  <meta name="description" content="돈 안 버는 비영리 무료 코딩 학교. 로그인도 광고도 순위표도 없이 게임을 만들며 JavaScript를 배워 HTML 파일 하나로 들고 떠나세요.">
+  <title>모두의 코딩 공책 — 돈 안 버는 코딩 학교</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">본문으로 바로 가기</a>
+
+  <!-- 심사용 시연 배너 (?demo=1) -->
+  <div id="demo-banner" class="demo-banner" role="status" aria-live="polite" hidden>
+    <div class="demo-banner-inner">
+      <strong id="demo-step-label">심사용 시연 중</strong>
+      <span id="demo-step-desc">잠시만 기다려 주세요…</span>
+      <button type="button" id="demo-stop-btn" class="btn btn-sm btn-paper">시연 멈추고 직접 하기</button>
+    </div>
+  </div>
+
+  <!-- 상단 바 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="brand-btn" class="brand" aria-label="모두의 코딩 공책 처음으로 가기">
+        <svg class="brand-mark" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="2" y="4" width="24" height="20" rx="4" fill="#1F5E4B"></rect>
+          <path d="M14 5v18" stroke="#FBF7F0" stroke-width="1.6" opacity="0.65"></path>
+          <circle cx="9" cy="14" r="2.6" fill="#FFD166"></circle>
+          <path d="M18.5 10.5l1.0 2.2 2.4.2-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.2z" fill="#FFF3B0"></path>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">모두의 코딩 공책</span>
+          <span class="brand-sub">돈 안 버는 코딩 학교</span>
+        </span>
+      </button>
+
+      <button type="button" id="toc-open-btn" class="lesson-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="toc-drawer" hidden>
+        <span id="lesson-pill-num">1 / 14</span>
+        <span class="pill-sep" aria-hidden="true">·</span>
+        <span id="lesson-pill-title">일단 움직여 보기</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="topbar-right" aria-label="도구 모음">
+      <button type="button" id="export-game-btn" class="btn btn-sm btn-accent" title="지금 코드를 외부 의존성 없는 HTML 파일 하나로 내려받기">내 게임 저장</button>
+      <button type="button" id="backup-open-btn" class="btn btn-sm btn-ghost hide-xs" aria-haspopup="dialog" aria-controls="backup-dialog">백업</button>
+      <a href="lesson-plan.html" class="btn btn-sm btn-ghost hide-sm">45분 수업안</a>
+      <button type="button" id="font-toggle-btn" class="btn btn-sm btn-icon" aria-label="글자 크기 크게 보기" aria-pressed="false" title="글자 크기 전환">가+</button>
+      <button type="button" id="theme-toggle-btn" class="btn btn-sm btn-icon" aria-label="어두운 화면으로 전환" aria-pressed="false" title="밝기 테마 전환">
+        <svg id="theme-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M14.5 13.2A6.5 6.5 0 0 1 6.8 5.5a6.5 6.5 0 1 0 7.7 7.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- ========== 홈 (첫 화면) ========== -->
+    <section id="home-view" class="home-view" aria-label="모두의 코딩 공책 안내">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">비영리 · 오프라인 작동 · 평생 무료</p>
+          <h1 class="hero-title">게임을 하나씩 고쳐 가며<br>혼자 만드는 힘을 키워요</h1>
+          <p class="hero-lead">
+            로그인도, 광고도, 연속 출석 압박도 없어요.
+            14개의 짧은 레슨 동안 <strong>별똥별 줍기</strong> 게임을 직접 고쳐 만들고,
+            끝나면 HTML 파일 하나로 손에 들고 떠나세요.
+          </p>
+          <div class="hero-actions">
+            <button type="button" id="start-btn" class="btn btn-lg btn-accent">1강 시작하기 · 3분 만에 움직이기</button>
+            <button type="button" id="continue-btn" class="btn btn-lg btn-outline" hidden>이어서 배우기</button>
+          </div>
+          <p class="hero-note">
+            모든 레슨은 처음부터 열려 있어요. 인터넷이 끊겨도, 이 파일을 더블클릭해도 바로 돌아갑니다.
+          </p>
+        </div>
+
+        <div class="hero-preview" aria-label="완성되는 게임 미리 보기">
+          <div class="preview-frame">
+            <canvas id="hero-canvas" width="400" height="280" aria-label="별똥별 줍기 완성본 예시 애니메이션"></canvas>
+            <div class="preview-caption">
+              <span>14강을 마치면 완성되는 게임</span>
+              <span class="preview-tag">외부 파일 0개</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="principles" aria-labelledby="principles-heading">
+        <h2 id="principles-heading" class="section-heading">일부러 넣지 않은 것들</h2>
+        <div class="principles-grid">
+          <div class="principle-card">
+            <h3>계정·광고·순위표 없음</h3>
+            <p>이메일을 묻지도 않고, 남과 점수를 비교시키지도 않아요. 진도와 코드는 여러분 기기에만 조용히 저장됩니다.</p>
+          </div>
+          <div class="principle-card">
+            <h3>먼저 겪고, 나중에 이름 알기</h3>
+            <p>"변수란 상자입니다"로 시작하지 않아요. 화면에서 왜 필요한지 직접 부딪힌 뒤에 그 개념의 이름을 알려 줘요.</p>
+          </div>
+          <div class="principle-card">
+            <h3>정답 외우기 없는 채점</h3>
+            <p>코드를 글자 그대로 비교하지 않고, 실제로 게임이 그렇게 움직이는지 검사해요. 다른 방법으로 풀어도 맞으면 통과예요.</p>
+          </div>
+          <div class="principle-card">
+            <h3>선생님과 느린 노트북을 위한 설계</h3>
+            <p>무거운 외부 라이브러리 없이 가볍게 돌아가고, 휴대폰 보조 키패드와 바로 인쇄하는 45분 수업안도 함께 담았어요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="curriculum" aria-labelledby="curriculum-heading">
+        <div class="curriculum-head">
+          <div>
+            <h2 id="curriculum-heading" class="section-heading">14강 목차</h2>
+            <p class="curriculum-sub">레슨마다 바로 앞에서 만든 게임을 그대로 이어서 고쳐요. 원하는 곳부터 열어도 됩니다.</p>
+          </div>
+          <div class="curriculum-progress-wrap">
+            <span id="home-progress-text" class="progress-text">0 / 14강 완료</span>
+            <a href="lesson-plan.html" class="text-link">45분 수업안 인쇄하기 →</a>
+          </div>
+        </div>
+        <ol id="curriculum-list" class="curriculum-grid"></ol>
+      </section>
+
+      <footer class="home-footer">
+        <p>모두의 코딩 공책은 이 사이트를 떠나 혼자 무언가를 만들 수 있기를 바랍니다.</p>
+        <div class="home-footer-links">
+          <button type="button" id="home-backup-btn" class="text-link-btn">진도 백업 · 불러오기</button>
+          <span aria-hidden="true">·</span>
+          <a href="lesson-plan.html" class="text-link">선생님용 45분 수업안</a>
+          <span aria-hidden="true">·</span>
+          <a href="?demo=1" class="text-link">시연 모드 보기</a>
+          <span aria-hidden="true">·</span>
+          <a href="?verify=1" class="text-link">자동 검증 결과</a>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ========== 레슨 작업 공간 ========== -->
+    <section id="workspace-view" class="workspace-view" aria-label="코딩 실습 공간" hidden>
+      <!-- 모바일용 탭 전환 -->
+      <div class="mobile-tabs" role="tablist" aria-label="학습 화면 전환">
+        <button type="button" role="tab" id="tab-guide" aria-selected="true" aria-controls="pane-guide" class="mobile-tab">교재</button>
+        <button type="button" role="tab" id="tab-code" aria-selected="false" aria-controls="pane-code" class="mobile-tab">코드</button>
+        <button type="button" role="tab" id="tab-game" aria-selected="false" aria-controls="pane-game" class="mobile-tab">게임</button>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- 왼쪽: 교재 패널 -->
+        <article id="pane-guide" class="pane pane-guide" aria-label="레슨 교재">
+          <div class="guide-scroll">
+            <div class="guide-meta">
+              <span id="lesson-part" class="part-badge">움직임</span>
+              <span id="lesson-minutes" class="meta-muted">약 3분</span>
+              <span id="lesson-status-badge" class="status-badge" hidden>통과함</span>
+            </div>
+            <h1 id="lesson-title" class="guide-title">1강. 일단 움직여 보기</h1>
+            <p id="lesson-goal" class="guide-goal"></p>
+
+            <div id="carry-notice" class="notice-strip" role="status" hidden>
+              <span id="carry-notice-text">이전 레슨에서 통과한 내 코드를 이어 왔어요.</span>
+              <button type="button" id="reset-starter-inline" class="text-link-btn">이 레슨 기본 코드로 열기</button>
+            </div>
+
+            <section class="guide-block" aria-labelledby="exp-heading">
+              <h2 id="exp-heading" class="guide-h2">먼저 겪어 보기</h2>
+              <div id="lesson-experience" class="guide-prose"></div>
+            </section>
+
+            <section class="guide-block challenge-box" aria-labelledby="chal-heading">
+              <h2 id="chal-heading" class="guide-h2">직접 바꿔 보기</h2>
+              <p id="lesson-challenge" class="guide-prose"></p>
+              <div class="checklist-wrap">
+                <h3 class="guide-h3">확인할 동작</h3>
+                <ul id="lesson-checklist" class="checklist"></ul>
+              </div>
+            </section>
+
+            <section class="guide-block concept-box" aria-labelledby="concept-heading">
+              <h2 id="concept-heading" class="guide-h2">해보고 나면 보이는 이름</h2>
+              <details id="concept-details" open>
+                <summary id="lesson-concept-term" class="concept-summary"></summary>
+                <p id="lesson-concept-body" class="guide-prose"></p>
+              </details>
+            </section>
+
+            <section class="guide-block" aria-labelledby="hint-heading">
+              <div class="hint-head">
+                <h2 id="hint-heading" class="guide-h2">막힐 때 단계별 도움말</h2>
+                <span id="hint-count" class="meta-muted">0 / 4 열림</span>
+              </div>
+              <div id="hints-container" class="hints-list"></div>
+              <button type="button" id="next-hint-btn" class="btn btn-sm btn-hint">다음 도움말 보기</button>
+            </section>
+
+            <div id="lesson-pass-card" class="pass-card" role="status" aria-live="polite" hidden>
+              <p class="pass-card-title">잘 해냈어요!</p>
+              <p id="pass-card-summary" class="pass-card-text"></p>
+              <p id="pass-card-spark" class="pass-card-spark"></p>
+              <div class="pass-card-actions">
+                <button type="button" id="next-lesson-pass-btn" class="btn btn-accent">다음 레슨으로 이어가기</button>
+                <button type="button" id="pass-export-btn" class="btn btn-outline">내 게임 HTML 저장</button>
+              </div>
+            </div>
+
+            <nav class="guide-nav" aria-label="이전 다음 레슨 이동">
+              <button type="button" id="prev-lesson-btn" class="btn btn-ghost">← 이전 레슨</button>
+              <button type="button" id="next-lesson-btn" class="btn btn-ghost">다음 레슨 →</button>
+            </nav>
+          </div>
+        </article>
+
+        <!-- 오른쪽: 실행 화면 + 코드 편집기 + 친절한 안내창 -->
+        <div class="pane-lab">
+          <!-- 실행 화면 -->
+          <section id="pane-game" class="lab-stage" aria-label="게임 실행 화면">
+            <div class="stage-bar">
+              <div class="stage-status">
+                <span id="run-dot" class="run-dot" aria-hidden="true"></span>
+                <span id="run-status-text" role="status" aria-live="polite">준비됨</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" id="pause-btn" class="btn btn-xs btn-ghost" aria-pressed="false">일시정지</button>
+                <button type="button" id="mute-btn" class="btn btn-xs btn-ghost" aria-pressed="false">소리 켜짐</button>
+                <button type="button" id="touchpad-toggle-btn" class="btn btn-xs btn-ghost" aria-pressed="false">터치키</button>
+              </div>
+            </div>
+
+            <div class="canvas-shell">
+              <canvas id="game-canvas" width="400" height="280" tabindex="0" aria-label="게임 실행 캔버스. 클릭한 뒤 방향키로 조종하세요."></canvas>
+            </div>
+
+            <div id="touch-pad" class="touch-pad" aria-label="화면 터치 조작 패드" hidden>
+              <div class="touch-dpad">
+                <button type="button" class="touch-btn" data-game-key="ArrowLeft" aria-label="왼쪽 방향키">←</button>
+                <button type="button" class="touch-btn" data-game-key="ArrowUp" aria-label="위쪽 방향키">↑</button>
+                <button type="button" class="touch-btn" data-game-key="ArrowDown" aria-label="아래쪽 방향키">↓</button>
+                <button type="button" class="touch-btn" data-game-key="ArrowRight" aria-label="오른쪽 방향키">→</button>
+              </div>
+              <div class="touch-extra">
+                <button type="button" class="touch-btn touch-wide" data-game-key="Enter">Enter · 시작</button>
+                <button type="button" class="touch-btn touch-wide" data-game-key=" ">스페이스</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 코드 편집기 -->
+          <section id="pane-code" class="lab-editor" aria-label="JavaScript 코드 편집기">
+            <div class="editor-bar">
+              <label for="code-textarea" class="editor-label">내 코드 (JavaScript)</label>
+              <div class="editor-bar-actions">
+                <button type="button" id="undo-code-btn" class="btn btn-xs btn-ghost" title="마지막 편집 되돌리기">되돌리기</button>
+                <button type="button" id="reset-code-btn" class="btn btn-xs btn-ghost" title="이 레슨의 기본 시작 코드로 되돌리기">기본 코드</button>
+                <button type="button" id="run-btn" class="btn btn-sm btn-paper" title="단축키: Ctrl+Enter">▶ 실행</button>
+                <button type="button" id="check-btn" class="btn btn-sm btn-accent" title="단축키: Ctrl+Shift+Enter">✓ 검사하기</button>
+              </div>
+            </div>
+
+            <div class="editor-wrap">
+              <div id="editor-gutter" class="editor-gutter" aria-hidden="true"></div>
+              <div class="editor-input-area">
+                <div id="editor-highlight" class="editor-highlight" aria-hidden="true"></div>
+                <textarea
+                  id="code-textarea"
+                  class="code-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  aria-describedby="editor-help"
+                ></textarea>
+              </div>
+            </div>
+            <p id="editor-help" class="sr-only">Ctrl+Enter로 실행하고, Ctrl+Shift+Enter로 동작을 검사합니다. Tab 키는 공백 두 칸을 넣습니다.</p>
+
+            <!-- 휴대폰 / 터치 친화 보조 기호 바 -->
+            <div class="symbol-bar" role="toolbar" aria-label="자주 쓰는 코드 기호 입력">
+              <button type="button" class="sym-btn" data-insert="  ">들여쓰기</button>
+              <button type="button" class="sym-btn" data-insert="=">=</button>
+              <button type="button" class="sym-btn" data-insert="+" >+</button>
+              <button type="button" class="sym-btn" data-insert="-">-</button>
+              <button type="button" class="sym-btn" data-insert="()">( )</button>
+              <button type="button" class="sym-btn" data-insert="{}">{ }</button>
+              <button type="button" class="sym-btn" data-insert="[]">[ ]</button>
+              <button type="button" class="sym-btn" data-insert=";">;</button>
+              <button type="button" class="sym-btn" data-insert="''">' '</button>
+              <button type="button" class="sym-btn" data-insert="<">&lt;</button>
+              <button type="button" class="sym-btn" data-insert=">">&gt;</button>
+              <button type="button" class="sym-btn" data-insert="// ">//</button>
+            </div>
+
+            <!-- 결과 및 친절한 에러 창 -->
+            <div id="feedback-dock" class="feedback-dock" role="status" aria-live="polite" aria-atomic="true">
+              <div id="feedback-content" class="feedback-content is-idle">
+                <p>코드를 고치고 <strong>실행</strong>을 눌러 바로 확인해 보세요. 준비되면 <strong>검사하기</strong>로 동작을 점검할 수 있어요.</p>
+              </div>
+              <div id="console-output" class="console-output" hidden aria-label="log 출력 내용"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 모바일 하단 고정 실행/검사 바 -->
+      <div class="mobile-action-bar" aria-label="빠른 실행 버튼">
+        <button type="button" id="mobile-run-btn" class="btn btn-paper flex-1">▶ 실행</button>
+        <button type="button" id="mobile-check-btn" class="btn btn-accent flex-1">✓ 검사하기</button>
+      </div>
+    </section>
+
+    <!-- ========== 심사용 자동 검증 모드 (?verify=1) ========== -->
+    <section id="verify-view" class="verify-view" aria-label="심사용 자동 검증 결과" hidden>
+      <div class="verify-card">
+        <p class="hero-eyebrow">심사용 자동 검증 모드 (?verify=1)</p>
+        <h1>레슨 동작 채점 및 격리 실행 검사</h1>
+        <p id="verify-summary" class="verify-summary" role="status" aria-live="polite">검증을 실행하는 중입니다…</p>
+        <div class="verify-table-wrap">
+          <table class="verify-table">
+            <thead>
+              <tr>
+                <th scope="col">검사 항목</th>
+                <th scope="col">결과</th>
+                <th scope="col">측정값</th>
+                <th scope="col">기대 기준</th>
+              </tr>
+            </thead>
+            <tbody id="verify-tbody"></tbody>
+          </table>
+        </div>
+        <div class="verify-actions">
+          <a href="index.html" class="btn btn-outline">일반 화면으로 열기</a>
+          <a href="?demo=1" class="btn btn-accent">시연 모드 (?demo=1) 보기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 목차 서랍 -->
+  <div id="toc-backdrop" class="backdrop" hidden></div>
+  <aside id="toc-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="toc-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2 id="toc-title">전체 14강 목차</h2>
+        <p id="toc-progress-text" class="meta-muted">0 / 14강 완료</p>
+      </div>
+      <button type="button" id="toc-close-btn" class="btn btn-sm btn-ghost" aria-label="목차 닫기">닫기</button>
+    </div>
+    <ol id="toc-list" class="toc-list"></ol>
+    <div class="drawer-foot">
+      <button type="button" id="drawer-backup-btn" class="btn btn-sm btn-outline">진도 파일로 백업·불러오기</button>
+      <a href="lesson-plan.html" class="btn btn-sm btn-ghost">45분 수업안 보기</a>
+    </div>
+  </aside>
+
+  <!-- 백업 / 불러오기 대화상자 -->
+  <div id="backup-backdrop" class="backdrop" hidden></div>
+  <div id="backup-dialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-title" hidden>
+    <div class="modal-head">
+      <h2 id="backup-title">진도와 코드 백업 · 옮기기</h2>
+      <button type="button" id="backup-close-btn" class="btn btn-sm btn-ghost" aria-label="대화상자 닫기">닫기</button>
+    </div>
+    <div class="modal-body">
+      <p>이 사이트는 서버를 쓰지 않아서 여러분의 기기에만 자동 저장돼요. 학교 컴퓨터에서 집 휴대폰으로 옮길 때는 아래 버튼으로 파일을 받아 옮기세요.</p>
+      <p id="storage-status-note" class="meta-muted"></p>
+      <div class="backup-actions">
+        <button type="button" id="backup-export-btn" class="btn btn-accent">진도·코드 백업 파일 내려받기 (.json)</button>
+        <label class="btn btn-outline file-label" for="backup-import-input">
+          백업 파일 불러오기
+          <input id="backup-import-input" type="file" accept=".json,application/json" class="sr-only">
+        </label>
+        <button type="button" id="backup-export-html-btn" class="btn btn-paper">현재 게임 HTML 파일로 저장</button>
+      </div>
+      <p id="backup-feedback" class="backup-feedback" role="status" aria-live="polite"></p>
+      <hr class="modal-rule">
+      <div class="danger-row">
+        <span>처음부터 다시 시작하고 싶으신가요?</span>
+        <button type="button" id="clear-data-btn" class="btn btn-sm btn-danger-ghost">기기 저장 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 스크린리더 전용 알림 영역 -->
+  <div id="sr-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/errors.js"></script>
+  <script src="js/sandbox.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/lessons-data.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/verify.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

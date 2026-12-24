@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#edf4fe" />
+    <link rel="icon" href="data:," />
+    <title>Rigid Lab · 3D 물리 실험실</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="마우스로 물체를 잡거나 빈 곳을 드래그해 카메라를 돌려 보세요."></canvas>
+    <header>
+      <div id="brand">
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+          <path fill="#548cff" d="M22 1 42 12 22 23 2 12Z" />
+          <path fill="#245bed" d="M2 15.5 20.5 26v16L2 31.5Z" />
+          <path fill="#102c83" d="M42 15.5 23.5 26v16L42 31.5Z" />
+          <path fill="#e8f3ff" d="m10 16 4 2.2 20-11-4-2.2Z" /></svg
+        >Rigid Lab
+      </div>
+      <div class="topTools">
+        <button id="demo" class="tool"><i data-icon="demo"></i><span>자동 재생</span></button>
+        <button id="sound" class="tool" title="소리 끄기 (M)" aria-label="소리 끄기">
+          <i data-icon="sound"></i>
+        </button>
+        <button id="full" class="tool" title="전체 화면" aria-label="전체 화면">
+          <i data-icon="full"></i>
+        </button>
+        <button id="help" class="tool" title="조작법 (?)" aria-label="조작법"><i data-icon="help"></i></button>
+      </div>
+    </header>
+    <main>
+      <div id="info">
+        <div class="eyebrow"><span id="num">SCENE 01</span><b></b><span>08</span></div>
+        <h1></h1>
+        <p id="desc"></p>
+        <button id="action"><i data-icon="aim"></i><span></span><kbd>F</kbd></button>
+      </div>
+      <div id="rail" class="panel">
+        <button id="fit" title="카메라 초기화 (C)" aria-label="카메라 초기화"><i data-icon="fit"></i></button>
+        <div></div>
+        <button id="points" title="접촉점 (P)" aria-label="접촉점" aria-pressed="false">
+          <i data-icon="point"></i>
+        </button>
+        <button id="normals" title="접촉 법선 (N)" aria-label="접촉 법선" aria-pressed="false">
+          <i data-icon="normal"></i>
+        </button>
+        <button id="sleep" title="잠든 물체 (S)" aria-label="잠든 물체" aria-pressed="false">
+          <i data-icon="sleep"></i>
+        </button>
+      </div>
+      <div id="legends"></div>
+      <div id="toast" role="status"></div>
+    </main>
+    <footer>
+      <section id="control">
+        <div id="hint">
+          <span><i data-icon="mouse"></i>물체 잡기</span><span><i data-icon="orbit"></i>화면 회전</span
+          ><span><i data-icon="zoom"></i>확대·축소</span>
+        </div>
+        <div id="player" class="panel">
+          <button id="reset" title="다시 시작 (R)" aria-label="다시 시작"><i data-icon="reset"></i></button>
+          <button id="play" title="일시 정지 (Space)" aria-label="일시 정지"></button>
+          <button id="step" title="한 스텝 진행 (.)" aria-label="한 스텝 진행"><i data-icon="step"></i></button>
+          <div></div>
+          <button id="rate" title="재생 속도">1×</button>
+          <output id="time">00:00.00</output>
+        </div>
+        <div id="stats"><span id="fps"></span><span id="count"></span></div>
+      </section>
+      <nav aria-label="장면 선택"></nav>
+    </footer>
+    <dialog id="guide">
+      <button class="close" aria-label="닫기" autofocus><i data-icon="close"></i></button>
+      <h2>조작법</h2>
+      <dl>
+        <dt>물체 잡기 · 던지기</dt>
+        <dd>물체를 끌다가 놓기</dd>
+        <dt>카메라 회전 · 줌</dt>
+        <dd>배경 드래그 · 휠 또는 핀치</dd>
+        <dt>장면 바꾸기</dt>
+        <dd>1 ~ 8 또는 ← →</dd>
+        <dt>장면 동작 · 다시 시작</dt>
+        <dd>F · R</dd>
+        <dt>일시 정지 · 한 스텝</dt>
+        <dd>Space · 마침표</dd>
+        <dt>카메라 초기화 · 소리</dt>
+        <dd>C · M</dd>
+        <dt>접촉점 · 법선 · 잠든 물체</dt>
+        <dd>P · N · S</dd>
+      </dl>
+      <a href="?verify=1">물리 엔진 검증 실행 ↗</a>
+    </dialog>
+    <section id="report" hidden>
+      <div>
+        <div class="eyebrow">RIGID LAB / VERIFICATION</div>
+        <h2>물리 엔진 검증</h2>
+        <p id="status">시뮬레이션 준비 중</p>
+        <progress max="11" value="0"></progress>
+        <table>
+          <thead>
+            <tr>
+              <th>검증 항목</th>
+              <th>측정값</th>
+              <th>기준</th>
+              <th>결과</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <a href="?scene=1">실험실로 돌아가기 ↗</a>
+      </div>
+    </section>
+    <script src="vendor/three.min.js"></script>
+    <script src="physics.js"></script>
+    <script src="scenes.js"></script>
+    <script src="verify.js"></script>
+    <script src="graphics.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>낱자로 내리는 밤</title>
+  <style>
+    :root {
+      --ink: #0D121D;
+      --hanji: #EFE9DC;
+      --dawn: #D9784E;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--ink);
+      color: var(--hanji);
+      overflow-x: hidden;
+    }
+    /* Player Mode */
+    .player-root {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      overflow: hidden;
+      user-select: none;
+    }
+    .stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+    #film-canvas {
+      display: block;
+      cursor: pointer;
+    }
+    .hud {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: min(760px, calc(100vw - 24px));
+      padding: 7px 12px;
+      border: 1px solid rgba(239, 233, 220, 0.20);
+      background: rgba(13, 18, 29, 0.78);
+      color: var(--hanji);
+      z-index: 20;
+    }
+    .hud.hud-light {
+      border-color: rgba(13, 18, 29, 0.22);
+      background: rgba(239, 233, 220, 0.86);
+      color: var(--ink);
+    }
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      font: 600 10px/1 ui-monospace, monospace;
+      letter-spacing: 0.06em;
+    }
+    .hud-btn:hover {
+      border-color: currentColor;
+    }
+    .hud-time-canvas {
+      display: block;
+      flex: 0 0 auto;
+    }
+    .hud-track-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      height: 24px;
+    }
+    .hud-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hud-tick {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      width: 1px;
+      background: var(--dawn);
+      opacity: 0.55;
+    }
+    #timeline-scrub {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      margin: 0;
+      background: linear-gradient(to right, var(--dawn) 0%, var(--dawn) var(--pct, 0%), rgba(239, 233, 220, 0.25) var(--pct, 0%), rgba(239, 233, 220, 0.25) 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    .hud.hud-light #timeline-scrub {
+      background: linear-gradient(to right, var(--dawn) 0%, var(--dawn) var(--pct, 0%), rgba(13, 18, 29, 0.22) var(--pct, 0%), rgba(13, 18, 29, 0.22) 100%);
+    }
+    #timeline-scrub::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      background: var(--dawn);
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    #timeline-scrub::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      background: var(--dawn);
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* Specimen Mode (?specimen=1) */
+    .specimen-root {
+      min-height: 100vh;
+      background: var(--hanji);
+      color: var(--ink);
+      padding: 28px 20px 64px;
+    }
+    .specimen-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+    .sp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .sp-section {
+      margin-bottom: 34px;
+    }
+    .sp-canvas-block {
+      display: block;
+      width: 100%;
+    }
+    .sp-controls {
+      display: flex;
+      gap: 10px;
+      margin: 12px 0 8px;
+    }
+    #specimen-input {
+      flex: 1 1 auto;
+      padding: 10px 12px;
+      border: 1.5px solid var(--ink);
+      background: var(--hanji);
+      color: var(--ink);
+      font-size: 16px;
+      outline: none;
+    }
+    #specimen-input:focus {
+      border-color: var(--dawn);
+    }
+    .sp-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sp-chip {
+      padding: 4px 10px;
+      border: 1px solid rgba(13, 18, 29, 0.25);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .sp-chip:hover {
+      border-color: var(--dawn);
+      color: var(--dawn);
+    }
+    .sp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      font: 600 12px/1 ui-monospace, monospace;
+      letter-spacing: 0.05em;
+    }
+    .sp-btn-active {
+      background: var(--dawn);
+      border-color: var(--dawn);
+      color: var(--hanji);
+    }
+    .sp-pager {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 12px;
+      font: 500 12px/1 ui-monospace, monospace;
+    }
+    .sp-page-info {
+      min-width: 140px;
+    }
+    .sp-jump {
+      width: 68px;
+      padding: 6px 8px;
+      border: 1px solid rgba(13, 18, 29, 0.35);
+      background: transparent;
+      color: var(--ink);
+      font: 500 12px/1 ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+/* __BUNDLE_PLACEHOLDER__ */
+  </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+fn abs_v(x: int) -> int { if x < 0 { -x } else { x } }
+fn main() { print(abs_v(-9)); print(abs_v(4)) }

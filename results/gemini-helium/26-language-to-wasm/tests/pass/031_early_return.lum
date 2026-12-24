@@ -1,0 +1,2 @@
+fn find_sq(n: int) -> int { for i in 0..100 { if i * i == n { return i } }; -1 }
+fn main() { print(find_sq(49)); print(find_sq(50)) }

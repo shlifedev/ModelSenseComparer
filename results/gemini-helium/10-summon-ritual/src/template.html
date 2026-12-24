@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>요변(窯變) — 달가마 소환 의식</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage" aria-label="달가마 소환 연출 캔버스"></canvas>
+
+    <!-- Minimal top HUD -->
+    <header id="topbar" class="hud-top">
+      <div class="hud-left">
+        <span class="brand-mark">窯變</span>
+        <span id="pity-pill" class="pill pity-pill" aria-live="polite">천장 0/90 · 4★ 0/10</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-dex" class="icon-btn" type="button" title="12인 실루엣 도감">도감</button>
+        <button id="btn-speed" class="icon-btn" type="button" title="연출 배속 전환">1× 속도</button>
+        <button id="btn-sound" class="icon-btn" type="button" title="음향 켜기/끄기">음향 ON</button>
+        <button id="btn-skip" class="icon-btn skip-btn hidden" type="button">건너뛰기</button>
+      </div>
+    </header>
+
+    <!-- Demo mode chapter bar -->
+    <nav id="demo-bar" class="demo-bar hidden" aria-label="데모 챕터">
+      <span id="demo-label" class="demo-label">DEMO 1/5</span>
+      <div id="demo-dots" class="demo-dots"></div>
+    </nav>
+
+    <!-- Forced mode discreet indicator -->
+    <div id="force-badge" class="force-badge hidden"></div>
+
+    <!-- IDLE bottom actions (no shop, no currency!) -->
+    <section id="idle-overlay" class="overlay-bottom">
+      <div class="title-block">
+        <div class="sub-eyebrow">월하 도자 소성 의식</div>
+        <h1 class="main-title">달가마 · 요변</h1>
+        <p class="lead-copy">풀무를 당겨 불씨를 깨우고, 유약의 금을 그어 기물의 혼을 부르세요.</p>
+      </div>
+      <div class="cta-row">
+        <button id="btn-pull-1" class="cta-btn cta-secondary" type="button">1회 소성</button>
+        <button id="btn-pull-10" class="cta-btn cta-primary" type="button">10회 소성</button>
+      </div>
+      <div class="mode-links" aria-label="심사 바로가기">
+        <a href="?force=3">3★</a>
+        <a href="?force=4">4★</a>
+        <a href="?force=5">5★</a>
+        <a href="?force=5fake">5★ 페이크</a>
+        <a href="?force=ten">10회(끝 5★)</a>
+        <a href="?demo=1">데모</a>
+        <a href="?verify=1">검증</a>
+      </div>
+    </section>
+
+    <!-- RESULT overlay -->
+    <section id="result-overlay" class="result-overlay hidden">
+      <div id="result-single" class="result-single hidden">
+        <canvas id="result-single-canvas" class="single-portrait"></canvas>
+        <div class="single-info">
+          <div id="single-stars" class="result-stars"></div>
+          <h2 id="single-name" class="result-name"></h2>
+          <div id="single-title" class="result-title"></div>
+          <p id="single-quote" class="result-quote"></p>
+          <div id="single-meta" class="result-meta"></div>
+        </div>
+      </div>
+
+      <div id="result-ten" class="result-ten hidden">
+        <div class="ten-header">
+          <span class="ten-heading">소성 결과 · 10기물</span>
+          <span id="ten-summary" class="ten-summary"></span>
+        </div>
+        <div id="ten-grid" class="ten-grid"></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-replay-cin" class="cta-btn cta-gold hidden" type="button">등장 연출 다시보기</button>
+        <button id="btn-res-1" class="cta-btn cta-secondary" type="button">1회 다시</button>
+        <button id="btn-res-10" class="cta-btn cta-primary" type="button">10회 다시</button>
+        <button id="btn-res-home" class="cta-btn cta-ghost" type="button">가마로</button>
+      </div>
+    </section>
+
+    <!-- Character detail modal from 10-pull grid -->
+    <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card detail-card">
+        <button id="detail-close" class="modal-close" type="button" aria-label="닫기">×</button>
+        <canvas id="detail-canvas" class="detail-portrait"></canvas>
+        <div id="detail-stars" class="result-stars"></div>
+        <h3 id="detail-name" class="result-name"></h3>
+        <div id="detail-title" class="result-title"></div>
+        <p id="detail-quote" class="result-quote"></p>
+        <div class="detail-btns">
+          <button id="detail-replay" class="cta-btn cta-gold hidden" type="button">전용 연출 보기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12-Character Silhouette / Illustration Codex modal -->
+    <div id="dex-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card dex-card">
+        <div class="dex-head">
+          <div>
+            <h2>기물의 혼 · 12인 도감</h2>
+            <p class="dex-sub">실루엣만으로도 구분되는 코드 일러스트</p>
+          </div>
+          <div class="dex-controls">
+            <button id="dex-sil-toggle" class="icon-btn" type="button">실루엣 보기</button>
+            <button id="dex-close" class="modal-close static" type="button" aria-label="닫기">×</button>
+          </div>
+        </div>
+        <div id="dex-grid" class="dex-grid"></div>
+      </div>
+    </div>
+
+    <!-- Verification mode overlay (?verify=1) -->
+    <section id="verify-overlay" class="verify-overlay hidden">
+      <div class="verify-panel">
+        <div class="verify-head">
+          <div>
+            <div class="sub-eyebrow">STATISTICAL &amp; INVARIANT AUDIT</div>
+            <h2>확률 · 천장 · 스킵 일관성 검증</h2>
+          </div>
+          <span id="verify-badge" class="verify-badge">측정 중…</span>
+        </div>
+        <p id="verify-meta" class="verify-meta">실제 추첨 함수 1,000,000회 및 임의 스킵 500회를 실행하고 있습니다.</p>
+        <div class="table-wrap">
+          <table class="verify-table">
+            <thead>
+              <tr>
+                <th>검사 항목</th>
+                <th>실측값</th>
+                <th>이론값 / 기준</th>
+                <th>판정</th>
+              </tr>
+            </thead>
+            <tbody id="verify-tbody"></tbody>
+          </table>
+        </div>
+        <div class="verify-actions">
+          <button id="verify-rerun" class="cta-btn cta-secondary" type="button">다시 실행</button>
+          <a class="cta-btn cta-primary link-btn" href="./index.html">소환 의식으로</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>성명 종루 — NOCTURNE CARILLON</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23080d1a' stroke='%23d6b26e' stroke-width='2'/%3E%3Cpath d='M16 7 L19 14 L26 16 L19 18 L16 25 L13 18 L6 16 L13 14 Z' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app">
+    <section id="stage" aria-label="성명 종루 소환 무대">
+      <canvas id="ritual-canvas"></canvas>
+
+      <!-- Top Diegetic Telemetry & Controls -->
+      <header class="top-hud">
+        <div class="pity-cluster">
+          <div class="brand-mark">NOCTURNE CARILLON</div>
+          <div class="pity-pills">
+            <span class="pity-pill">5★ 천장<b id="pity5-val">0/90</b></span>
+            <span class="pity-pill">4★ 보장<b id="pity4-val">0/10</b></span>
+          </div>
+        </div>
+        <div class="top-controls">
+          <button type="button" class="chip-btn" id="btn-speed" title="배속 전환">1×</button>
+          <button type="button" class="chip-btn" id="btn-mute" title="소리 켜기/끄기">소리</button>
+          <button type="button" class="chip-btn" id="btn-codex">도감 <span id="codex-count">0/12</span></button>
+          <button type="button" class="chip-btn skip-btn" id="btn-skip" hidden>건너뛰기</button>
+        </div>
+      </header>
+
+      <!-- Force / Demo Mode Subtle Banner -->
+      <div class="mode-banner" id="mode-banner" hidden>
+        <span id="mode-banner-text"></span>
+        <button type="button" class="mode-banner-action" id="mode-banner-action">자유 전환</button>
+      </div>
+
+      <!-- Idle Belfry Altar Controls -->
+      <footer class="idle-hud" id="idle-hud">
+        <div class="altar-heading">
+          <div class="altar-subtitle">RESONANCE OF THE ASTRAL BELL</div>
+          <h1 class="altar-title">성명 종루 · 공명 의식</h1>
+          <p class="altar-hint">공명추를 직접 아래로 당기거나 아래 의식을 선택하세요</p>
+        </div>
+        <div class="summon-actions">
+          <button type="button" class="btn-ritual" id="btn-summon-1">
+            <span class="btn-ritual-main">1회 공명</span>
+            <span class="btn-ritual-sub">단일 성명종 타종</span>
+          </button>
+          <button type="button" class="btn-ritual primary" id="btn-summon-10">
+            <span class="btn-ritual-main">10회 대공명</span>
+            <span class="btn-ritual-sub">4★ 이상 확정 · 10연 타종</span>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Single Summon Result Plate -->
+      <div class="single-result-overlay" id="single-result-overlay" hidden>
+        <button type="button" class="btn-replay-cut" id="btn-single-replay-cut" hidden>5★ 전용 등장 연출 다시 보기</button>
+        <div class="single-result-top">
+          <span class="result-stars" id="single-stars">★★★★★</span>
+          <span class="new-badge" id="single-new-badge" hidden>NEW</span>
+        </div>
+        <div class="single-name-en" id="single-name-en">SOLARIS</div>
+        <h2 class="single-name-ko" id="single-name-ko">솔라리스</h2>
+        <div class="single-title" id="single-title">백야의 일식 대사제</div>
+        <p class="single-quote" id="single-quote"></p>
+        <div class="result-actions">
+          <button type="button" class="btn-ghost" id="btn-single-home">종루 제단으로</button>
+          <button type="button" class="btn-solid" id="btn-single-again">1회 다시 공명</button>
+        </div>
+      </div>
+
+      <!-- 10-Pull Tapestry Result Overlay -->
+      <div class="ten-result-overlay" id="ten-result-overlay" hidden>
+        <div class="ten-header">
+          <h2>10회 대공명 기록</h2>
+          <div class="ten-summary-line" id="ten-summary-line">5★ 1 · 4★ 2 · 3★ 7</div>
+        </div>
+        <div class="ten-grid" id="ten-grid"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-ghost" id="btn-ten-home">종루 제단으로</button>
+          <button type="button" class="btn-solid" id="btn-ten-again">10회 다시 공명</button>
+        </div>
+      </div>
+
+      <!-- 12-Character Codex & Silhouette Verification Drawer -->
+      <div class="modal-backdrop" id="codex-modal" hidden>
+        <div class="modal-header">
+          <h3>성명 도감 (12인)</h3>
+          <div class="modal-header-btns">
+            <button type="button" class="chip-btn" id="btn-silhouette-toggle">실루엣 확인</button>
+            <button type="button" class="chip-btn" id="btn-codex-close">닫기</button>
+          </div>
+        </div>
+        <div class="codex-grid" id="codex-grid"></div>
+      </div>
+
+      <!-- Character Detail Inspector Modal -->
+      <div class="modal-backdrop" id="inspect-modal" hidden>
+        <div class="modal-header">
+          <h3>성명 상세</h3>
+          <button type="button" class="chip-btn" id="btn-inspect-close">닫기</button>
+        </div>
+        <div class="inspect-body">
+          <canvas class="inspect-canvas" id="inspect-canvas" width="320" height="400"></canvas>
+          <div class="result-stars" id="inspect-stars">★★★★★</div>
+          <h2 class="single-name-ko" id="inspect-name">솔라리스</h2>
+          <div class="single-title" id="inspect-title"></div>
+          <p class="single-quote" id="inspect-quote"></p>
+          <div class="inspect-silhouette-tag" id="inspect-silhouette-tag"></div>
+          <button type="button" class="btn-replay-cut" id="btn-inspect-cutscene" hidden>8초+ 전용 등장 연출 재생</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dedicated Verification Suite View (?verify=1) -->
+  <section id="verify-root" hidden></section>
+
+  <!-- Classic IIFE bundle so double-clicking file:// works in every browser with 0 CORS errors -->
+  <script src="app.js" defer></script>
+</body>
+</html>

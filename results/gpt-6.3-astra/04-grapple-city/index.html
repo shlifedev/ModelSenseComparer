@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+    <meta name="theme-color" content="#0b1b30" />
+    <link rel="icon" href="data:," />
+    <title>SLIPLINE · 그래플 시티</title>
+    <link rel="stylesheet" href="src/game.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="빌딩 숲 그래플 스윙 게임"></canvas>
+    <svg width="0" height="0" style="position: absolute" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="emblem" viewBox="0 0 48 36">
+          <path d="M1 33 18 3h8L9 33zM14 33 31 3h8L22 33zM27 33 44 3h4L38 22h6l-6 11z" fill="currentColor" />
+        </symbol>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke="none" />
+          <path d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke="none" />
+          <path d="m16 9 6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="M6 3v18l15-9Z" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="butt" />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </symbol>
+        <symbol id="mouse" viewBox="0 0 18 24">
+          <rect x="1.5" y="1.5" width="15" height="21" rx="7" />
+          <path d="M2 10h14M9 2v8" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      </defs>
+    </svg>
+    <main id="hud">
+      <header>
+        <button id="choose" class="slab" title="코스 선택 (Tab)">
+          <span class="unskew word"
+            ><svg class="mark"><use href="#emblem" /></svg>SLIPLINE</span
+          >
+          <span class="unskew type"
+            ><i id="mode">자유 비행</i><svg><use href="#arrow" /></svg
+          ></span>
+        </button>
+        <div class="options">
+          <button id="audio" class="slab square" aria-label="소리 전환" title="소리 전환 (M)">
+            <svg class="unskew"><use href="#sound" /></svg>
+          </button>
+          <button id="stop" class="slab square" aria-label="일시 정지" title="일시 정지 (Esc)">
+            <svg class="unskew"><use href="#pause" /></svg>
+          </button>
+        </div>
+      </header>
+      <div id="area">
+        <svg><use href="#pin" /></svg><span></span>
+      </div>
+      <div id="race" hidden><span id="clock"></span><span id="progress"></span><span id="best"></span></div>
+      <div id="gateHint" hidden>
+        <div>➤</div>
+        <b></b>
+      </div>
+      <div id="aim" hidden></div>
+      <div id="speed">
+        <div class="readout"><strong id="km">104</strong><em>KM/H</em></div>
+        <div id="meter"></div>
+        <div id="skill"><b></b><span id="dashState"></span></div>
+      </div>
+      <div id="tips"></div>
+      <div id="dev" hidden><canvas width="620" height="332"></canvas></div>
+    </main>
+    <div id="panel" hidden>
+      <section class="sheet">
+        <div class="bar">
+          <div>
+            <svg class="mark"><use href="#emblem" /></svg><i id="sectionTitle"></i>
+          </div>
+          <button id="close" aria-label="닫기">
+            <svg><use href="#cross" /></svg>
+          </button>
+        </div>
+        <div id="content"></div>
+      </section>
+    </div>
+    <div id="check" hidden></div>
+    <script src="vendor/three.min.js"></script>
+    <script src="src/sim.js"></script>
+    <script src="src/trials.js"></script>
+    <script src="src/city.js"></script>
+    <script src="src/rider.js"></script>
+    <script src="src/game.js"></script>
+  </body>
+</html>

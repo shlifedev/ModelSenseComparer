@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>픽셀 연금술 던전 — Pixel Alchemy</title>
+  <style>
+    :root {
+      --bg: #080910;
+      --panel: rgba(14, 17, 28, 0.88);
+      --panel-solid: #121624;
+      --border: rgba(132, 152, 206, 0.32);
+      --accent: #a67bff;
+      --accent-2: #ffb347;
+      --text: #e8ecf8;
+      --muted: #98a4c4;
+      --pass: #4be895;
+      --fail: #ff5c6c;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+    }
+
+    /* Top HUD Bar */
+    #hudTop {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+    .zone-badge {
+      font-weight: 700;
+      color: #f4d68c;
+      letter-spacing: -0.2px;
+    }
+    .perf-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .mode-nav {
+      display: flex;
+      gap: 4px;
+    }
+    .mode-link, .hud-btn {
+      background: rgba(34, 42, 68, 0.8);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .mode-link:hover, .hud-btn:hover {
+      background: rgba(82, 66, 132, 0.85);
+      border-color: var(--accent);
+    }
+    .mode-link.active {
+      background: rgba(126, 86, 214, 0.88);
+      border-color: #d6beff;
+      font-weight: 700;
+    }
+
+    /* Boss HP Bar */
+    #bossBarWrap {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, 80vw);
+      background: rgba(24, 12, 22, 0.9);
+      border: 1px solid rgba(255, 112, 92, 0.55);
+      border-radius: 8px;
+      padding: 6px 12px;
+      z-index: 22;
+      pointer-events: none;
+    }
+    .boss-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #ffbe85;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.08s linear;
+    }
+    #bossBar { background: linear-gradient(90deg, #e8344e, #ff9938); }
+
+    /* Bottom Dungeon HUD */
+    #hudBottom {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .vitals-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      width: 245px;
+      pointer-events: auto;
+    }
+    .vital-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .vital-row:last-child { margin-bottom: 0; }
+    .vital-label {
+      width: 34px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .vital-val {
+      width: 60px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+    #hpBar { background: linear-gradient(90deg, #d93848, #ff6b6b); }
+    #levBar { background: linear-gradient(90deg, #32b8e8, #9cf4ff); }
+    #manaBar { background: linear-gradient(90deg, #6b52f0, #c288ff); }
+    #oxyBar { background: linear-gradient(90deg, #2d8fff, #8ce6ff); }
+
+    #stainRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .stain {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .stain.wet { background: rgba(32, 128, 224, 0.75); }
+    .stain.oiled { background: rgba(78, 54, 34, 0.88); color: #f6cca0; }
+    .stain.burning { background: rgba(226, 74, 24, 0.88); color: #fff2a8; }
+    .stain.poisoned { background: rgba(138, 36, 188, 0.82); }
+    .stain.acidic { background: rgba(74, 176, 36, 0.82); }
+    .stain.slimed { background: rgba(146, 60, 152, 0.82); }
+
+    .hotbar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    #wandHotbar {
+      display: flex;
+      gap: 6px;
+    }
+    .wand-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .wand-card.active {
+      border-color: #f6c95e;
+      background: rgba(46, 38, 76, 0.92);
+      box-shadow: 0 0 12px rgba(246, 201, 94, 0.25);
+    }
+    .wand-key {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .wand-title {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .wand-mini-slots {
+      display: flex;
+      gap: 2px;
+    }
+    .wand-mini-slots img {
+      width: 16px;
+      height: 16px;
+      image-rendering: pixelated;
+      border-radius: 2px;
+    }
+
+    /* Wand Crafting Modal */
+    #wandModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 16, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-box {
+      width: min(760px, 94vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel-solid);
+      border: 1px solid rgba(166, 123, 255, 0.55);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; color: #f4d68c; }
+    .tab-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      background: #1d2238;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #5a3ea8; border-color: #d6beff; font-weight: 700; }
+    .wand-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .spell-slot {
+      position: relative;
+      background: #191e32;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 4px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.12s;
+    }
+    .spell-slot:hover { border-color: #c6d4ff; transform: translateY(-1px); }
+    .spell-slot.selected {
+      border: 2px solid #ffd24c;
+      background: #2c2444;
+      box-shadow: 0 0 12px rgba(255, 210, 76, 0.35);
+    }
+    .spell-slot.trigger { border-color: rgba(216, 88, 200, 0.65); }
+    .spell-slot.multicast { border-color: rgba(75, 184, 240, 0.65); }
+    .spell-slot.modifier { border-color: rgba(110, 196, 110, 0.6); }
+    .spell-slot img { width: 28px; height: 28px; image-rendering: pixelated; }
+    .slot-num { position: absolute; top: 3px; left: 5px; font-size: 10px; color: var(--muted); }
+    .slot-name { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.15; }
+    .slot-mana, .slot-tag { font-size: 10px; color: var(--muted); }
+    .slot-empty { padding: 18px 0; font-size: 11px; color: #59658a; }
+    .slot-arrows { display: flex; gap: 8px; margin-top: 2px; }
+    .arr {
+      padding: 1px 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      font-size: 10px;
+    }
+    .arr:hover { background: rgba(166, 123, 255, 0.55); }
+    .preview-box {
+      background: #0d101c;
+      border: 1px solid rgba(166, 123, 255, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #c2f0ff;
+    }
+    .preview-line { padding: 2px 0; }
+    .section-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d6c4ff;
+      margin: 8px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Sandbox Toolbar */
+    #sandboxPanel {
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      right: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      z-index: 25;
+      backdrop-filter: blur(5px);
+      display: none;
+    }
+    .sb-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .sb-row:last-child { margin-bottom: 0; }
+    .sb-btn, .mat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1b2034;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sb-btn.active, .mat-btn.active {
+      background: #4e3892;
+      border-color: #f6c95e;
+      font-weight: 700;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.35);
+      display: inline-block;
+    }
+
+    /* Demo Banner & Bot Badge */
+    #demoBanner {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, 92vw);
+      background: rgba(14, 16, 30, 0.9);
+      border: 1px solid rgba(246, 201, 94, 0.55);
+      border-radius: 10px;
+      padding: 10px 14px;
+      z-index: 30;
+      display: none;
+    }
+    .demo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    #demoStageTitle { font-size: 14px; font-weight: 800; color: #ffe082; }
+    #demoStageDesc { font-size: 12px; color: #d0d8f0; margin: 4px 0 7px; line-height: 1.35; }
+    #demoProgress { background: linear-gradient(90deg, #9c6bff, #ffb347); }
+
+    #botBadge {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16, 24, 42, 0.92);
+      border: 1px solid rgba(94, 255, 216, 0.55);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      font-weight: 700;
+      color: #96ffe6;
+    }
+
+    /* Verify Report Overlay */
+    #verifyOverlay {
+      position: fixed;
+      inset: 0;
+      background: #0b0d17;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 32px 20px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+    .verify-card {
+      width: min(920px, 96vw);
+      background: #131728;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.55);
+    }
+    .verify-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .verify-title { font-size: 20px; font-weight: 800; color: #f4d68c; }
+    #verifySummary { font-size: 13px; font-weight: 700; color: #9ce8ff; }
+    table.verify-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.verify-table th {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    table.verify-table td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      vertical-align: middle;
+    }
+    tr.pass .v-badge { color: var(--pass); font-weight: 800; }
+    tr.fail .v-badge { color: var(--fail); font-weight: 800; }
+    .v-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #d8e6ff; }
+    .v-exp { font-size: 12px; color: var(--muted); }
+
+    /* Game Over / Victory Overlay */
+    #endOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 7, 14, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+    }
+    .end-box {
+      background: var(--panel-solid);
+      border: 1px solid rgba(246, 201, 94, 0.55);
+      border-radius: 12px;
+      padding: 24px 32px;
+      text-align: center;
+      max-width: 440px;
+    }
+    #endTitle { font-size: 22px; font-weight: 800; color: #ffe082; margin-bottom: 8px; }
+    #endSub { color: var(--muted); margin-bottom: 16px; line-height: 1.45; }
+
+    /* Toast */
+    #toastBanner {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(18, 22, 38, 0.92);
+      border: 1px solid rgba(166, 123, 255, 0.6);
+      color: #f0f4ff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 40;
+    }
+    #toastBanner.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top Bar -->
+  <div id="hudTop">
+    <div class="hud-group">
+      <span id="zoneBadge" class="zone-badge">1구역 · 이끼 광산</span>
+      <span id="goldText">🪙 0</span>
+      <span id="killText">💀 0</span>
+    </div>
+    <div class="hud-group">
+      <span id="perfText" class="perf-text">60 FPS</span>
+      <button id="btnMute" class="hud-btn">🔊 소리</button>
+      <div class="mode-nav">
+        <a class="mode-link" data-mode="dungeon" href="?">던전</a>
+        <a class="mode-link" data-mode="sandbox" href="?sandbox=1">샌드박스</a>
+        <a class="mode-link" data-mode="demo" href="?demo=1">데모</a>
+        <a class="mode-link" data-mode="verify" href="?verify=1">검증</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boss HP Bar -->
+  <div id="bossBarWrap" style="display:none">
+    <div class="boss-head">
+      <span id="bossName">연금술 거신</span>
+      <span id="bossHpText">460 / 460</span>
+    </div>
+    <div class="bar-track"><div id="bossBar" class="bar-fill" style="width:100%"></div></div>
+  </div>
+
+  <!-- Demo Stage Banner -->
+  <div id="demoBanner">
+    <div class="demo-top">
+      <div id="demoStageTitle">[연쇄 반응 1/5]</div>
+      <div style="display:flex; gap:6px;">
+        <button id="btnDemoPause" class="hud-btn">⏸ 일시정지</button>
+        <button id="btnDemoNext" class="hud-btn">다음 ▶</button>
+      </div>
+    </div>
+    <div id="demoStageDesc"></div>
+    <div class="bar-track"><div id="demoProgress" class="bar-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Autonomous Bot Badge -->
+  <div id="botBadge">
+    <span id="botStatusText">🤖 자율 던전 봇 가동 중</span>
+    <button id="btnDemoTakeControl" class="hud-btn">직접 조종</button>
+  </div>
+
+  <!-- Bottom Dungeon HUD -->
+  <div id="hudBottom">
+    <div class="vitals-card">
+      <div class="vital-row">
+        <span class="vital-label">체력</span>
+        <div class="bar-track"><div id="hpBar" class="bar-fill" style="width:100%"></div></div>
+        <span id="hpText" class="vital-val">120 / 120</span>
+      </div>
+      <div class="vital-row">
+        <span class="vital-label">부양</span>
+        <div class="bar-track"><div id="levBar" class="bar-fill" style="width:100%"></div></div>
+        <span class="vital-val">W / Space</span>
+      </div>
+      <div class="vital-row">
+        <span class="vital-label">마나</span>
+        <div class="bar-track"><div id="manaBar" class="bar-fill" style="width:100%"></div></div>
+        <span id="manaText" class="vital-val">120 / 120</span>
+      </div>
+      <div class="vital-row" id="oxyWrap" style="display:none">
+        <span class="vital-label">산소</span>
+        <div class="bar-track"><div id="oxyBar" class="bar-fill" style="width:100%"></div></div>
+        <span class="vital-val">수영</span>
+      </div>
+      <div id="stainRow"></div>
+    </div>
+
+    <div class="hotbar-wrap">
+      <div id="wandHotbar"></div>
+      <button id="btnOpenWand" class="hud-btn" style="padding:10px 12px; font-weight:700;">🪄 마법봉 조립 (Tab)</button>
+    </div>
+  </div>
+
+  <!-- Sandbox Playground Panel -->
+  <div id="sandboxPanel">
+    <div class="sb-row">
+      <div id="sandboxTools" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+      <label style="display:inline-flex; align-items:center; gap:6px; margin-left:6px; font-size:12px;">
+        붓 크기 <input id="brushSize" type="range" min="1" max="36" value="7" style="width:90px" />
+        <span id="brushSizeVal">7px</span>
+      </label>
+      <button class="sb-btn" onclick="window.__game && window.__game.ui.toggleWandEditor()">🪄 마법봉 조립</button>
+      <div id="sandboxPresets" style="display:flex; gap:5px; flex-wrap:wrap; margin-left:auto;"></div>
+    </div>
+    <div class="sb-row" id="matGrid"></div>
+  </div>
+
+  <!-- Wand Workbench Modal -->
+  <div id="wandModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🪄 마법봉 주문 조립대 (순서가 결과를 바꿉니다)</div>
+        <button id="btnCloseWand" class="hud-btn">닫기 (Esc)</button>
+      </div>
+      <div id="wandTabs" class="tab-row"></div>
+      <div id="wandMeta" class="wand-meta"></div>
+
+      <div class="section-lbl">
+        <span>장착된 주문 순서 (왼쪽 → 오른쪽 순차 시전 · ◀▶로 순서 변경)</span>
+        <span style="display:flex; gap:4px;">
+          <button id="btnSwapPresetA" class="hud-btn" style="font-size:11px;">예시 A: 트리거→분열</button>
+          <button id="btnSwapPresetB" class="hud-btn" style="font-size:11px;">예시 B: 분열→트리거</button>
+          <button id="btnSwapPresetC" class="hud-btn" style="font-size:11px;">예시 C: 도탄화약번개</button>
+        </span>
+      </div>
+      <div id="wandSlots" class="slot-grid"></div>
+
+      <div class="section-lbl"><span>실시간 시전 순서 미리보기</span></div>
+      <div id="wandPreview" class="preview-box"></div>
+
+      <div class="section-lbl"><span>주문 보관함 (22종: 투사체·트리거·다중시전·수정자) — 클릭하여 마법봉과 교체</span></div>
+      <div id="spellInventory" class="slot-grid"></div>
+    </div>
+  </div>
+
+  <!-- Verify Report Overlay -->
+  <div id="verifyOverlay">
+    <div class="verify-card">
+      <div class="verify-header">
+        <div>
+          <div class="verify-title">🔬 픽셀 연금술 자동 검증 리포트 (?verify=1)</div>
+          <div id="verifySummary">초기화 중...</div>
+        </div>
+        <div class="mode-nav">
+          <a class="mode-link" data-mode="dungeon" href="?">던전 플레이</a>
+          <a class="mode-link" data-mode="sandbox" href="?sandbox=1">샌드박스</a>
+          <a class="mode-link" data-mode="demo" href="?demo=1">데모</a>
+        </div>
+      </div>
+      <table class="verify-table">
+        <thead>
+          <tr>
+            <th>검증 항목</th>
+            <th>결과</th>
+            <th>측정값</th>
+            <th>기준</th>
+          </tr>
+        </thead>
+        <tbody id="verifyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- End Overlay -->
+  <div id="endOverlay">
+    <div class="end-box">
+      <div id="endTitle">게임 종료</div>
+      <div id="endSub"></div>
+      <button id="btnRestart" class="hud-btn" style="padding:9px 18px; font-weight:700; font-size:14px;">새 던전 시작</button>
+    </div>
+  </div>
+
+  <div id="toastBanner"></div>
+
+  <script>
+/* __BUNDLE_PLACEHOLDER__ */
+  </script>
+</body>
+</html>

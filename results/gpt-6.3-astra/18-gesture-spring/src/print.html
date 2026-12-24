@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8" /><title>Wayfare · 인화실</title>
+<p>목록에서 선택한 그림을 원본과 썸네일로 내보내요.</p>
+<select></select>
+<button>원본 저장</button> <button>썸네일 저장</button>
+<p></p>
+<canvas style="max-width: 100%"></canvas>
+<script src="entries.js"></script>
+<script src="art.js"></script>
+<script>
+  const menu = document.querySelector('select'),
+    canvas = document.querySelector('canvas');
+  for (const e of entries) menu.add(new Option(e.place, e.id));
+  function render(i, thumb = false) {
+    paint(canvas, entries[i]);
+    let out = canvas;
+    if (thumb) {
+      out = document.createElement('canvas');
+      out.width = 600;
+      out.height = 440;
+      out.getContext('2d').drawImage(canvas, 0, 0, 600, 440);
+    }
+    return out.toDataURL('image/webp', thumb ? 0.89 : 0.85);
+  }
+  menu.onchange = () => paint(canvas, entries[menu.value]);
+  menu.onchange();
+  document.querySelectorAll('button').forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        const a = document.createElement('a');
+        a.href = render(+menu.value, i);
+        a.download = menu.value + (i ? '-sm' : '') + '.webp';
+        a.click();
+      })
+  );
+</script>

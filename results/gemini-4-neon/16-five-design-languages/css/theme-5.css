@@ -1,0 +1,831 @@
+/* ==========================================================================
+   THEME 5: VT-COMMANDER 80-COLUMN DUAL-PANE TUI TERMINAL
+   - Pitch-black ANSI terminal + luminous double-line box frames
+   - Ultra-dense single-line monospace directory table + right-hand live inspector pane
+   - Pinned bottom F1..F5 classic function-key command bar
+   - 0ms zero-easing instant inverted block-cursor snaps (keyboard power-user physics)
+   ========================================================================== */
+
+html[data-theme="5"] {
+  --t5-bg: #07090C;
+  --t5-panel: #0B0F14;
+  --t5-ink: #E8F0E8;
+  --t5-ink-muted: #9CB4BD;
+  --t5-cyan: #7BE3F6;
+  --t5-gold: #F7C948;
+  --t5-green: #6DF29E;
+  --t5-danger-bg: #29090B;
+  --t5-danger-fg: #FF9999;
+  --t5-font-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace;
+}
+
+html[data-theme="5"] body {
+  background-color: var(--t5-bg);
+  color: var(--t5-ink);
+  font-family: var(--t5-font-mono);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Macro Dual-Pane TUI Shell: Compact Top Bar -> Left/Main Directory + Right Inspector -> Status Line -> Pinned Bottom F-Key Bar */
+html[data-theme="5"] .app-shell {
+  max-width: 2440px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 8px 10px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header header"
+    "main spotlight"
+    "footer footer";
+  gap: 8px;
+}
+
+html[data-theme="5"] :focus-visible {
+  outline: 2px solid var(--t5-gold);
+  outline-offset: 1px;
+}
+
+/* 1. COMPACT TOP ANSI COMMAND HEADER */
+html[data-theme="5"] .shell-header {
+  grid-area: header;
+  background: var(--t5-panel);
+  border: 3px double var(--t5-cyan);
+  padding: 8px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+html[data-theme="5"] .header-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-bottom: 1px solid #2A434D;
+  padding-bottom: 6px;
+}
+
+html[data-theme="5"] .brand-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+html[data-theme="5"] .brand-edition {
+  background: var(--t5-cyan);
+  color: var(--t5-bg);
+  padding: 1px 7px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+html[data-theme="5"] .brand-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--t5-gold);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+html[data-theme="5"] .brand-en {
+  font-size: 12px;
+  color: var(--t5-ink-muted);
+}
+
+html[data-theme="5"] .brand-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--t5-ink-muted);
+}
+
+html[data-theme="5"] .t5-clock-strip {
+  font-size: 12px;
+  color: var(--t5-green);
+  font-weight: 700;
+}
+
+/* Inline Bracket Theme Selector [01]..[05] */
+html[data-theme="5"] .theme-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-theme="5"] .switcher-label {
+  font-size: 11.5px;
+  color: var(--t5-cyan);
+  font-weight: 700;
+}
+html[data-theme="5"] .switcher-label::after {
+  content: ":";
+}
+
+html[data-theme="5"] .theme-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+html[data-theme="5"] .theme-btn {
+  background: transparent;
+  color: var(--t5-ink);
+  border: 1px solid #3A5A66;
+  padding: 2px 8px;
+  font-size: 12px;
+  display: inline-flex;
+  gap: 5px;
+  transition: none;
+}
+
+html[data-theme="5"] .theme-num {
+  color: var(--t5-gold);
+  font-weight: 700;
+}
+
+html[data-theme="5"] .theme-btn:hover {
+  background: #1B2D36;
+  border-color: var(--t5-cyan);
+}
+
+html[data-theme="5"] .theme-btn[aria-checked="true"] {
+  background: var(--t5-ink);
+  color: var(--t5-bg);
+  border-color: var(--t5-ink);
+  font-weight: 700;
+}
+html[data-theme="5"] .theme-btn[aria-checked="true"] .theme-num {
+  color: var(--t5-bg);
+}
+
+/* Command-Line Prompt Search Bar */
+html[data-theme="5"] .header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-theme="5"] .search-field {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--t5-bg);
+  border: 1px solid var(--t5-cyan);
+  padding: 3px 8px;
+}
+
+html[data-theme="5"] .search-label {
+  color: var(--t5-green);
+  font-weight: 700;
+  white-space: nowrap;
+}
+html[data-theme="5"] .search-label::before {
+  content: "C:\\VAULT> /";
+  color: var(--t5-gold);
+  margin-right: 4px;
+}
+
+html[data-theme="5"] .search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--t5-ink);
+  font-size: 13px;
+}
+
+html[data-theme="5"] .search-input::placeholder {
+  color: #7D9CA6;
+}
+html[data-theme="5"] .search-input:focus { outline: none; }
+
+html[data-theme="5"] .search-clear {
+  background: var(--t5-ink);
+  color: var(--t5-bg);
+  border: 0;
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+html[data-theme="5"] .filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html[data-theme="5"] .filter-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--t5-ink-muted);
+}
+
+html[data-theme="5"] .filter-select {
+  background: var(--t5-bg);
+  color: var(--t5-cyan);
+  border: 1px solid #3B5C69;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+html[data-theme="5"] .empty-sim-btn {
+  background: var(--t5-bg);
+  color: var(--t5-gold);
+  border: 1px solid var(--t5-gold);
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-theme="5"] .empty-sim-btn[aria-pressed="true"] {
+  background: var(--t5-gold);
+  color: var(--t5-bg);
+}
+
+/* 2. PINNED BOTTOM CLASSIC F1–F5 FUNCTION-KEY BAR */
+html[data-theme="5"] .shell-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: var(--t5-bg);
+  border-top: 2px solid var(--t5-cyan);
+  padding: 6px 10px;
+}
+
+html[data-theme="5"] .nav-list {
+  max-width: 2440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html[data-theme="5"] .nav-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px;
+  background: #102630;
+  color: var(--t5-ink);
+  border: 1px solid var(--t5-cyan);
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: none;
+}
+
+html[data-theme="5"] .nav-key {
+  background: var(--t5-cyan);
+  color: var(--t5-bg);
+  padding: 6px 8px;
+  font-weight: 700;
+}
+
+html[data-theme="5"] .nav-label {
+  padding: 5px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="5"] .nav-count {
+  padding: 0 8px;
+  font-size: 11px;
+  color: var(--t5-gold);
+}
+
+html[data-theme="5"] .nav-item:hover {
+  background: #1A3B4A;
+}
+
+html[data-theme="5"] .nav-item[aria-current="page"] {
+  background: var(--t5-gold);
+  color: var(--t5-bg);
+  border-color: var(--t5-gold);
+}
+html[data-theme="5"] .nav-item[aria-current="page"] .nav-key {
+  background: var(--t5-bg);
+  color: var(--t5-gold);
+}
+html[data-theme="5"] .nav-item[aria-current="page"] .nav-count {
+  color: var(--t5-bg);
+}
+
+/* 3. RIGHT-HAND ANSI INSPECTOR PANE (Spotlight) */
+html[data-theme="5"] .shell-spotlight {
+  grid-area: spotlight;
+  background: var(--t5-panel);
+  border: 3px double var(--t5-cyan);
+  padding: 10px 12px;
+  align-self: start;
+  position: sticky;
+  top: 8px;
+}
+
+html[data-theme="5"] .spotlight-inner {
+  display: grid;
+  gap: 8px;
+}
+
+html[data-theme="5"] .spotlight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--t5-cyan);
+  padding-bottom: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html[data-theme="5"] .spotlight-index { color: var(--t5-gold); }
+html[data-theme="5"] .spotlight-index::before { content: "INSPECTOR #"; }
+html[data-theme="5"] .spotlight-code { color: var(--t5-cyan); }
+html[data-theme="5"] .spotlight-status { color: var(--t5-green); }
+
+html[data-theme="5"] .spotlight-cover-wrap {
+  border: 1px solid var(--t5-cyan);
+  padding: 3px;
+  background: #000;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+html[data-theme="5"] .spotlight-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.16) saturate(0.85);
+}
+
+html[data-theme="5"] .spotlight-title {
+  font-size: 16px;
+  color: var(--t5-gold);
+}
+html[data-theme="5"] .spotlight-en {
+  font-size: 11px;
+  color: var(--t5-cyan);
+}
+html[data-theme="5"] .spotlight-tagline {
+  font-size: 12px;
+  color: var(--t5-ink-muted);
+}
+
+html[data-theme="5"] .spotlight-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  border-top: 1px dashed #3B5C69;
+  border-bottom: 1px dashed #3B5C69;
+  padding: 6px 0;
+  font-size: 11.5px;
+}
+html[data-theme="5"] .spotlight-specs dt { color: var(--t5-ink-muted); font-size: 10.5px; }
+html[data-theme="5"] .spotlight-specs dd { color: var(--t5-ink); font-weight: 700; }
+
+html[data-theme="5"] .spotlight-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* Terminal Bracket Buttons — Zero Easing Instant Flip */
+html[data-theme="5"] .btn-primary,
+html[data-theme="5"] .btn-secondary,
+html[data-theme="5"] .game-action-btn,
+html[data-theme="5"] .game-open-btn,
+html[data-theme="5"] .filter-pill,
+html[data-theme="5"] .chip-btn,
+html[data-theme="5"] .inline-link-btn {
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--t5-cyan);
+  transition: none;
+}
+
+html[data-theme="5"] .btn-primary,
+html[data-theme="5"] .game-action-btn {
+  background: var(--t5-cyan);
+  color: var(--t5-bg);
+}
+html[data-theme="5"] .btn-primary:hover,
+html[data-theme="5"] .game-action-btn:hover {
+  background: var(--t5-gold);
+  border-color: var(--t5-gold);
+}
+
+html[data-theme="5"] .btn-secondary,
+html[data-theme="5"] .game-open-btn,
+html[data-theme="5"] .filter-pill,
+html[data-theme="5"] .chip-btn,
+html[data-theme="5"] .inline-link-btn {
+  background: var(--t5-bg);
+  color: var(--t5-cyan);
+}
+html[data-theme="5"] .btn-secondary:hover,
+html[data-theme="5"] .game-open-btn:hover,
+html[data-theme="5"] .filter-pill:hover {
+  background: var(--t5-ink);
+  color: var(--t5-bg);
+  border-color: var(--t5-ink);
+}
+html[data-theme="5"] .filter-pill[aria-pressed="true"] {
+  background: var(--t5-gold);
+  color: var(--t5-bg);
+  border-color: var(--t5-gold);
+}
+
+/* 4. MAIN LEFT/CENTER DUAL-PANE DIRECTORY FRAME */
+html[data-theme="5"] .shell-main {
+  grid-area: main;
+  background: var(--t5-panel);
+  border: 3px double var(--t5-cyan);
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+html[data-theme="5"] .view-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--t5-cyan);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+html[data-theme="5"] .view-kicker {
+  font-size: 11px;
+  color: var(--t5-cyan);
+  margin-right: 8px;
+}
+
+html[data-theme="5"] .view-title {
+  display: inline;
+  font-size: 15px;
+  color: var(--t5-gold);
+}
+
+html[data-theme="5"] .view-summary {
+  font-size: 11.5px;
+  color: var(--t5-green);
+}
+
+/* LIBRARY: Ultra-Dense Single-Line Monospace Directory Table (NO thumbnails in rows!) */
+html[data-theme="5"] .game-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid #2A4550;
+}
+
+html[data-theme="5"] .game-item {
+  border-bottom: 1px solid #1A2C33;
+  background: transparent;
+  color: var(--t5-ink);
+}
+
+/* Instant 0ms Solid Block Cursor Highlight (Midnight/Norton Commander style) */
+html[data-theme="5"] .game-item:hover {
+  background: #13252E;
+}
+
+html[data-theme="5"] .game-item.is-selected {
+  background: var(--t5-ink);
+  color: var(--t5-bg);
+}
+
+html[data-theme="5"] .game-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+html[data-theme="5"] .game-select-btn {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+}
+
+html[data-theme="5"] .game-idx {
+  color: var(--t5-gold);
+  font-weight: 700;
+  font-size: 12px;
+}
+html[data-theme="5"] .game-item.is-selected .game-idx {
+  color: var(--t5-bg);
+}
+
+/* Hide thumbnails in the dense directory table — Right Inspector Pane displays the preview! */
+html[data-theme="5"] .game-cover-box,
+html[data-theme="5"] .game-en-title,
+html[data-theme="5"] .game-tagline {
+  display: none;
+}
+
+html[data-theme="5"] .game-info {
+  display: grid;
+  grid-template-columns: 165px minmax(140px, 1.3fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+html[data-theme="5"] .game-code-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--t5-cyan);
+  white-space: nowrap;
+}
+html[data-theme="5"] .game-item.is-selected .game-code-row {
+  color: var(--t5-bg);
+}
+
+html[data-theme="5"] .game-status-tag {
+  font-size: 11px;
+  font-weight: 700;
+}
+html[data-theme="5"] .game-status-tag[data-status="installed"] { color: var(--t5-green); }
+html[data-theme="5"] .game-status-tag[data-status="update"] { color: var(--t5-gold); }
+html[data-theme="5"] .game-status-tag[data-status="not-installed"] { color: var(--t5-ink-muted); }
+html[data-theme="5"] .game-item.is-selected .game-status-tag { color: var(--t5-bg); }
+
+html[data-theme="5"] .game-title {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="5"] .game-meta-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--t5-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+html[data-theme="5"] .game-studio { display: none; }
+html[data-theme="5"] .game-item.is-selected .game-meta-row { color: #1F282E; }
+
+html[data-theme="5"] .game-quick-actions {
+  display: flex;
+  gap: 4px;
+}
+
+html[data-theme="5"] .game-action-btn,
+html[data-theme="5"] .game-open-btn {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+html[data-theme="5"] .game-item.is-selected .game-action-btn {
+  background: var(--t5-bg);
+  color: var(--t5-gold);
+  border-color: var(--t5-bg);
+}
+html[data-theme="5"] .game-item.is-selected .game-open-btn {
+  background: var(--t5-bg);
+  color: var(--t5-cyan);
+  border-color: var(--t5-bg);
+}
+
+/* DETAIL VIEW */
+html[data-theme="5"] .detail-nav-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+html[data-theme="5"] .detail-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; }
+html[data-theme="5"] .detail-media { display: grid; gap: 8px; align-content: start; }
+html[data-theme="5"] .detail-cover-frame { border: 1px solid var(--t5-cyan); padding: 4px; background: #000; }
+html[data-theme="5"] .detail-cover { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+html[data-theme="5"] .detail-cover-caption { margin-top: 6px; font-size: 11px; color: var(--t5-cyan); }
+html[data-theme="5"] .detail-action-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+html[data-theme="5"] .action-feedback { border: 1px solid var(--t5-green); color: var(--t5-green); padding: 6px 8px; font-size: 12px; }
+
+html[data-theme="5"] .detail-content { display: grid; gap: 10px; align-content: start; }
+html[data-theme="5"] .detail-subtitle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html[data-theme="5"] .detail-en-title { color: var(--t5-gold); font-weight: 700; }
+html[data-theme="5"] .status-badge { background: var(--t5-green); color: var(--t5-bg); padding: 1px 6px; font-weight: 700; font-size: 11px; }
+html[data-theme="5"] .detail-lead { font-size: 14px; font-weight: 700; color: var(--t5-ink); }
+html[data-theme="5"] .detail-body { color: var(--t5-ink-muted); line-height: 1.6; }
+html[data-theme="5"] .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+html[data-theme="5"] .tag-pill { border: 1px solid #3B5C69; color: var(--t5-cyan); padding: 1px 6px; font-size: 11px; }
+
+html[data-theme="5"] .detail-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--t5-cyan); border-left: 1px solid var(--t5-cyan); }
+html[data-theme="5"] .metric-box { padding: 6px 8px; border-right: 1px solid #2A4550; border-bottom: 1px solid #2A4550; }
+html[data-theme="5"] .metric-box dt { font-size: 10px; color: var(--t5-ink-muted); }
+html[data-theme="5"] .metric-box dd { font-size: 12.5px; color: var(--t5-gold); font-weight: 700; }
+
+html[data-theme="5"] .detail-section-block { border: 1px solid #2A4550; padding: 8px 10px; display: grid; gap: 6px; }
+html[data-theme="5"] .sub-heading { font-size: 12px; color: var(--t5-cyan); }
+html[data-theme="5"] .sub-heading::before { content: "== "; }
+html[data-theme="5"] .sub-heading::after { content: " =="; }
+
+/* ASCII-Block Progress Bar */
+html[data-theme="5"] .progress-track { height: 14px; border: 1px solid var(--t5-cyan); background: var(--t5-bg); padding: 2px; }
+html[data-theme="5"] .progress-fill { height: 100%; background: repeating-linear-gradient(90deg, var(--t5-green) 0 8px, var(--t5-bg) 8px 10px); }
+html[data-theme="5"] .specs-list { display: grid; gap: 4px; font-size: 12px; color: var(--t5-ink-muted); }
+html[data-theme="5"] .specs-list dt { color: var(--t5-gold); font-weight: 700; }
+html[data-theme="5"] .related-item { padding: 4px 0; border-bottom: 1px dashed #2A4550; font-size: 12px; }
+
+/* DOWNLOADS, FRIENDS, PATCHES */
+html[data-theme="5"] .download-global-actions, html[data-theme="5"] .pill-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+html[data-theme="5"] .download-telemetry { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--t5-cyan); margin-bottom: 10px; }
+html[data-theme="5"] .telemetry-cell { padding: 6px 8px; border-right: 1px solid #2A4550; }
+html[data-theme="5"] .telemetry-cell:last-child { border-right: 0; }
+html[data-theme="5"] .telemetry-cell-error { background: var(--t5-danger-bg); }
+html[data-theme="5"] .telemetry-label { display: block; font-size: 10.5px; color: var(--t5-ink-muted); }
+html[data-theme="5"] .telemetry-value { font-size: 15px; color: var(--t5-gold); }
+html[data-theme="5"] .telemetry-cell-error .telemetry-value,
+html[data-theme="5"] .telemetry-cell-error .telemetry-label { color: var(--t5-danger-fg); }
+
+html[data-theme="5"] .download-list { display: grid; gap: 6px; }
+html[data-theme="5"] .download-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid #2A4550; padding: 8px 10px; background: var(--t5-bg); }
+html[data-theme="5"] .download-item[data-dl-state="error"] { background: var(--t5-danger-bg); border-color: var(--t5-danger-fg); }
+html[data-theme="5"] .dl-thumb-wrap { display: none; }
+html[data-theme="5"] .dl-main { display: grid; gap: 5px; }
+html[data-theme="5"] .dl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html[data-theme="5"] .dl-state-badge { font-size: 11px; font-weight: 700; padding: 1px 6px; }
+html[data-theme="5"] .dl-state-badge[data-dl-state="downloading"] { background: var(--t5-green); color: var(--t5-bg); }
+html[data-theme="5"] .dl-state-badge[data-dl-state="paused"] { background: var(--t5-gold); color: var(--t5-bg); }
+html[data-theme="5"] .dl-state-badge[data-dl-state="error"] { background: var(--t5-danger-fg); color: #1F0404; }
+html[data-theme="5"] .dl-pct { margin-left: auto; color: var(--t5-cyan); font-weight: 700; }
+html[data-theme="5"] .download-item[data-dl-state="paused"] .progress-fill { background: repeating-linear-gradient(90deg, var(--t5-gold) 0 8px, var(--t5-bg) 8px 10px); }
+html[data-theme="5"] .download-item[data-dl-state="error"] .progress-fill { background: repeating-linear-gradient(90deg, var(--t5-danger-fg) 0 8px, var(--t5-danger-bg) 8px 10px); }
+html[data-theme="5"] .dl-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--t5-ink-muted); }
+html[data-theme="5"] .dl-error-box { color: var(--t5-danger-fg); font-size: 11.5px; border-top: 1px dashed var(--t5-danger-fg); padding-top: 4px; }
+html[data-theme="5"] .dl-actions { display: flex; flex-direction: column; gap: 4px; }
+
+html[data-theme="5"] .friends-list { display: grid; gap: 4px; }
+html[data-theme="5"] .friend-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; border: 1px solid #243C47; padding: 6px 8px; background: var(--t5-bg); }
+html[data-theme="5"] .friend-avatar { width: 34px; height: 34px; border: 1px solid var(--t5-cyan); }
+html[data-theme="5"] .friend-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+html[data-theme="5"] .friend-name { color: var(--t5-gold); }
+html[data-theme="5"] .friend-handle, html[data-theme="5"] .friend-meta { font-size: 11px; color: var(--t5-ink-muted); }
+html[data-theme="5"] .friend-status-badge { font-size: 11px; font-weight: 700; padding: 0 5px; border: 1px solid currentColor; }
+html[data-theme="5"] .friend-status-badge[data-friend-status="in-game"] { color: var(--t5-green); }
+html[data-theme="5"] .friend-status-badge[data-friend-status="online"] { color: var(--t5-cyan); }
+html[data-theme="5"] .friend-status-badge[data-friend-status="away"] { color: var(--t5-gold); }
+html[data-theme="5"] .friend-status-badge[data-friend-status="offline"] { color: var(--t5-ink-muted); }
+html[data-theme="5"] .friend-activity { font-size: 12px; }
+html[data-theme="5"] .friend-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+
+html[data-theme="5"] .patches-list { display: grid; gap: 8px; }
+html[data-theme="5"] .patch-card { border: 1px solid var(--t5-cyan); background: var(--t5-bg); padding: 10px 12px; display: grid; gap: 6px; }
+html[data-theme="5"] .patch-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; border-bottom: 1px dashed #2A4550; padding-bottom: 5px; font-size: 11.5px; }
+html[data-theme="5"] .patch-badges, html[data-theme="5"] .patch-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+html[data-theme="5"] .patch-version { background: var(--t5-gold); color: var(--t5-bg); padding: 0 6px; font-weight: 700; }
+html[data-theme="5"] .patch-category { border: 1px solid var(--t5-cyan); color: var(--t5-cyan); padding: 0 6px; }
+html[data-theme="5"] .patch-meta { color: var(--t5-ink-muted); }
+html[data-theme="5"] .patch-title { font-size: 14.5px; color: var(--t5-ink); }
+html[data-theme="5"] .patch-summary { color: var(--t5-ink-muted); font-size: 12.5px; }
+html[data-theme="5"] .patch-changes { padding-left: 16px; list-style: square; display: grid; gap: 3px; font-size: 12px; }
+
+/* EMPTY STATES */
+html[data-theme="5"] .empty-state { border: 3px double var(--t5-gold); padding: 32px 20px; text-align: center; display: grid; justify-items: center; gap: 10px; background: var(--t5-bg); }
+html[data-theme="5"] .empty-glyph { font-size: 36px; font-weight: 700; color: var(--t5-gold); }
+html[data-theme="5"] .empty-kicker { color: var(--t5-cyan); font-size: 11.5px; }
+html[data-theme="5"] .empty-title { font-size: 18px; color: var(--t5-ink); }
+html[data-theme="5"] .empty-desc { max-width: 520px; color: var(--t5-ink-muted); }
+html[data-theme="5"] .empty-suggestions, html[data-theme="5"] .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+/* 5. FOOTER STATUS LINE */
+html[data-theme="5"] .shell-footer {
+  grid-area: footer;
+  border: 1px solid var(--t5-cyan);
+  background: var(--t5-panel);
+  padding: 6px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+html[data-theme="5"] .footer-status { color: var(--t5-green); font-weight: 700; }
+html[data-theme="5"] .footer-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; color: var(--t5-ink-muted); }
+html[data-theme="5"] kbd { background: var(--t5-cyan); color: var(--t5-bg); padding: 0 4px; font-weight: 700; }
+
+html[data-theme="5"] .t5-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 12px;
+  background: var(--t5-gold);
+  vertical-align: middle;
+  margin-left: 6px;
+  animation: t5Blink 900ms steps(2) infinite;
+}
+@keyframes t5Blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Theme 5 Signature Transition Overlay (9600-Baud Stepped Raster Screen Buffer Redraw) */
+.t5-raster-redraw {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    #07090C 0 18px,
+    #11242D 18px 20px
+  );
+  display: grid;
+  place-items: center;
+  animation: t5Raster 320ms steps(8) forwards;
+}
+.t5-raster-msg {
+  border: 3px double #7BE3F6;
+  background: #07090C;
+  color: #7BE3F6;
+  padding: 10px 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700;
+  font-size: 14px;
+}
+@keyframes t5Raster {
+  0% { clip-path: inset(0 0 0 0); opacity: 0.98; }
+  50% { clip-path: inset(40% 0 0 0); opacity: 0.9; }
+  100% { clip-path: inset(100% 0 0 0); opacity: 0; }
+}
+
+/* Responsive Breakpoints: 360px -> 2560px */
+@media (max-width: 1180px) {
+  html[data-theme="5"] .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "main"
+      "spotlight"
+      "footer";
+  }
+  html[data-theme="5"] .shell-spotlight {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-theme="5"] .app-shell {
+    padding: 6px 6px 96px;
+  }
+  html[data-theme="5"] .nav-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  html[data-theme="5"] .nav-item {
+    font-size: 11px;
+    gap: 4px;
+  }
+  html[data-theme="5"] .nav-key {
+    padding: 5px 5px;
+  }
+  html[data-theme="5"] .nav-count { display: none; }
+  html[data-theme="5"] .game-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px;
+  }
+  html[data-theme="5"] .game-info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  html[data-theme="5"] .game-meta-row {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  html[data-theme="5"] .detail-layout,
+  html[data-theme="5"] .download-item,
+  html[data-theme="5"] .friend-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme="5"] .detail-metrics,
+  html[data-theme="5"] .download-telemetry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,1 @@
+fn main() { print(to_int(pow(2.0, 10.0))); print(cos(0.0)); print(sin(0.0)); print(to_int(atan2(0.0, 1.0))) }

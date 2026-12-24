@@ -1,0 +1,1780 @@
+{
+  "01-rts-thousand-units": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "IRON LEGION — 1,000-Unit Deterministic RTS",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 6,
+      "done": true,
+      "checks": [
+        {
+          "name": "10-Min Determinism (12,000 ticks, tick-by-tick hash)",
+          "pass": true,
+          "measured": "0 mismatches / 12000 ticks (final 0x91189309)",
+          "expected": "0 mismatches across 12000 ticks"
+        },
+        {
+          "name": "Replay Midpoint Seek State Hash Match (commands-only)",
+          "pass": true,
+          "measured": "mid 0x54cff4b7 == live 0x54cff4b7 (815 cmds, 50.3KB)",
+          "expected": "Bit-exact hash match at ticks 3000, 6000, 9000, 12000"
+        },
+        {
+          "name": "Replay Timeline Seek Speed (< 1000ms)",
+          "pass": true,
+          "measured": "cold 0->6000: 398.9ms | warm 9000->3000: 17.3ms",
+          "expected": "< 1000ms for any timeline seek"
+        },
+        {
+          "name": "Bridge Crossing: 500 Units Zero Stuck",
+          "pass": true,
+          "measured": "0 stuck (500/500 crossed in 514 ticks / 25.7s)",
+          "expected": "0 stuck units (500/500 crossed)"
+        },
+        {
+          "name": "Bridge Crowd Flow (Multi-Lane & Non-Squished)",
+          "pass": true,
+          "measured": "4/4 lanes active, avg width 105.1px/128px, max severe overlaps 8/124750 pairs",
+          "expected": ">=3/4 lanes, >=70px spread, <=10 severe overlap pairs"
+        },
+        {
+          "name": "Unit Counter Reversals (Equal 1000-Resource Armies)",
+          "pass": true,
+          "measured": "6/6 confirmed (Trooper>Lancer:OK, Pyro>Trooper:OK, Rail>Pyro:OK, Trooper>Rail:OK, Lancer>Artillery:OK, Artillery>Pyro:OK)",
+          "expected": "6/6 counter matchups flip outcome"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        30,
+        45
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "02-belt-factory": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "직선 벨트 처리량",
+          "pass": true,
+          "measured": "15.00/s (좌 7.50 + 우 7.50, 오차 0.00%)",
+          "expected": "15.00/s (±1%)"
+        },
+        {
+          "name": "곡선 벨트 처리량 (좌/우회전)",
+          "pass": true,
+          "measured": "15.00/s (좌 7.50 + 우 7.50, 곡선 4/4, 오차 0.00%)",
+          "expected": "15.00/s (±1%)"
+        },
+        {
+          "name": "옆에서 합류 처리량",
+          "pass": true,
+          "measured": "15.00/s (좌합류 7.50 + 우합류 7.50, 오차 0.00%)",
+          "expected": "15.00/s (각 레인 7.50/s, ±1%)"
+        },
+        {
+          "name": "분배기 처리량 (1→2 및 2→2)",
+          "pass": true,
+          "measured": "1→2: 15.00/s (7.50+7.50), 2→2: 30.00/s",
+          "expected": "1→2: 15.00/s (7.50+7.50), 2→2: 30.00/s (±1%)"
+        },
+        {
+          "name": "지하 벨트 처리량",
+          "pass": true,
+          "measured": "15.00/s (터널 연결 정상, 오차 0.00%)",
+          "expected": "15.00/s (±1%)"
+        },
+        {
+          "name": "10만 틱 매 틱 보존 법칙 & 비겹침",
+          "pass": true,
+          "measured": "위반 0회/100,000틱 (겹침 0, 생산=5562, 소비=3909, 벨트=678, 기계=175, 상자=800)",
+          "expected": "위반 0회/100,000틱 (매 틱 생산=소비+벨트+기계+상자)"
+        },
+        {
+          "name": "저장 후 불러오기 1만 틱 동등성",
+          "pass": true,
+          "measured": "원본 #d24a1155 vs 복원 #d24a1155 (차이 0건, 총 11500틱)",
+          "expected": "10,000틱 후 상태 해시 및 전체 상태 100% 일치"
+        }
+      ],
+      "passed": 7,
+      "total": 7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "벨트 위의 공장 — Factory Automation",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        30,
+        45
+      ],
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "04-grapple-city": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 2,
+      "done": true,
+      "checks": [
+        {
+          "name": "감아올리기 없이 60초 스윙 에너지 변화",
+          "pass": true,
+          "measured": "0.0013% (전체 E 대비 0.0001%, 최고속도 72 km/h)",
+          "expected": "≤ 2.0%"
+        },
+        {
+          "name": "60초 스윙 로프 길이 오차",
+          "pass": true,
+          "measured": "0.00000 cm (랜덤 3분 최대 0.0627 cm)",
+          "expected": "≤ 1.00 cm"
+        },
+        {
+          "name": "무작위 입력 3분 건물 관통",
+          "pass": true,
+          "measured": "0회 (최대 침투 0.0000m · 10,800프레임 · 모서리 꺾임 0회)",
+          "expected": "0회"
+        },
+        {
+          "name": "갈고리 허공 부착",
+          "pass": true,
+          "measured": "0회 (실제 건물 부착 100회 · 최대 면 오차 0.00mm · 허공 거부 33/40)",
+          "expected": "0회"
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "GRAPPLE CITY · 빌딩 숲 그래플 스윙",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "05-pixel-alchemy": {
+    "entry": "index.html",
+    "stills": {
+      "sandbox=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "밀폐 용기 물 보존 (10,000틱)",
+          "pass": true,
+          "measured": "1530 / 1530 cells (delta: 0, 61ms)",
+          "expected": "delta === 0 (10,000 ticks)"
+        },
+        {
+          "name": "중앙 모래 낙하 좌우 대칭성",
+          "pass": true,
+          "measured": "L=1556, R=1588, C=56 (차이 1.02%)",
+          "expected": "<= 2.0%"
+        },
+        {
+          "name": "전체 월드(2048×1024) 활성 틱 시간",
+          "pass": true,
+          "measured": "avg 8.71ms · p50 8.70ms · p95 13.20ms (2048/2048 chunks)",
+          "expected": "<= 16.67ms (60fps, 전체 청크 활성)"
+        },
+        {
+          "name": "정지 영역 계산 스킵 (Sleeping Chunks)",
+          "pass": true,
+          "measured": "activeChunks=0/2048, 0.000ms/tick",
+          "expected": "activeChunks === 0 & < 0.5ms"
+        },
+        {
+          "name": "데이터 테이블 연쇄 반응 (용암+물→돌+증기→물 & 이끼 성장)",
+          "pass": true,
+          "measured": "돌 +78, 최대증기 78, 응결물 532, 이끼 32→126",
+          "expected": "돌·증기 생성, 증기→물 응결, 이끼 성장"
+        },
+        {
+          "name": "지형 분리 강체 · 연소 변형 · 조각 분열",
+          "pass": true,
+          "measured": "분리 1개(240px) → 연소 후 142px, 최대 3조각 분열",
+          "expected": "분리 >= 1, 픽셀 감소, 분열 >= 2조각"
+        },
+        {
+          "name": "마법봉 주문 순서 의존성",
+          "pass": true,
+          "measured": "A(1→3) vs B(3→1) · 이중시전 궤적 C[1,1] vs D[1,0]",
+          "expected": "동일 주문 재배치 시 서로 다른 시전 트리"
+        },
+        {
+          "name": "동적 조명 지형 그림자 차폐",
+          "pass": true,
+          "measured": "광원 앞 249.3 vs 벽 뒤 그림자 22.5 (11.1배)",
+          "expected": "명암비 >= 4.0x"
+        },
+        {
+          "name": "공유 물질 규칙 (기름 유인 화염 처치 & 젖음 방화)",
+          "pass": true,
+          "measured": "적 기름+원거리불 HP 0 (처치), 젖음 발화=false",
+          "expected": "적 화염 처치 & 젖음 발화 차단"
+        },
+        {
+          "name": "콘텐츠·월드 규모 요건",
+          "pass": true,
+          "measured": "물질 20종 · 주문 22종 · 적 7종+보스1 · 구역 4개 · 2048×1024",
+          "expected": "물질>=14, 주문>=16, 적>=6+보스1, 구역>=3, >=2048×1024"
+        }
+      ],
+      "passed": 10,
+      "total": 10,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "픽셀 연금술 던전 — Pixel Alchemy",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "03-deckbuilder-balance": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "적 예고 피해 = 실제 피해 (무작위 전투 1,000판)",
+          "pass": true,
+          "measured": "불일치 0건 / 공격 판정 6,896회 (1000판)",
+          "expected": "불일치 0건"
+        },
+        {
+          "name": "전투 중 저장/이어하기 상태 동일성",
+          "pass": true,
+          "measured": "100/100판 상태 완전 일치 (불일치 0건)",
+          "expected": "100/100판 완전 일치"
+        },
+        {
+          "name": "무한 루프 조합 안전 감지 및 차단",
+          "pass": true,
+          "measured": "2/2 시나리오 안전 차단 (최대 32 이벤트, 0.2ms)",
+          "expected": "2/2 시나리오 무한 루프 차단 및 정상 상태 유지"
+        },
+        {
+          "name": "콘텐츠 규모 및 동일 시드 재현성",
+          "pass": true,
+          "measured": "카드 60장, 유물 25개, 적 12/3/2, 시드 일치=true",
+          "expected": "카드 60장, 유물 25개, 일반12/엘리트3/보스2, 시드 일치=true"
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "CHRONO SPIRE · 태엽 첨탑",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "06-lighthouse-90s": {
+    "entry": "index.html",
+    "stills": {
+      "t=12": {
+        "errors": [],
+        "external": []
+      },
+      "t=38": {
+        "errors": [],
+        "external": []
+      },
+      "t=62": {
+        "errors": [],
+        "external": []
+      },
+      "t=80": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 3,
+      "done": true,
+      "checks": [
+        {
+          "name": "Determinism (20 timestamps fwd vs bwd max channel diff)",
+          "pass": true,
+          "measured": "max=0, mean=0.0000, mismatchPx=0",
+          "expected": "0 (pixel-identical)"
+        },
+        {
+          "name": "1080p Overall Average Frame Time",
+          "pass": true,
+          "measured": "1.62 ms (615.7 fps)",
+          "expected": "<= 16.67 ms (60 fps)"
+        },
+        {
+          "name": "Shot 01 Avg Frame Time (0–12s)",
+          "pass": true,
+          "measured": "1.32 ms (759.5 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 02 Avg Frame Time (12–21s)",
+          "pass": true,
+          "measured": "0.90 ms (1111.1 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 03 Avg Frame Time (21–30s)",
+          "pass": true,
+          "measured": "1.25 ms (800.0 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 04 Avg Frame Time (30–39s)",
+          "pass": true,
+          "measured": "1.04 ms (960.0 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 05 Avg Frame Time (39–45s)",
+          "pass": true,
+          "measured": "1.33 ms (750.0 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 06 Avg Frame Time (45–51s)",
+          "pass": true,
+          "measured": "1.56 ms (641.7 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 07 Avg Frame Time (51–63s)",
+          "pass": true,
+          "measured": "2.18 ms (458.0 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 08 Avg Frame Time (63–72s)",
+          "pass": true,
+          "measured": "2.09 ms (478.1 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 09 Avg Frame Time (72–81s)",
+          "pass": true,
+          "measured": "2.11 ms (474.3 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Shot 10 Avg Frame Time (81–90s)",
+          "pass": true,
+          "measured": "2.46 ms (406.8 fps)",
+          "expected": "<= 16.67 ms"
+        },
+        {
+          "name": "Max Flashes in Any 1s Window (Lightning + Rendered Luminance)",
+          "pass": true,
+          "measured": "1 / 1s (lightning=1, rendered=1 @ 2.5–3.8s)",
+          "expected": "<= 3 / 1s"
+        }
+      ],
+      "passed": 13,
+      "total": 13,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "등대가 깨어나는 90초",
+      "errors": [],
+      "external": []
+    }
+  },
+  "07-hangul-kinetic": {
+    "entry": "index.html",
+    "stills": {
+      "t=8": {
+        "errors": [],
+        "external": []
+      },
+      "t=24": {
+        "errors": [],
+        "external": []
+      },
+      "t=44": {
+        "errors": [],
+        "external": []
+      },
+      "specimen=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "낱자로 내리는 밤",
+      "errors": [],
+      "external": []
+    }
+  },
+  "09-boss-three-phases": {
+    "entry": "index.html",
+    "stills": {
+      "phase=2": {
+        "errors": [],
+        "external": []
+      },
+      "phase=3": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "SOLVANE — The Threefold Spire",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "08-one-take-zoom": {
+    "entry": "index.html",
+    "stills": {
+      "t=8": {
+        "errors": [],
+        "external": []
+      },
+      "t=25": {
+        "errors": [],
+        "external": []
+      },
+      "t=50": {
+        "errors": [],
+        "external": []
+      },
+      "t=78": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "컷 없는 무한 줌 — One-Take Infinite Zoom (10^24×)",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 6,
+      "done": true,
+      "checks": [
+        {
+          "name": "no_hidden_cuts_global_ratio",
+          "pass": true,
+          "measured": "2.88x (peak 28.88 at 29.8s, median 10.02)",
+          "expected": "<= 3.50x median frame diff"
+        },
+        {
+          "name": "no_hidden_cuts_local_spike",
+          "pass": true,
+          "measured": "1.81x at 84.0s",
+          "expected": "<= 2.20x local neighborhood median"
+        },
+        {
+          "name": "loop_seam_continuity",
+          "pass": true,
+          "measured": "seam MAE 13.15 (1.31x median, 1.03x neighbors)",
+          "expected": "<= 2.00x median & <= 1.50x neighbors"
+        },
+        {
+          "name": "loop_exact_closure",
+          "pass": true,
+          "measured": "MAE(90.0s, 0.0s) = 0.0000",
+          "expected": "<= 0.1000"
+        },
+        {
+          "name": "continuous_detail_no_blank_frames",
+          "pass": true,
+          "measured": "minEdge=2.33@48.6s, minStd=8.6@36.8s, luma=[9.8, 151.4]",
+          "expected": "edge>=1.8, std>=7.0, luma in [3.5, 245]"
+        },
+        {
+          "name": "total_scale_exceeds_1e20",
+          "pass": true,
+          "measured": "10^24.0x",
+          "expected": "> 10^20x"
+        },
+        {
+          "name": "zero_external_network_requests",
+          "pass": true,
+          "measured": "0 requests",
+          "expected": "0 requests"
+        }
+      ],
+      "passed": 7,
+      "total": 7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "10-summon-ritual": {
+    "entry": "index.html",
+    "stills": {
+      "force=5": {
+        "errors": [],
+        "external": []
+      },
+      "force=5fake": {
+        "errors": [],
+        "external": []
+      },
+      "force=ten": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "5★ 실측 비율 vs 90상태 마르코프 연쇄 이론값 (100만 회)",
+          "pass": true,
+          "measured": "1.6040% (16,040회)",
+          "expected": "1.6052% (±0.0500%p, E[L]=62.30회)"
+        },
+        {
+          "name": "4★ 실측 비율 vs 900상태 결합 마르코프 연쇄 이론값 (100만 회)",
+          "pass": true,
+          "measured": "11.7880% (117,880회)",
+          "expected": "11.7916% (±0.1500%p)"
+        },
+        {
+          "name": "마르코프 연쇄 해석해 vs 전이행렬 거듭제곱 수렴 일치",
+          "pass": true,
+          "measured": "오차 5.38e-16",
+          "expected": "< 1.00e-12"
+        },
+        {
+          "name": "천장 확정 불변성 (5★ 90회 / 4★+ 10회 위반 0건)",
+          "pass": true,
+          "measured": "최대 간격 5★=87회, 4★+=10회 (위반 0건)",
+          "expected": "5★ ≤ 90회, 4★+ ≤ 10회 (위반 0건)"
+        },
+        {
+          "name": "5★ 중 페이크 연출(4★→5★ 역전) 부분 비율",
+          "pass": true,
+          "measured": "35.1559% (5,639 / 16,040)",
+          "expected": "35.0000% (±5.0%p)"
+        },
+        {
+          "name": "임의 시점 건너뛰기 vs 끝까지 재생 결과 일치 (500회)",
+          "pass": true,
+          "measured": "500 / 500",
+          "expected": "500 / 500"
+        },
+        {
+          "name": "배속(1×↔2×) 및 백그라운드 탭 복귀(dt 점프) 불변성 (100회)",
+          "pass": true,
+          "measured": "100 / 100",
+          "expected": "100 / 100"
+        }
+      ],
+      "passed": 7,
+      "total": 7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "성명 종루 — NOCTURNE CARILLON",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        26,
+        34,
+        42,
+        50
+      ],
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "12-hit-feel-lab": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "타격감 해부실 — Hit-Feel Anatomy Lab",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "11-rollback-super": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "confirmed_frames_10000",
+          "pass": true,
+          "measured": "A:10000, B:10000 (10002 ticks, 284ms)",
+          "expected": "A:10000, B:10000"
+        },
+        {
+          "name": "state_hash_match_all_frames",
+          "pass": true,
+          "measured": "10000/10000 matched (0 mismatches)",
+          "expected": "10000/10000 matched (0 mismatches)"
+        },
+        {
+          "name": "sfx_confirmed_duplicates",
+          "pass": true,
+          "measured": "A:0, B:0 (deduped A:339, B:369)",
+          "expected": "A:0, B:0"
+        },
+        {
+          "name": "sfx_confirmed_misses",
+          "pass": true,
+          "measured": "Miss A:0, B:0 | Extra A:0, B:0 (Ref:509)",
+          "expected": "Miss A:0, B:0 | Extra A:0, B:0 (Ref:509)"
+        },
+        {
+          "name": "rollback_exercised_within_8f",
+          "pass": true,
+          "measured": "A:2514 (max 8f), B:2659 (max 8f)",
+          "expected": "count > 0, max <= 8f"
+        },
+        {
+          "name": "vfx_zero_phantom_leaks",
+          "pass": true,
+          "measured": "Leaks A:0, B:0 (dissolved A:6, B:11)",
+          "expected": "Leaks A:0, B:0"
+        },
+        {
+          "name": "super_cinematic_phase_lock",
+          "pass": true,
+          "measured": "Supers:15 | Late catch-ups A:5, B:4 | Snaps:0 | FreezeDesync:0",
+          "expected": "Supers >= 2, Snaps:0, FreezeDesync:0"
+        }
+      ],
+      "passed": 7,
+      "total": 7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "ROLLBACK // OVERDRIVE — 2D Rollback Fighting Lab",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "13-chain-resolve": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "random_1000_four_speeds_state_equality",
+          "pass": true,
+          "measured": "1000/1000 games identical across 1x/2x/4x/instant (4000 runs, avg engine 0.038ms)",
+          "expected": "1000/1000 identical (0 mismatches)"
+        },
+        {
+          "name": "post_playback_dom_matches_engine",
+          "pass": true,
+          "measured": "1000/1000 games exact DOM score/target/round/turns/shards match",
+          "expected": "1000/1000 exact DOM matches"
+        },
+        {
+          "name": "mid_playback_speed_switch_invariance",
+          "pass": true,
+          "measured": "120/120 games exact state & DOM match after mid-chain speed switches",
+          "expected": "120/120 exact matches"
+        },
+        {
+          "name": "queued_input_during_playback_invariance",
+          "pass": true,
+          "measured": "120/120 two-move queued sequences matched direct engine & DOM",
+          "expected": "120/120 exact matches"
+        },
+        {
+          "name": "rewind_replay_non_mutation",
+          "pass": true,
+          "measured": "60/60 replays (full/abort/scrub) preserved exact state & DOM",
+          "expected": "60/60 zero-mutation matches"
+        },
+        {
+          "name": "causal_dag_ordering_and_parallelism",
+          "pass": true,
+          "measured": "0 violations across 31544 causal edges; 2950 parallel waves in 1000 runs; demo=20 parallel waves (max ×11)",
+          "expected": "0 causal violations & automatic parallel waves derived from event.deps"
+        },
+        {
+          "name": "demo_60plus_chain_and_1e30_scale",
+          "pass": true,
+          "measured": "82 chain steps, 21 distinct effects, score 8.70×10⁴⁶, engine 0.10ms, 1x tempo 9.69s",
+          "expected": ">=60 steps, >=20 effects active, >=1e30 score, engine <50ms"
+        },
+        {
+          "name": "game_spec_effects_rounds_and_number_tiers",
+          "pass": true,
+          "measured": "26 effects, 10 rounds, R1 score=493 (3-digit), R10 target=1e30, 6 display tiers [0,1,2,3,4,5]",
+          "expected": ">=20 effects, 10 rounds, R1 3-digit score, R10 1e30 target, progressive display tiers"
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "AETHER CIRCUIT — 로직은 0초, 연출은 12초",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "clicked": "⚡ 82단계 데모 연쇄 발동",
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "14-arpg-inventory": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "솔트워크 (SALTWORK) — 손에 붙는 ARPG 인벤토리",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "15-shader-node-editor": {
+    "entry": "index.html",
+    "stills": {
+      "stress=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 2,
+      "done": true,
+      "checks": [
+        {
+          "name": "노드 종류 수 (40종 이상)",
+          "pass": true,
+          "measured": "72종",
+          "expected": ">= 40종"
+        },
+        {
+          "name": "예제 6개 WebGL2 컴파일",
+          "pass": true,
+          "measured": "6/6",
+          "expected": "6/6"
+        },
+        {
+          "name": "무작위 유효 그래프 200개 WebGL2 컴파일",
+          "pass": true,
+          "measured": "200/200",
+          "expected": "200/200"
+        },
+        {
+          "name": "저장/불러오기 & 공유 문자열 코드 일치",
+          "pass": true,
+          "measured": "20/20 (공유 평균 1185자)",
+          "expected": "20/20"
+        },
+        {
+          "name": "무작위 편집 200회 실행 취소 복원",
+          "pass": true,
+          "measured": "200/200 취소 (초기 상태 완전 일치)",
+          "expected": "200/200 초기 상태 완전 일치"
+        },
+        {
+          "name": "순환 연결 차단 및 타입 오류 안내",
+          "pass": true,
+          "measured": "사이클·타입 차단 + 사유 반환",
+          "expected": "차단 + 사유 메시지"
+        },
+        {
+          "name": "미사용 노드 제거(DCE) & 중복 계산 병합(CSE)",
+          "pass": true,
+          "measured": "미사용 제거 1, CSE 1, 호출 1회",
+          "expected": "DCE>=1, CSE>=1, 호출 1회"
+        },
+        {
+          "name": "컴파일 오류 시 마지막 정상 셰이더 유지 & 문제 노드 지목",
+          "pass": true,
+          "measured": "정상 셰이더 유지 + 노드 n2 지목",
+          "expected": "유지 + 오류 노드 지목"
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "PRISM — Shader Node Editor (GLSL ES 3.00)",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 59,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "17-liveops-3am": {
+    "entry": "index.html",
+    "stills": {
+      "scenario=1": {
+        "errors": [],
+        "external": []
+      },
+      "scenario=2": {
+        "errors": [],
+        "external": []
+      },
+      "scenario=3": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "LIVEOPS 03:00 — 온라인 게임 라이브 운영 관제실",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "16-five-design-languages": {
+    "entry": "index.html",
+    "stills": {
+      "theme=1": {
+        "errors": [],
+        "external": []
+      },
+      "theme=2": {
+        "errors": [],
+        "external": []
+      },
+      "theme=3": {
+        "errors": [],
+        "external": []
+      },
+      "theme=4": {
+        "errors": [],
+        "external": []
+      },
+      "theme=5": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "아케이드 볼트 — 같은 앱, 다섯 개의 디자인 언어",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 56.5,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "20-third-time-quitter": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "네 번째 책상 — 이미 돌아가는 코드부터 만져 보는 곳",
+      "errors": [],
+      "external": []
+    }
+  },
+  "18-gesture-spring": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 13,
+      "done": true,
+      "checks": [
+        {
+          "name": "열다가 중간에 잡아 닫기",
+          "pass": true,
+          "measured": "catchJump=0.00px, maxStep=22.3px, closed=true",
+          "expected": "catchJump<4px, maxStep<58px, closed=true"
+        },
+        {
+          "name": "빠르게 두 번 넘기기",
+          "pass": true,
+          "measured": "idx=2, catchJump=0.00px, maxStep=67.1px",
+          "expected": "idx=2, catchJump<3px, maxStep<78px"
+        },
+        {
+          "name": "시트를 끌다가 안쪽 스크롤로 넘어가기",
+          "pass": true,
+          "measured": "detent=2, innerScroll=224.0px, maxStep=27.1px",
+          "expected": "detent=2, innerScroll>45px, maxStep<48px"
+        },
+        {
+          "name": "안쪽 스크롤에서 시트 끌기로 되돌아가기",
+          "pass": true,
+          "measured": "innerScroll=0.0px, detent=0, maxStep=41.3px, jerk=21.5px",
+          "expected": "innerScroll=0, detent<2, maxStep<62px, jerk<36px"
+        },
+        {
+          "name": "확대 후 끝까지 밀어 다음 사진으로 넘기기",
+          "pass": true,
+          "measured": "zoomed=2.24x -> idx=2, settledZoom=1.00x",
+          "expected": "zoomed>2x, idx=2, settledZoom≈1.0x"
+        },
+        {
+          "name": "두 손가락 확대와 이동 (수평 밀기 미오인)",
+          "pass": true,
+          "measured": "state=pinch(true), maxZoom=3.43x, idx 2→2",
+          "expected": "pinch=true, maxZoom>1.8x, idx unchanged"
+        },
+        {
+          "name": "화면 밖 원본 칸으로 자연스럽게 닫기",
+          "pass": true,
+          "measured": "originVisible=false, closed=true, maxStep=30.3px",
+          "expected": "originVisible=false, closed=true, maxStep<52px"
+        },
+        {
+          "name": "길게 눌러 순서 바꾸기 + 가장자리 자동 스크롤",
+          "pass": true,
+          "measured": "reordered=true, autoScroll=84.0px",
+          "expected": "reordered=true, autoScroll>18px"
+        },
+        {
+          "name": "일기 밀어 지우기 및 되돌리기",
+          "pass": true,
+          "measured": "count 60→59→60, scrollDrift=0.0px",
+          "expected": "delete -1, undo restored, scrollDrift<2px"
+        },
+        {
+          "name": "당겨서 새로고침 + 고무줄 저항",
+          "pass": true,
+          "measured": "raw=230px → rubberPeak=103.3px, refreshed=true, maxStep=8.2px",
+          "expected": "68<=peak<170px, refreshed=true, maxStep<42px"
+        }
+      ],
+      "passed": 10,
+      "total": 10,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "여정 · 손가락을 따라오는 여행 사진 일기",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "19-free-coding-school": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "레슨 1 (화면에 첫 움직임 만들기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (30ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 1 (화면에 첫 움직임 만들기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (14ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 1 (화면에 첫 움직임 만들기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 비행선이 계속 움직이지 않고 한 자리에 멈춰 있어요. 고정된 숫자 대신 원래 playerX에 조금씩 더해 보세요. (15ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 2 (내 손으로 조종하기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (12ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 2 (내 손으로 조종하기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 2 (내 손으로 조종하기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 아래쪽 키(keys.down)를 눌렀을 때 아래로 움직이지 않았어요. 아래쪽은 playerY가 커져야 해요. (9ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 3 (한 곳만 고쳐서 속도 바꾸기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 3 (한 곳만 고쳐서 속도 바꾸기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 3 (한 곳만 고쳐서 속도 바꾸기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 스페이스바(keys.space)를 눌렀을 때 평소보다 빨라지지 않았어요. keys.space 조건으로 속도를 키워 보세요. (4ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 4 (화면 밖으로 도망가지 않게 막기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 4 (화면 밖으로 도망가지 않게 막기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 4 (화면 밖으로 도망가지 않게 막기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 위쪽 벽을 뚫고 화면 밖(y < 0)으로 나갔어요. (4ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 5 (반짝이는 별 띄우고 잡기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 5 (반짝이는 별 띄우고 잡기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 5 (반짝이는 별 띄우고 잡기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 비행선이 별 위까지 날아갔는데 별이 잡히지 않았어요. distance(playerX, playerY, starX, starY) < 32 조건으로 별 위치를 바꿔 보세요. (5ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 6 (어디에 나타날지 모르게 만들기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (8ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 6 (어디에 나타날지 모르게 만들기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 6 (어디에 나타날지 모르게 만들기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 별이 매번 비슷한(고정된) 자리로만 옮겨가고 있어요. random(40, WIDTH - 40)으로 매번 새 자리를 뽑아 보세요. (7ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 7 (점수를 세고 화면에 띄우기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 7 (점수를 세고 화면에 띄우기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 7 (점수를 세고 화면에 띄우기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 별을 여러 번 잡았는데 점수가 1에서 더 오르지 않았어요. score = 1 대신 score = score + 1로 누적해 보세요. (7ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 8 (떠다니는 별과 묶음 데이터) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 8 (떠다니는 별과 묶음 데이터) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 8 (떠다니는 별과 묶음 데이터) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 별이 벽에 튕기지 않고 화면 밖으로 나가 버렸어요! 벽에 닿으면 star.vx = -star.vx, star.vy = -star.vy 로 반사시켜 보세요. (6ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 9 (별 하나 더! 똑같은 일에 이름 붙이기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 9 (별 하나 더! 똑같은 일에 이름 붙이기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 9 (별 하나 더! 똑같은 일에 이름 붙이기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 두 번째 별이 움직이지 않고 멈춰 있어요. update() 안에서 updateStar(bonusStar); 를 호출했는지 확인해 보세요. (8ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 10 (운석 여러 개가 쏟아지게 하기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (9ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 10 (운석 여러 개가 쏟아지게 하기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 10 (운석 여러 개가 쏟아지게 하기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 바닥으로 떨어진 운석이 다시 위에서 나타나지 않고 사라져 버렸어요. m.y > HEIGHT + 20일 때 m.y = -20으로 올려 보내 보세요. (5ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 11 (운석에 부딪히면 목숨 줄어들기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 11 (운석에 부딪히면 목숨 줄어들기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 11 (운석에 부딪히면 목숨 줄어들기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 운석 한 번에 하트가 순식간에 여러 개 깎였어요! invincible === 0 조건과 invincible = 60 무적 타이머를 넣었는지 확인해 보세요. (4ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 12 (게임 오버와 다시 시작 만들기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 12 (게임 오버와 다시 시작 만들기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 12 (게임 오버와 다시 시작 만들기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 다시 시작(keys.restart)을 눌렀는데 하트가 3개로 돌아오지 않았어요. resetGame()에서 lives = 3; 도 초기화했는지 확인해 보세요. (5ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "레슨 13 (점점 빨라지는 난이도와 내 게임 완성하기) · 모범 답안",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 13 (점점 빨라지는 난이도와 내 게임 완성하기) · 다른 방식 정답",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과 (pass === true)"
+        },
+        {
+          "name": "레슨 13 (점점 빨라지는 난이도와 내 게임 완성하기) · 흔한 오답 탈락",
+          "pass": true,
+          "measured": "탈락 확인: 점수가 올랐는데 운석 속도가 거의 그대로예요(0점: 2.35, 득점 후: 2.35). score에 따라 운석 속도를 더해 보세요. (6ms)",
+          "expected": "탈락 (pass === false)"
+        },
+        {
+          "name": "무한 루프 차단 · while (true) {}",
+          "pass": true,
+          "measured": "InfiniteLoopError · 5ms",
+          "expected": "2000ms 이내 안전 중단"
+        },
+        {
+          "name": "무한 루프 차단 · for (;;) {}",
+          "pass": true,
+          "measured": "InfiniteLoopError · 4ms",
+          "expected": "2000ms 이내 안전 중단"
+        },
+        {
+          "name": "무한 루프 차단 · update() 내부 무한 반복",
+          "pass": true,
+          "measured": "InfiniteLoopError · 4ms",
+          "expected": "2000ms 이내 안전 중단"
+        },
+        {
+          "name": "무한 재귀 차단 · 자기 호출 함수",
+          "pass": true,
+          "measured": "RangeError · 4ms",
+          "expected": "2000ms 이내 안전 중단"
+        },
+        {
+          "name": "커리큘럼 레슨 수 확인",
+          "pass": true,
+          "measured": "13개 레슨",
+          "expected": "12개 이상"
+        },
+        {
+          "name": "완성작 단일 HTML 내보내기 (오프라인 자립)",
+          "pass": true,
+          "measured": "HTML 16076자 · 외부 URL 0건",
+          "expected": "단일 HTML + 외부 URL 0건"
+        }
+      ],
+      "passed": 45,
+      "total": 45,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "돈 안 버는 코딩 학교 — 게임으로 배우는 무료 프로그래밍",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "22-planet-descent": {
+    "entry": "index.html",
+    "stills": {
+      "shot=1": {
+        "errors": [],
+        "external": []
+      },
+      "shot=2": {
+        "errors": [],
+        "external": []
+      },
+      "shot=3": {
+        "errors": [],
+        "external": []
+      },
+      "shot=4": {
+        "errors": [],
+        "external": []
+      },
+      "shot=5": {
+        "errors": [],
+        "external": []
+      },
+      "shot=6": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Planet Descent — 우주에서 모래알까지",
+      "errors": [],
+      "external": []
+    }
+  },
+  "23-spectral-path-tracer": {
+    "entry": "index.html",
+    "stills": {
+      "scene=1": {
+        "errors": [],
+        "external": []
+      },
+      "scene=2": {
+        "errors": [],
+        "external": []
+      },
+      "scene=3": {
+        "errors": [],
+        "external": []
+      },
+      "scene=4": {
+        "errors": [],
+        "external": []
+      },
+      "scene=5": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 4,
+      "done": true,
+      "checks": [
+        {
+          "name": "White Furnace: Lambertian Diffuse (ρ=1.0)",
+          "pass": true,
+          "measured": 0.99982,
+          "expected": 1,
+          "errorText": "0.018%",
+          "threshold": "≤ 1.00%",
+          "category": "White Furnace"
+        },
+        {
+          "name": "White Furnace: Rough Metal (α_r=0.25, Kulla-Conty)",
+          "pass": true,
+          "measured": 0.99979,
+          "expected": 1,
+          "errorText": "0.021%",
+          "threshold": "≤ 1.00%",
+          "category": "White Furnace"
+        },
+        {
+          "name": "White Furnace: Rough Metal (α_r=0.85, Kulla-Conty)",
+          "pass": true,
+          "measured": 1.00016,
+          "expected": 1,
+          "errorText": "0.016%",
+          "threshold": "≤ 1.00%",
+          "category": "White Furnace"
+        },
+        {
+          "name": "White Furnace: Rough Glass (α_r=0.25, n=BK7, Kulla-Conty)",
+          "pass": true,
+          "measured": 0.99215,
+          "expected": 1,
+          "errorText": "0.785%",
+          "threshold": "≤ 1.00%",
+          "category": "White Furnace"
+        },
+        {
+          "name": "White Furnace: Rough Glass (α_r=0.85, n=BK7, Kulla-Conty)",
+          "pass": true,
+          "measured": 1.00058,
+          "expected": 1,
+          "errorText": "0.058%",
+          "threshold": "≤ 1.00%",
+          "category": "White Furnace"
+        },
+        {
+          "name": "White Furnace: Thin-Film Soap Bubble (Airy R+T=1)",
+          "pass": true,
+          "measured": 0.99992,
+          "expected": 1,
+          "errorText": "0.008%",
+          "threshold": "≤ 1.00%",
+          "category": "White Furnace"
+        },
+        {
+          "name": "Cornell Box: NEE-only vs MIS Mean Luminance",
+          "pass": false,
+          "measured": 0.30937,
+          "expected": 0.32053,
+          "errorText": "3.482%",
+          "threshold": "≤ 1.00%",
+          "category": "Sampling Consistency"
+        },
+        {
+          "name": "Cornell Box: BSDF-only vs MIS Mean Luminance",
+          "pass": false,
+          "measured": 0.41523,
+          "expected": 0.32053,
+          "errorText": "29.546%",
+          "threshold": "≤ 1.00%",
+          "category": "Sampling Consistency"
+        },
+        {
+          "name": "Cornell Box: NEE-only vs BSDF-only Mean Luminance",
+          "pass": false,
+          "measured": 0.30937,
+          "expected": 0.41523,
+          "errorText": "25.495%",
+          "threshold": "≤ 1.00%",
+          "category": "Sampling Consistency"
+        },
+        {
+          "name": "Prism Deviation Angle (450nm, SF11, A=60°, θ₁=62°)",
+          "pass": true,
+          "measured": 71.38361,
+          "expected": 71.38361,
+          "errorText": "0.00000°",
+          "threshold": "≤ 0.050°",
+          "category": "Sellmeier Dispersion"
+        },
+        {
+          "name": "Prism Deviation Angle (550nm, SF11, A=60°, θ₁=62°)",
+          "pass": true,
+          "measured": 67.25063,
+          "expected": 67.25066,
+          "errorText": "0.00003°",
+          "threshold": "≤ 0.050°",
+          "category": "Sellmeier Dispersion"
+        },
+        {
+          "name": "Prism Deviation Angle (650nm, SF11, A=60°, θ₁=62°)",
+          "pass": true,
+          "measured": 65.3386,
+          "expected": 65.33864,
+          "errorText": "0.00004°",
+          "threshold": "≤ 0.050°",
+          "category": "Sellmeier Dispersion"
+        },
+        {
+          "name": "BVH vs Brute-Force (10,000 rays on 131,850 triangles)",
+          "pass": true,
+          "measured": 10000,
+          "expected": 10000,
+          "errorText": "0 mismatch (max |Δt|=0.00e+0)",
+          "threshold": "10,000 / 10,000 exact",
+          "category": "Acceleration Structure"
+        }
+      ],
+      "passed": 10,
+      "total": 13,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 26.3,
+      "p95ms": 50.1,
+      "title": "Spectral Path Tracer (380–720nm · WebGL2)",
+      "errors": [],
+      "external": []
+    }
+  },
+  "24-kerr-black-hole": {
+    "entry": "index.html",
+    "stills": {
+      "shot=1": {
+        "errors": [],
+        "external": []
+      },
+      "shot=2": {
+        "errors": [],
+        "external": []
+      },
+      "shot=3": {
+        "errors": [],
+        "external": []
+      },
+      "shot=4": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "임계 충돌 변수 b_crit (a = 0)",
+          "pass": true,
+          "measured": 5.196150302886963,
+          "measuredGpu32": 5.196150302886963,
+          "measuredCpu64": 5.196154322136135,
+          "expected": 5.196152422706632
+        },
+        {
+          "name": "약중력장 빛의 휘어짐 (a = 0, b = 1000M)",
+          "pass": true,
+          "measured": 0.004011869430541992,
+          "measuredGpu32": 0.004011869430541992,
+          "measuredCpu64": 0.004011823781034707,
+          "expected": 0.004
+        },
+        {
+          "name": "광자 구 반지름 r_ph (a = 0)",
+          "pass": true,
+          "measured": 3.0001220703125,
+          "measuredGpu32": 3.0001220703125,
+          "measuredCpu64": 3.0000000001245555,
+          "expected": 3
+        },
+        {
+          "name": "순행 ISCO (a = 0)",
+          "pass": true,
+          "measured": 5.999999990254247,
+          "measuredGpu32": null,
+          "measuredCpu64": 5.999999990254247,
+          "expected": 6
+        },
+        {
+          "name": "역행 ISCO (a = 0)",
+          "pass": true,
+          "measured": 5.999999990254247,
+          "measuredGpu32": null,
+          "measuredCpu64": 5.999999990254247,
+          "expected": 6
+        },
+        {
+          "name": "순행 ISCO (a = 0.9)",
+          "pass": true,
+          "measured": 2.320883043120549,
+          "measuredGpu32": null,
+          "measuredCpu64": 2.320883043120549,
+          "expected": 2.320883041761887
+        },
+        {
+          "name": "역행 ISCO (a = 0.9)",
+          "pass": true,
+          "measured": 8.717352256417737,
+          "measuredGpu32": null,
+          "measuredCpu64": 8.717352256417737,
+          "expected": 8.717352279606489
+        },
+        {
+          "name": "1,000 광선 에너지 보존 최대 상대 오차 (a = 0.9)",
+          "pass": true,
+          "measured": 0.000038426456740126014,
+          "measuredGpu32": 0.000038426456740126014,
+          "measuredCpu64": 0.0000014400908802678457,
+          "expected": 0
+        },
+        {
+          "name": "1,000 광선 각운동량 L_z 보존 최대 상대 오차 (a = 0.9)",
+          "pass": true,
+          "measured": 0.00003362292409292422,
+          "measuredGpu32": 0.00003362292409292422,
+          "measuredCpu64": 0.000003083828904298592,
+          "expected": 0
+        },
+        {
+          "name": "1,000 광선 카터 상수 Q 보존 최대 상대 오차 (a = 0.9)",
+          "pass": true,
+          "measured": 0.002319986466318369,
+          "measuredGpu32": 0.002319986466318369,
+          "measuredCpu64": 0.000005122821014374682,
+          "expected": 0
+        }
+      ],
+      "passed": 10,
+      "total": 10,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "Kerr Black Hole — 일반상대론 실시간 측지선 렌더러",
+      "errors": [],
+      "external": []
+    }
+  }
+}

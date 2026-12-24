@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>컷 없는 무한 줌 — 10²⁵ 원테이크 루프</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040914;
+      color: #e6f2ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #stage {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .telemetry {
+      position: fixed;
+      left: 20px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    }
+    .stage-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    #hud-stage-ko {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: rgba(235, 246, 255, 0.92);
+    }
+    #hud-stage-en {
+      font: 11px ui-monospace, "SF Mono", Menlo, monospace;
+      color: rgba(142, 212, 232, 0.68);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .scale-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 12px ui-monospace, "SF Mono", Menlo, monospace;
+      color: rgba(196, 224, 248, 0.78);
+    }
+    #hud-exp {
+      color: #6ef2e2;
+      font-weight: 600;
+    }
+    #hud-time {
+      color: rgba(172, 198, 226, 0.62);
+    }
+    .controls {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .ctrl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(132, 182, 226, 0.25);
+      background: rgba(8, 16, 32, 0.48);
+      backdrop-filter: blur(8px);
+      color: rgba(226, 242, 255, 0.78);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .ctrl-btn:hover {
+      background: rgba(22, 42, 74, 0.72);
+      border-color: rgba(110, 242, 226, 0.55);
+      color: #ffffff;
+    }
+    #hint {
+      position: fixed;
+      bottom: 24px;
+      right: 22px;
+      font: 11px ui-monospace, "SF Mono", Menlo, monospace;
+      color: rgba(186, 212, 238, 0.5);
+      letter-spacing: 0.03em;
+      transition: opacity 0.6s ease;
+    }
+    .progress-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(132, 182, 226, 0.12);
+    }
+    #hud-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38d4be, #5ee8ff, #ffcb6b);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div id="hud">
+    <div class="telemetry">
+      <div class="stage-line">
+        <span id="hud-stage-ko">픽셀 눈동자</span>
+        <span id="hud-stage-en">Pixel Pupil</span>
+      </div>
+      <div class="scale-line">
+        <span id="hud-scale">2.0 cm</span>
+        <span id="hud-exp">10^0.00</span>
+        <span id="hud-time">00.0s / 90s</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-sound" class="ctrl-btn" title="소리 켜기 (M)" aria-label="소리 토글">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      </button>
+      <button id="btn-play" class="ctrl-btn" title="일시정지 (Space)" aria-label="재생 또는 일시정지">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+      </button>
+      <button id="btn-reset" class="ctrl-btn" title="처음으로" aria-label="처음으로">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+      </button>
+    </div>
+
+    <div id="hint">스크롤: 앞뒤 이동 · Space: 정지 · M: 소리</div>
+
+    <div class="progress-track">
+      <div id="hud-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Classic relative scripts for guaranteed file:// execution (zero network, zero build cache) -->
+  <script src="src/math.js"></script>
+  <script src="src/layers/cosmic.js"></script>
+  <script src="src/layers/solar.js"></script>
+  <script src="src/layers/city.js"></script>
+  <script src="src/layers/room.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/verify.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

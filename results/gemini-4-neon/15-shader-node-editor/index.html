@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISM — Shader Node Editor (GLSL ES 3.00)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div>
+            <div class="brand-name">PRISM</div>
+            <div class="brand-sub">GLSL ES 3.00 Shader Graph</div>
+          </div>
+        </div>
+        <select id="preset-select" class="top-select" title="예제 셰이더 선택"></select>
+        <button type="button" class="btn primary" id="btn-add-node" title="노드 검색 (Space / Tab)">+ 노드</button>
+        <div class="sep"></div>
+        <button type="button" class="btn" id="btn-undo" disabled title="실행 취소 (⌘Z)">↶ <span class="count-pill" id="undo-count">0</span></button>
+        <button type="button" class="btn" id="btn-redo" disabled title="다시 실행 (⌘⇧Z)">↷</button>
+        <div class="sep"></div>
+        <button type="button" class="btn" id="btn-layout" title="그래프 자동 정렬 (L)">정렬</button>
+        <button type="button" class="btn" id="btn-subgraph" title="선택 노드를 서브그래프로 묶기 (⌘G)">서브그래프</button>
+        <button type="button" class="btn" id="btn-comment" title="코멘트 상자 추가 (C)">코멘트</button>
+        <button type="button" class="btn" id="btn-fit" title="전체 맞추기 (F)">맞춤</button>
+      </div>
+
+      <div class="topbar-group">
+        <button type="button" class="btn active" id="btn-toggle-left" title="팔레트·인스펙터 패널">패널</button>
+        <button type="button" class="btn active" id="btn-node-previews" title="노드별 실시간 썸네일 미리보기">썸네일</button>
+        <button type="button" class="btn active" id="btn-minimap" title="미니맵 토글 (M)">미니맵</button>
+        <div class="sep"></div>
+        <button type="button" class="btn" id="btn-load" title="JSON 파일 불러오기">불러오기</button>
+        <button type="button" class="btn" id="btn-save" title="JSON 파일 저장">저장</button>
+        <button type="button" class="btn" id="btn-share" title="짧은 문자열 공유">공유</button>
+        <button type="button" class="btn" id="btn-help" title="단축키 및 키보드 작업 가이드 (?)">?</button>
+        <input type="file" id="file-import-input" accept=".json" class="hidden" />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside id="left-dock"></aside>
+
+      <section class="graph-pane">
+        <canvas id="graph-canvas"></canvas>
+        <div class="graph-overlay-top">
+          <div id="subgraph-breadcrumb" class="breadcrumb-bar hidden"></div>
+        </div>
+        <div id="kb-connect-hud" class="kb-connect-hud hidden"></div>
+        <div class="graph-statusbar">
+          <span id="status-text">Space 검색 · 선을 빈 곳에 놓아 타입 필터 · 선 위에 노드 드롭 시 끼워넣기 · I/O/K 키보드 연결</span>
+          <span id="mini-fps" class="mini-fps">-- fps</span>
+        </div>
+      </section>
+
+      <div class="v-splitter" id="splitter-right" title="드래그하여 영역 크기 조절"></div>
+
+      <section id="right-dock">
+        <div id="preview-pane">
+          <canvas id="preview-canvas"></canvas>
+          <div class="preview-bar-top">
+            <div class="mesh-pills">
+              <button type="button" class="mesh-btn active" data-mesh="sphere">구</button>
+              <button type="button" class="mesh-btn" data-mesh="plane">평면</button>
+              <button type="button" class="mesh-btn" data-mesh="torus">토러스</button>
+              <button type="button" class="mesh-btn" data-mesh="knot">굴곡</button>
+            </div>
+            <div class="preview-controls">
+              <select id="lighting-select" class="preview-select" title="조명 환경"></select>
+              <button type="button" class="btn tiny active" id="btn-autorotate" title="자동 회전">회전</button>
+              <button type="button" class="btn tiny active" id="btn-bloom" title="HDR 블룸 발광">블룸</button>
+              <button type="button" class="btn tiny" id="btn-wireframe" title="와이어프레임 오버레이">와이어</button>
+              <button type="button" class="btn tiny" id="btn-pause-time" title="시간 일시정지">⏸</button>
+              <button type="button" class="btn tiny" id="btn-reset-cam" title="카메라 초기화">↺</button>
+            </div>
+          </div>
+          <div id="preview-error-banner" class="preview-error-banner hidden"></div>
+        </div>
+
+        <div class="h-splitter" id="splitter-preview" title="드래그하여 미리보기/코드 높이 조절"></div>
+
+        <div id="code-panel"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+struct Box { v: int }
+let b: Box = Box { v: 1 }
+fn bump() { b.v += 41 }
+fn main() { bump(); gc_collect(); print(b.v) }

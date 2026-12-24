@@ -1,0 +1,120 @@
+=== no main
+fn start(){}
+>>> 진입점
+=== main argument
+fn main(x:Int){}
+>>> 진입점
+=== bad token
+fn main(){let a=@;}
+>>> 알 수 없는 문자
+=== missing semicolon
+fn main(){print(4)}
+>>> ';'
+=== missing expression
+fn main(){let a=;}
+>>> 표현식
+=== bad string
+fn main(){print("bad\q");}
+>>> 문자열
+=== overflow
+fn main(){print(4294967296);}
+>>> 정수 범위
+=== mismatch
+fn main(){let active:Bool=42;}
+>>> Bool 자리에 Int
+=== unknown type
+fn main(){let v:Vec=4;}
+>>> 모르는 타입
+=== unknown identifier
+fn main(){print(health);}
+>>> 선언하지 않은 변수
+=== call target
+fn main(){fight();}
+>>> 모르는 함수
+=== arity
+fn f(n:Int){} fn main(){f();}
+>>> 인자가
+=== redeclaration
+fn main(){let hp=3;let hp=7;}
+>>> 이름이 겹쳐요
+=== duplicate function
+fn main(){} fn main(){}
+>>> 이름이 겹쳐요
+=== duplicate record fields
+struct P{x:Int,x:Int} fn main(){}
+>>> 이름이 겹쳐요
+=== branch type
+fn main(){if 2 {print(3);}}
+>>> Bool 자리에 Int
+=== missing return
+fn f(n:Int)->Int{if n==0{return 1;}} fn main(){}
+>>> 반환값이 빠진
+=== bad return
+fn main()->Str{return 1;}
+>>> Str 자리에 Int
+=== field name
+struct P{x:Int} fn main(){print(P(2).y);}
+>>> 필드가 없어요
+=== empty array
+fn main(){let a=[];}
+>>> 빈 배열
+=== heterogeneous array
+fn main(){let a=[true,2];}
+>>> Bool 자리에 Int
+=== push mismatch
+fn main(){let a=[2];push(a,"p");}
+>>> Int 자리에 Str
+=== index mismatch
+fn main(){let a=[2];print(a[true]);}
+>>> Int 자리에 Bool
+=== nonarray
+fn main(){print(3[0]);}
+>>> 배열이 아니에요
+=== bad lvalue
+fn main(){42=7;}
+>>> 대입 대상
+=== generic collision
+fn same<T>(x:T,y:T){} fn main(){same(1,"hello");}
+>>> Int 자리에 Str
+=== invalid generic body
+fn bad<T>(x:T)->Int{return x+1;} fn main(){}
+>>> T 자리에 Int
+=== missing type argument
+struct Box<T>{v:T} fn main(){let b:Box=Box(1);}
+>>> 타입 인자
+=== unresolved type parameter
+enum Maybe<T>{None,Some(T)} fn main(){let x=None();}
+>>> 추론하지 못했어요
+=== missing pattern
+enum State{Run,Stop} fn main(){let x=match Run(){Run=>1};}
+>>> 빠진 패턴 Stop
+=== duplicate pattern
+enum S{A} fn main(){print(match A(){A=>1,A=>2});}
+>>> 중복 패턴
+=== wrong payload
+enum S{A(Int)} fn main(){print(match A(3){A=>2});}
+>>> 패턴 인자
+=== wrong case
+enum S{A} fn main(){print(match A(){B=>2});}
+>>> 잘못된 패턴
+=== branch mismatch
+enum S{A,B} fn main(){print(match A(){A=>2,B=>true});}
+>>> Int 자리에 Bool
+=== non enum
+fn main(){let x=match 1 {A=>true};}
+>>> enum이어야
+=== capture write
+fn main(){let n=1;let f=fn(){n=2;};}
+>>> 캡처한 변수
+=== closure call signature
+fn main(){let f=fn(i:Int){};f(true);}
+>>> Int 자리에 Bool
+=== not callable
+fn main(){let x=2;x();}
+>>> 호출할 수 없는
+=== wrong frame
+fn main(){} fn frame(){}
+>>> frame 시그니처
+=== incompatible comparison
+fn main(){print("xyz" < "abc");}
+>>> Int 자리에 Str

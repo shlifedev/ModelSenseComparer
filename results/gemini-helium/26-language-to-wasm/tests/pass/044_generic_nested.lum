@@ -1,0 +1,2 @@
+struct Box<T> { val: T }
+fn main() { let b: Box<Box<int>> = Box { val: Box { val: 77 } }; print(b.val.val) }

@@ -1,0 +1,1 @@
+fn main() { let a: [int] = []; push(a, 7); push(a, 8); print(len(a)); print(pop(a)); print(swap_remove(a, 0)); clear(a); print(len(a)) }

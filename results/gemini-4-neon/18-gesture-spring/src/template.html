@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>여정 · 손가락을 따라오는 여행 사진 일기</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23276878'/%3E%3Cpath d='M12 46l13-18 10 12 7-9 10 15z' fill='%23f6f4ef'/%3E%3Ccircle cx='44' cy='21' r='5' fill='%23ffd278'/%3E%3C/svg%3E" />
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <main id="app" role="application" aria-label="여정 여행 사진 일기">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <h1 class="brand-title">여정</h1>
+          <div id="header-chapter" class="brand-sub">제주 · 2025.04</div>
+        </div>
+        <div class="header-tools">
+          <button type="button" id="btn-reduced-motion" class="tool-chip" aria-pressed="false">움직임 줄이기</button>
+          <button type="button" id="btn-sound" class="tool-chip" aria-pressed="true">소리 켜짐</button>
+          <button type="button" id="btn-help" class="tool-chip" aria-label="키보드 및 데스크톱 조작 도움말">?</button>
+        </div>
+      </div>
+      <nav class="tab-bar" role="tablist" aria-label="보기 전환">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="grid">사진 격자 (60)</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="list">여행 일기</button>
+      </nav>
+    </header>
+
+    <div class="views-host">
+      <!-- 1. Photo Grid View -->
+      <section id="view-grid" class="view-panel is-active" aria-label="여행 사진 격자">
+        <div class="grid-viewport">
+          <div class="ptr-indicator" aria-live="polite">
+            <div class="ptr-spinner"></div>
+            <span class="ptr-label">당겨서 새로고침</span>
+          </div>
+          <div class="grid-content">
+            <div class="grid-banner">
+              <span class="banner-count">사진 60장 · 10개 지역</span>
+              <span class="banner-sync">당겨서 새로고침</span>
+            </div>
+            <div class="grid-hint">눌러서 열기 · 길게 눌러 순서 바꾸기 · 아래로 당겨 새로고침</div>
+            <div class="grid-tiles"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Diary List View -->
+      <section id="view-list" class="view-panel" aria-label="여행 일기 목록">
+        <div class="list-viewport">
+          <div class="ptr-indicator" aria-live="polite">
+            <div class="ptr-spinner"></div>
+            <span class="ptr-label">당겨서 새로고침</span>
+          </div>
+          <div class="list-content">
+            <div class="list-header">
+              <span class="list-count">일기 60편 · 왼쪽으로 밀어 지우기</span>
+              <span class="list-sync">당겨서 새로고침</span>
+            </div>
+            <div class="list-rows"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Undo Toast -->
+    <div id="undo-toast" class="undo-toast" role="status" aria-live="polite">
+      <span class="undo-text">일기를 지웠어요</span>
+      <button type="button" id="undo-btn" class="undo-btn">되돌리기</button>
+    </div>
+
+    <!-- Shared-Element Photo Detail Overlay -->
+    <section id="detail-overlay" class="detail-overlay" aria-hidden="true" aria-label="사진 상세 보기">
+      <div class="detail-backdrop"></div>
+      <div class="detail-topbar">
+        <button type="button" class="detail-back-btn">← 격자</button>
+        <div class="detail-counter">제주 · 1 / 60</div>
+        <button type="button" class="detail-zoom-badge" title="클릭하여 원래 배율로">1.0×</button>
+      </div>
+      <div class="detail-stage">
+        <div class="detail-carousel-track"></div>
+        <div class="detail-hero">
+          <canvas class="detail-hero-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 3-Detent Diary Bottom Sheet -->
+      <aside id="diary-sheet" class="diary-sheet" aria-label="여행 일기 시트">
+        <div class="sheet-handle-area">
+          <div class="sheet-grabber-hit"><div class="sheet-grabber"></div></div>
+          <div class="sheet-head-row">
+            <div>
+              <h2 class="sheet-peek-title">수평선을 깨우는 첫 붉은빛</h2>
+              <p class="sheet-peek-sub">제주 · 성산일출봉 · 2025.04.03</p>
+            </div>
+            <div class="sheet-detent-dots" aria-hidden="true">
+              <span class="detent-dot"></span>
+              <span class="detent-dot"></span>
+              <span class="detent-dot is-active"></span>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-scroll-viewport">
+          <div class="sheet-scroll-content">
+            <div class="sheet-diary-body"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Desktop / Keyboard Shortcuts Help Modal -->
+    <div id="help-modal" class="help-modal" role="dialog" aria-modal="true" aria-label="조작 안내">
+      <div class="help-card">
+        <div class="help-head">
+          <h3>터치 · 마우스 · 트랙패드 · 키보드 조작</h3>
+          <button type="button" id="help-close" class="tool-chip">닫기</button>
+        </div>
+        <ul class="help-list">
+          <li><span>탭 전환 (격자 / 일기)</span><kbd>1</kbd> <kbd>2</kbd></li>
+          <li><span>이동 · 열기</span><kbd>← ↑ ↓ →</kbd> <kbd>Enter</kbd></li>
+          <li><span>격자 사진 순서 바꾸기</span><kbd>길게 누르기</kbd> / <kbd>Alt+화살표</kbd></li>
+          <li><span>일기 지우기 · 되돌리기</span><kbd>좌측 밀기</kbd> / <kbd>Del</kbd> <kbd>⌘Z</kbd></li>
+          <li><span>새로고침</span><kbd>아래로 당기기</kbd> / <kbd>R</kbd></li>
+          <li><span>상세 넘기기 · 닫기</span><kbd>← →</kbd> <kbd>Esc</kbd></li>
+          <li><span>확대 · 이동 · 배율 초기화</span><kbd>더블탭</kbd> <kbd>Ctrl+휠</kbd> <kbd>+ - 0</kbd></li>
+          <li><span>바텀 시트 3단 · 안쪽 스크롤</span><kbd>↑ ↓</kbd> <kbd>S</kbd> <kbd>J / K</kbd></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

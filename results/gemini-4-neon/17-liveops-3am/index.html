@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIVEOPS 03:00 — 온라인 게임 라이브 운영 관제실</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- High-contrast Feed Delay / Disconnection Hazard Banner -->
+    <div id="feed-hazard-banner" class="feed-hazard-banner" role="alert">
+      <span id="feed-hazard-text"></span>
+      <button type="button" class="btn btn-xs" id="btn-feed-recover">정상 피드로 복귀</button>
+    </div>
+
+    <!-- Top Triage Bar -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="brand">
+          <span id="brand-dot" class="brand-dot" aria-hidden="true"></span>
+          <span>LIVEOPS</span>
+        </div>
+        <span id="sim-clock" class="sim-clock mono" title="현재 관제 시뮬레이션 시각">--:--</span>
+        <select id="scenario-select" class="scenario-select" aria-label="시나리오 전환">
+          <option value="default">전체 (03:00)</option>
+          <option value="1">시나리오 1</option>
+          <option value="2">시나리오 2</option>
+          <option value="3">시나리오 3</option>
+          <option value="demo">데모 투어</option>
+        </select>
+      </div>
+
+      <div class="top-center">
+        <div id="verdict-pill" class="verdict-pill level-ok" role="status" aria-live="polite">
+          <span id="verdict-shape" class="verdict-shape">●</span>
+          <span id="verdict-main" class="verdict-main">초기화 중...</span>
+          <span id="verdict-sub" class="verdict-sub"></span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="feed-wrap">
+          <button type="button" id="btn-feed" class="feed-btn" aria-haspopup="menu">● 수신 정상 ▾</button>
+          <div id="feed-menu" class="feed-menu" role="menu">
+            <button type="button" class="feed-menu-item" data-feed-mode="live">
+              <span>● 정상 수집 (실시간)</span>
+            </button>
+            <button type="button" class="feed-menu-item" data-feed-mode="delayed">
+              <span>▲ 수집 지연 (+45s 테스트)</span>
+            </button>
+            <button type="button" class="feed-menu-item" data-feed-mode="disconnected">
+              <span>⊘ 연결 끊김 (단절 테스트)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <input type="text" id="quick-search" class="search-input" placeholder="서버·리전·지표 검색" aria-label="빠른 검색 (/)" autocomplete="off" />
+          <span class="kbd search-hint">/</span>
+          <div id="search-dropdown" class="search-dropdown" role="listbox"></div>
+        </div>
+
+        <button type="button" id="btn-palette" class="btn" title="명령 팔레트 (Cmd+K / Ctrl+K / :)">
+          <span>팔레트</span>
+          <span class="kbd">⌘K</span>
+        </button>
+
+        <button type="button" id="btn-cb-boost" class="btn" title="색각 이상자용 패턴/테두리 강조 전환">패턴+</button>
+        <button type="button" id="btn-theme" class="btn" title="어두운/밝은 테마 전환 (t)">☀ 밝게</button>
+        <button type="button" id="btn-share" class="btn" title="현재 화면 상태 URL 복사">링크</button>
+        <button type="button" id="btn-help" class="btn" title="키보드 단축키 (?)">?</button>
+      </div>
+    </header>
+
+    <!-- Main Cockpit Workspace -->
+    <div class="main-layout">
+      <div class="left-workspace">
+        <!-- 3-Second Spatial Overview Strip: 5 Regions (400 Servers) + Client Cohort Skew -->
+        <section id="fleet-strip" class="fleet-strip" aria-label="전 리전 400대 서버 및 클라이언트 코호트 현황"></section>
+
+        <!-- Synchronized Chart Toolbar -->
+        <div class="chart-toolbar">
+          <div class="toolbar-group">
+            <div id="scope-crumb" class="scope-crumb"></div>
+            <select id="metric-select" class="metric-select" aria-label="주 지표 선택"></select>
+            <div id="brush-slot"></div>
+          </div>
+
+          <div class="toolbar-group">
+            <div class="segmented" role="group" aria-label="시간 범위 확대">
+              <button type="button" data-zoom-min="15">15m</button>
+              <button type="button" data-zoom-min="60">1h</button>
+              <button type="button" data-zoom-min="360">6h</button>
+              <button type="button" data-zoom-min="1440">24h</button>
+            </div>
+
+            <div class="segmented" role="group" aria-label="차트 드래그 동작">
+              <button type="button" id="btn-mode-brush" class="is-active" title="드래그로 구간 선택 (b)">구간 선택</button>
+              <button type="button" id="btn-mode-pan" title="드래그로 시간축 이동 (m)">이동 팬</button>
+            </div>
+
+            <button type="button" id="btn-toggle-cohort" class="btn btn-sm" title="GPU × 빌드 코호트 매트릭스 (g)">코호트 매트릭스</button>
+          </div>
+        </div>
+
+        <!-- 60fps Time-Series Canvas / Cohort Matrix Stage -->
+        <main id="chart-stage" class="chart-stage">
+          <canvas id="telemetry-canvas" class="telemetry-canvas"></canvas>
+          <div id="cohort-stage" class="cohort-stage"></div>
+        </main>
+      </div>
+
+      <!-- Right Triage Drawer -->
+      <aside class="right-drawer" aria-label="경보, 상관 지표, 대응 메모">
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab is-active" data-drawer-tab="alerts" role="tab">
+            <span>병합 경보</span>
+            <span id="badge-alerts" class="tab-badge mono">0</span>
+          </button>
+          <button type="button" class="drawer-tab" data-drawer-tab="correlate" role="tab">
+            <span>상관 지표</span>
+            <span id="badge-corr" class="tab-badge mono">—</span>
+          </button>
+          <button type="button" class="drawer-tab" data-drawer-tab="notes" role="tab">
+            <span>메모·보고서</span>
+            <span id="badge-notes" class="tab-badge mono">0</span>
+          </button>
+        </div>
+        <div id="drawer-body" class="drawer-body"></div>
+      </aside>
+    </div>
+
+    <!-- Bottom Status & Perf Bar -->
+    <footer class="status-bar">
+      <div class="status-group mono">
+        <span id="status-data">6,912,000 pts</span>
+        <span>·</span>
+        <span id="status-fps">60 fps</span>
+        <button type="button" id="btn-live-toggle" class="btn btn-xs">❚❚ 실시간 일시정지 (Space)</button>
+      </div>
+      <div class="status-group">
+        <span><span class="kbd">j</span>/<span class="kbd">k</span> 이동</span>
+        <span><span class="kbd">/</span> 검색</span>
+        <span><span class="kbd">⌘K</span> 팔레트</span>
+        <span><span class="kbd">←</span><span class="kbd">→</span> 팬</span>
+        <span><span class="kbd">+</span>/<span class="kbd">-</span> 줌</span>
+        <span><span class="kbd">[</span>/<span class="kbd">]</span> 구간</span>
+        <span><span class="kbd">g</span> 코호트</span>
+        <span><span class="kbd">n</span> 메모</span>
+        <span><span class="kbd">e</span> 보고서</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Server Cell Hover HUD -->
+  <div id="server-hud" class="server-hud" role="tooltip"></div>
+
+  <!-- Deploy / Event Marker Popover -->
+  <div id="marker-popover" class="marker-popover"></div>
+
+  <!-- Interactive ?demo=1 Walkthrough Dock -->
+  <div id="demo-dock" class="demo-dock" role="region" aria-label="데모 워크스루"></div>
+
+  <!-- Undo Toast -->
+  <div id="toast" class="toast" role="status">
+    <span id="toast-text"></span>
+    <button type="button" id="toast-undo" class="btn btn-xs btn-primary">되돌리기 (Ctrl+Z)</button>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="modal-palette" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="명령 팔레트">
+    <div class="modal-card">
+      <input type="text" id="palette-input" class="palette-input" placeholder="명령, 리전, 지표, 서버 ID(예: kr-dbpx-01) 검색..." autocomplete="off" />
+      <div id="palette-list" class="palette-list"></div>
+    </div>
+  </div>
+
+  <!-- Postmortem Markdown Export Modal -->
+  <div id="modal-postmortem" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="사후 보고서 마크다운 초안">
+    <div class="modal-card is-wide">
+      <div class="modal-header">
+        <h3>사후 보고서 초안 (Markdown)</h3>
+        <button type="button" id="btn-close-pm" class="btn btn-sm">닫기 (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="pm-textarea" class="md-preview" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-copy-pm" class="btn">클립보드 복사</button>
+        <button type="button" id="btn-dl-pm" class="btn btn-primary">.md 파일 다운로드</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Cheat Sheet Modal -->
+  <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="키보드 단축키 안내">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>키보드 단축키 (마우스 없이 전체 조작)</h3>
+        <button type="button" id="btn-close-help" class="btn btn-sm">닫기 (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-grid">
+          <div class="shortcut-row"><span>명령 팔레트</span><span class="kbd">⌘K / Ctrl+K / :</span></div>
+          <div class="shortcut-row"><span>빠른 검색 (서버·지표·리전)</span><span class="kbd">/</span></div>
+          <div class="shortcut-row"><span>목록 아래 / 위로 이동</span><span class="kbd">j / k</span></div>
+          <div class="shortcut-row"><span>선택 항목 실행 / 포커스</span><span class="kbd">Enter</span></div>
+          <div class="shortcut-row"><span>시간축 좌 / 우 이동(팬)</span><span class="kbd">← → / h l</span></div>
+          <div class="shortcut-row"><span>시간축 확대 / 축소</span><span class="kbd">+ / -</span></div>
+          <div class="shortcut-row"><span>구간 선택 생성 / 이동</span><span class="kbd">[ / ]</span></div>
+          <div class="shortcut-row"><span>드래그 모드: 구간 / 팬</span><span class="kbd">b / m</span></div>
+          <div class="shortcut-row"><span>리전 전환 (0=전체, 1~5)</span><span class="kbd">0 ~ 5</span></div>
+          <div class="shortcut-row"><span>코호트 매트릭스 토글</span><span class="kbd">g</span></div>
+          <div class="shortcut-row"><span>실시간 스트림 일시정지/재개</span><span class="kbd">Space</span></div>
+          <div class="shortcut-row"><span>대응 메모 바로 입력</span><span class="kbd">n</span></div>
+          <div class="shortcut-row"><span>사후 보고서 마크다운 열기</span><span class="kbd">e</span></div>
+          <div class="shortcut-row"><span>탭: 경보 / 상관 지표</span><span class="kbd">a / c</span></div>
+          <div class="shortcut-row"><span>어두운 / 밝은 테마 전환</span><span class="kbd">t</span></div>
+          <div class="shortcut-row"><span>직전 작업 되돌리기</span><span class="kbd">u / Ctrl+Z</span></div>
+          <div class="shortcut-row"><span>선택 해제 / 닫기</span><span class="kbd">Esc</span></div>
+          <div class="shortcut-row"><span>단축키 도움말</span><span class="kbd">?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./app.js"></script>
+</body>
+</html>

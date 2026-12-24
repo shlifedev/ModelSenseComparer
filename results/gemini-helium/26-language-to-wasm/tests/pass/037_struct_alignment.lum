@@ -1,0 +1,2 @@
+struct Mixed { a: int, b: float, c: bool, d: float, e: int }
+fn main() { let m = Mixed { a: 1, b: 2.5, c: true, d: -3.25, e: 9 }; print(m.a); print(m.b); print(m.c); print(m.d); print(m.e) }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PyTrace · 파이썬 실행 시각화</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236453e6'/%3E%3Cpath d='M9 8l10 8-10 8M18 8l9 8-9 8' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+<script defer src="src/parser.js"></script>
+<script defer src="src/engine.js"></script>
+<script defer src="src/examples.js"></script>
+<script defer src="tests/cases.js"></script>
+<script defer src="src/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="logo" aria-label="PyTrace">
+    <svg viewBox="0 0 40 40" width="38" height="38" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#6754eb"/><path d="m11 12 9 8-9 8M21 12l9 8-9 8" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m21 28 9-8" stroke="#c4bbff" stroke-width="4" stroke-linecap="round"/></svg>
+    <span>PyTrace</span>
+  </div>
+  <span class="rule"></span>
+  <div class="lesson-menu">
+    <button id="lessons" aria-label="예제 선택" aria-expanded="false" aria-controls="lessonList"><i data-icon="book"></i><span id="lessonName">버블 정렬</span><i data-icon="down"></i></button>
+    <div class="popover" id="lessonList" hidden></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn plain" id="help" aria-label="사용법"><i data-icon="help"></i><span>사용법</span></button>
+  <button class="btn" id="share" aria-label="코드 공유"><i data-icon="link"></i><span>공유</span></button>
+  <button class="btn primary" id="run" title="코드 실행 (⌘ / Ctrl + Enter)"><i data-icon="play"></i><span>코드 실행</span></button>
+</div></header>
+<main id="workspace">
+  <section class="panel code-panel">
+    <div class="panel-head">
+      <h2><svg class="python" width="21" height="21" viewBox="0 0 32 32" aria-hidden="true"><path id="pysnake" fill="#3379ac" fill-rule="evenodd" d="M16 1C9 1 9 3.4 9 5v4h7v1H6c-4 0-5 3-5 7s2 6 5 6h2v-3q0-5 5-5h7q4 0 4-4V5q0-4-8-4M12.5 4a1.4 1.4 0 1 0 .01 0"/><path fill="#ffc540" transform="rotate(180 16 16)" fill-rule="evenodd" d="M16 1C9 1 9 3.4 9 5v4h7v1H6c-4 0-5 3-5 7s2 6 5 6h2v-3q0-5 5-5h7q4 0 4-4V5q0-4-8-4M12.5 4a1.4 1.4 0 1 0 .01 0"/></svg>main.py<span id="edited" hidden>수정됨</span></h2>
+      <div class="spacer"></div>
+      <button class="ico" id="reset" title="코드 되돌리기" aria-label="코드 되돌리기"><i data-icon="reset"></i></button>
+      <button class="ico" id="copyCode" title="코드 복사" aria-label="코드 복사"><i data-icon="copy"></i></button>
+    </div>
+    <div id="editor" class="editor">
+      <div id="lineGlow"></div>
+      <div id="gutter" aria-hidden="true"></div>
+      <pre id="paint" aria-hidden="true"></pre>
+      <textarea id="source" wrap="off" autocapitalize="off" autocomplete="off" spellcheck="false" autocorrect="off" aria-label="Python 코드 편집기"></textarea>
+    </div>
+  </section>
+  <section class="panel console-panel">
+    <div class="panel-head"><h2><i data-icon="terminal"></i>출력</h2><div class="spacer"></div><button class="ico" id="copyOut" title="출력 복사" aria-label="출력 복사"><i data-icon="copy"></i></button></div>
+    <div id="console" tabindex="0"><pre id="output"></pre><div id="errors"></div></div>
+  </section>
+  <section class="panel memory-panel" id="memory">
+    <div class="panel-head"><h2><i data-icon="layers"></i>메모리 시각화</h2>
+      <div class="spacer"></div>
+      <div class="legend"><b></b>변경된 값</div>
+      <span class="rule"></span>
+      <button class="ico" id="smaller" aria-label="축소" title="축소"><i data-icon="minus"></i></button>
+      <button id="zoom" title="원래 크기">100%</button>
+      <button class="ico" id="bigger" aria-label="확대" title="확대"><i data-icon="plus"></i></button>
+      <span class="rule"></span>
+      <button class="ico" id="expand" aria-label="시각화 크게 보기" title="크게 보기"><i data-icon="expand"></i></button>
+    </div>
+    <div id="viewport">
+      <div id="diagram">
+        <div id="stack" class="column"></div>
+        <div id="heap" class="column"></div>
+        <svg id="wires" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <div id="hint" aria-live="polite"></div>
+  </section>
+  <section class="panel player" aria-label="실행 시간 탐색">
+    <div class="controls">
+      <button class="ico" id="start" aria-label="처음으로" title="처음으로 (Home)"><i data-icon="first"></i></button>
+      <button class="ico" id="prev" aria-label="이전 단계" title="이전 단계 (←)"><i data-icon="prev"></i></button>
+      <button id="play" aria-label="재생" title="재생 (Space)"><i data-icon="play"></i></button>
+      <button class="ico" id="next" aria-label="다음 단계" title="다음 단계 (→)"><i data-icon="next"></i></button>
+      <button class="ico" id="end" aria-label="마지막으로" title="마지막으로 (End)"><i data-icon="last"></i></button>
+    </div>
+    <label class="speed"><select id="speed" aria-label="재생 속도"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><i data-icon="down"></i></label>
+    <span class="rule"></span>
+    <div class="track">
+      <div id="rail"></div>
+      <input id="timeline" type="range" min="0" max="1" value="0" aria-label="실행 단계">
+      <button id="quizMark" aria-label="예측 퀴즈" title="예측 퀴즈로 이동" hidden>?</button>
+    </div>
+    <div id="counter"><input id="step" inputmode="numeric" aria-label="단계로 이동"><span>/</span><b id="total"></b>단계</div>
+  </section>
+</main>
+<dialog id="modal"><div id="modalContent"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

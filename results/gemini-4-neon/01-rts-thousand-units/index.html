@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRON LEGION — 1,000-Unit Deterministic RTS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #080d14; color: #dce8f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      font-size: 13px;
+    }
+    #app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+
+    /* Top Bar */
+    #top-bar {
+      height: 38px; flex: 0 0 38px;
+      background: linear-gradient(180deg, #131c28, #0c131c);
+      border-bottom: 1px solid #26384d;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; gap: 10px; z-index: 20;
+    }
+    .top-group { display: flex; align-items: center; gap: 8px; }
+    .res-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #0a1018; border: 1px solid #233447; border-radius: 4px;
+      padding: 3px 9px; font-variant-numeric: tabular-nums; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.crys { background: #26f0ff; box-shadow: 0 0 6px #26f0ff; }
+    .dot.gas { background: #48ff7a; box-shadow: 0 0 6px #48ff7a; }
+    .dot.sup { background: #ffcf4a; }
+    #hud-mode-badge {
+      font-size: 11px; letter-spacing: 0.5px; font-weight: 700;
+      padding: 3px 8px; border-radius: 4px; background: #19293c; color: #7cd4ff;
+      border: 1px solid #2c4a6b;
+    }
+    .tb-btn {
+      background: #172332; color: #cfe2f5; border: 1px solid #2c4159; border-radius: 4px;
+      padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .tb-btn:hover { background: #21344a; border-color: #467099; }
+    .tb-btn.active { background: #1c4d7a; border-color: #54b8ff; color: #fff; }
+    .tb-btn.accent { background: #1a3a2f; border-color: #368065; color: #7dffbe; }
+
+    /* Main Battlefield Viewport */
+    #viewport { position: relative; flex: 1 1 auto; overflow: hidden; background: #070c12; }
+    #game-canvas, #overlay-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    #overlay-canvas { z-index: 2; }
+
+    /* Demo AI vs AI Scoreboard */
+    #demo-scoreboard {
+      display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 12; align-items: center; gap: 10px;
+      background: rgba(10, 16, 25, 0.88); border: 1px solid #2c4159; border-radius: 6px;
+      padding: 6px 14px; backdrop-filter: blur(4px); pointer-events: none;
+    }
+    .sc-team { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .sc-team.blue b { color: #4db8ff; }
+    .sc-team.red b { color: #ff5c6c; }
+    .sc-vs { font-weight: 800; color: #7d96b0; font-size: 11px; }
+
+    /* Stress Perf Overlay */
+    #stress-overlay {
+      display: none; position: absolute; top: 12px; right: 12px; z-index: 15;
+      width: 245px; background: rgba(9, 15, 24, 0.9); border: 1px solid #355473;
+      border-radius: 6px; padding: 10px 12px; font-variant-numeric: tabular-nums;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+    }
+    .st-title { font-size: 11px; font-weight: 800; color: #67d4ff; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .st-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 12px; color: #a8bfd6; }
+    .st-row b { color: #fff; }
+    .st-row b.ok { color: #49ff96; }
+    .st-row b.warn { color: #ffbe42; }
+    .st-btn {
+      margin-top: 8px; width: 100%; background: #1b3854; color: #fff;
+      border: 1px solid #4285bd; border-radius: 4px; padding: 5px; font-weight: 600; cursor: pointer;
+    }
+    .st-btn:hover { background: #264f75; }
+
+    /* Winner Banner */
+    #winner-banner {
+      display: none; position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+      z-index: 14; padding: 10px 28px; border-radius: 6px;
+      background: rgba(12, 22, 36, 0.94); border: 2px solid #59c8ff;
+      font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    /* Replay Timeline Bar */
+    #replay-bar {
+      display: none; height: 36px; flex: 0 0 36px;
+      background: #0d1622; border-top: 1px solid #2b445e;
+      align-items: center; gap: 10px; padding: 0 12px; z-index: 20;
+    }
+    #replay-slider { flex: 1 1 auto; accent-color: #3ab8ff; cursor: pointer; }
+    #replay-time, #replay-seek-ms { font-size: 12px; font-variant-numeric: tabular-nums; color: #9fc4e6; min-width: 90px; }
+
+    /* Bottom Command Deck */
+    #bottom-bar {
+      height: 184px; flex: 0 0 184px;
+      background: linear-gradient(180deg, #101824, #090e16);
+      border-top: 1px solid #26384d;
+      display: flex; align-items: stretch; gap: 10px; padding: 8px 10px; z-index: 20;
+    }
+    #minimap-wrap {
+      flex: 0 0 168px; width: 168px; height: 168px;
+      border: 1px solid #304963; background: #05090e; border-radius: 4px; overflow: hidden;
+    }
+    #minimap-canvas { width: 168px; height: 168px; display: block; cursor: pointer; }
+
+    #center-panel {
+      flex: 1 1 auto; min-width: 220px; display: flex; flex-direction: column; gap: 6px;
+      background: #0b111a; border: 1px solid #223244; border-radius: 4px; padding: 8px 10px;
+    }
+    #group-bar { display: flex; gap: 4px; flex-wrap: wrap; }
+    .grp-btn {
+      background: #17283b; color: #d5ecff; border: 1px solid #35587a; border-radius: 3px;
+      padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .grp-btn span { margin-left: 4px; color: #56e3ff; font-weight: 600; }
+    .grp-btn.empty { opacity: 0.35; background: #0e1620; border-color: #1f2e40; }
+    #sel-title { font-size: 14px; font-weight: 700; color: #fff; }
+    #sel-details { font-size: 12px; color: #99b4cc; line-height: 1.4; }
+    #prod-queue { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; }
+    .q-item {
+      background: #1a2d40; border: 1px solid #3f6e99; color: #ffe173;
+      border-radius: 4px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .q-item:hover { background: #3b1c24; border-color: #ff5b6c; color: #fff; }
+
+    #cmd-card {
+      flex: 0 0 360px; width: 360px;
+      background: #0b111a; border: 1px solid #223244; border-radius: 4px; padding: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 48px; gap: 5px;
+      overflow-y: auto;
+    }
+    .cmd-btn {
+      position: relative; background: #142130; border: 1px solid #2c445c; border-radius: 4px;
+      color: #e4f0fc; cursor: pointer; display: flex; flex-direction: column;
+      align-items: flex-start; justify-content: center; padding: 4px 6px; text-align: left;
+    }
+    .cmd-btn:hover { background: #1d324a; border-color: #54a8e8; }
+    .cmd-btn b { font-size: 11px; line-height: 1.1; }
+    .cmd-btn small { font-size: 10px; color: #7bb4d9; }
+    .cmd-btn .hk {
+      position: absolute; top: 2px; right: 4px; font-size: 10px; font-weight: 800; color: #ffd45e;
+    }
+
+    /* ?verify=1 Results Overlay */
+    #verify-container {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(7, 12, 19, 0.96); align-items: center; justify-content: center; padding: 24px;
+    }
+    .verify-card {
+      width: 100%; max-width: 960px; background: #0f1724; border: 1px solid #2f4966;
+      border-radius: 8px; padding: 20px 24px; box-shadow: 0 12px 48px rgba(0,0,0,0.65);
+    }
+    .verify-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .verify-hdr h2 { font-size: 18px; color: #fff; }
+    .verify-status { font-size: 13px; font-weight: 700; color: #58e6ff; }
+    .verify-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .verify-table th, .verify-table td {
+      border-bottom: 1px solid #223447; padding: 10px 8px; text-align: left; vertical-align: middle;
+    }
+    .verify-table th { color: #8ab0d4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .verify-table code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #dceeff; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-weight: 800; font-size: 11px; }
+    .badge.pass { background: #123c29; color: #54ff9f; border: 1px solid #2a8559; }
+    .badge.fail { background: #42141c; color: #ff6978; border: 1px solid #962b3b; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="top-bar">
+      <div class="top-group">
+        <span id="hud-mode-badge">SKIRMISH</span>
+        <span class="res-pill" title="Crystal (Minerals)"><span class="dot crys"></span><span id="hud-minerals">200</span></span>
+        <span class="res-pill" title="Flux (Gas)"><span class="dot gas"></span><span id="hud-gas">0</span></span>
+        <span class="res-pill" title="Supply Used / Cap"><span class="dot sup"></span><span id="hud-supply">6/12</span></span>
+        <span class="res-pill" title="Game Time (20Hz Sim)"><span id="hud-clock">00:00</span></span>
+      </div>
+      <div class="top-group">
+        <button id="btn-mode-skirmish" class="tb-btn">Skirmish</button>
+        <button id="btn-mode-demo" class="tb-btn">Demo AI</button>
+        <button id="btn-mode-stress" class="tb-btn">500v500</button>
+        <button id="btn-mode-bridge" class="tb-btn">Bridge 500</button>
+        <button id="btn-mode-verify" class="tb-btn accent">Verify</button>
+      </div>
+      <div class="top-group">
+        <button id="btn-speed" class="tb-btn">Speed <span id="hud-speed">1x</span></button>
+        <button id="btn-fog" class="tb-btn">Fog: Blue</button>
+        <button id="btn-autocam" class="tb-btn" style="display:none">Auto-Cam</button>
+        <button id="btn-mute" class="tb-btn">SFX: ON</button>
+        <button id="btn-watch-current" class="tb-btn">Replay</button>
+        <button id="btn-export-replay" class="tb-btn">Export</button>
+        <button id="btn-import-replay" class="tb-btn">Import</button>
+        <input id="replay-file-input" type="file" accept=".json" style="display:none" />
+      </div>
+    </div>
+
+    <div id="viewport">
+      <canvas id="game-canvas"></canvas>
+      <canvas id="overlay-canvas"></canvas>
+      <div id="demo-scoreboard"></div>
+      <div id="stress-overlay"></div>
+      <div id="winner-banner"></div>
+    </div>
+
+    <div id="replay-bar">
+      <button id="btn-replay-play" class="tb-btn">Pause</button>
+      <input id="replay-slider" type="range" min="0" max="100" value="0" />
+      <span id="replay-time">00:00 / 00:00</span>
+      <span id="replay-seek-ms">Seek: --</span>
+      <button id="btn-exit-replay" class="tb-btn">Exit Replay</button>
+    </div>
+
+    <div id="bottom-bar">
+      <div id="minimap-wrap">
+        <canvas id="minimap-canvas" width="168" height="168"></canvas>
+      </div>
+      <div id="center-panel">
+        <div id="group-bar"></div>
+        <div id="sel-title">No Selection</div>
+        <div id="sel-details"></div>
+        <div id="prod-queue"></div>
+      </div>
+      <div id="cmd-card"></div>
+    </div>
+  </div>
+
+  <div id="verify-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>

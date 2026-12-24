@@ -1,0 +1,24 @@
+// Inventory • 제네릭과 패턴 매칭
+struct Slot<T> { item: T, count: Int }
+enum Drop { Miss, Loot(Slot<Str>) }
+
+fn twice<T>(x: T) -> [T] {
+  return [x, x];
+}
+
+fn main() {
+  let bag = twice(Miss());
+  push(bag, Loot(Slot("Ruby", 3)));
+  let prefix = "Found ";
+  let describe = fn(d: Drop) -> Str {
+    return match d {
+      Miss => "Empty",
+      Loot(s) => prefix + str(s.count) + " " + s.item
+    };
+  };
+  let i = 0;
+  while i < len(bag) {
+    print(describe(bag[i]));
+    i = i + 1;
+  }
+}

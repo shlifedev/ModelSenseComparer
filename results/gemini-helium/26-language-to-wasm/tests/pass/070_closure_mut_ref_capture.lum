@@ -1,0 +1,1 @@
+fn main() { let mut s = "a"; let append = fn(t: str) { s += t }; append("b"); gc_collect(); append("c"); print(s) }

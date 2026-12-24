@@ -1,0 +1,1 @@
+fn main() { let i = 7; let f = i as float; print(f / 2.0); print(3.9 as int); print(-3.9 as int); print(true as int) }

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0c12">
+  <title>Rollback Rush · 롤백 대전</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2.5"/><path d="M5 9h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M19 9h.2M5 12h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M8 15.5h8"/></symbol>
+  <symbol id="bug" viewBox="0 0 24 24"><path d="M8 9V7a4 4 0 0 1 8 0v2M7 8h10v9a5 5 0 0 1-10 0zM8 3l2 1m6-1-2 1M3 7l1 3h3m10 0h3l1-3M3 14h4m10 0h4M3 21l1-3h3m10 0h3l1 3M12 13v8"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1 6q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-6q1-5 4-5M6 10h4M8 8v4M15 11h.2M18 9h.2"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></symbol>
+  <symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3m-2 0h4M9 12v2m6-2v2M2 12v3m20-3v3"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3l15 9-15 9z"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .5 6M4 4v6h6"/></symbol>
+  <symbol id="network" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4m-6 4v-4h12v4"/></symbol>
+  <symbol id="signal" viewBox="0 0 24 24"><path d="M3 20v-3m6 3v-8m6 8V8m6 12V3" stroke-width="3.3" stroke-linecap="butt"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="jitter" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="loss" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <h1 aria-label="Rollback Rush"><svg id="brand" viewBox="0 0 345 39" aria-hidden="true"></svg></h1>
+    <nav>
+      <button id="audio" class="square" aria-label="소리 켜기" title="소리 켜기" aria-pressed="false"><svg><use href="#mute"/></svg></button>
+      <button id="how"><svg><use href="#keys"/></svg>조작법</button>
+      <button id="debug" role="switch" aria-checked="false"><svg><use href="#bug"/></svg>디버그<span class="switch"></span></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="playground">
+    <div class="row toolbar">
+      <div id="modes" role="group" aria-label="대전 모드">
+        <button data-mode="solo" aria-pressed="true"><svg><use href="#pad"/></svg>1P vs CPU</button>
+        <button data-mode="duo" aria-pressed="false"><svg><use href="#users"/></svg>1P vs 2P</button>
+        <button data-mode="demo" aria-pressed="false"><svg><use href="#bot"/></svg>CPU vs CPU</button>
+      </div>
+      <div class="actions">
+        <button id="step" hidden title="한 프레임 진행 (.)">1 F ▸</button>
+        <button id="pauseBtn" title="일시정지 / 재개 (Space)"><svg><use href="#pause"/></svg><span>일시정지</span></button>
+        <button id="restart" title="다시 시작 (R)"><svg><use href="#redo"/></svg>다시 시작</button>
+      </div>
+    </div>
+    <section id="clients" aria-label="대전 화면"></section>
+    <section id="debugger" hidden aria-label="넷코드 디버그"></section>
+    <section class="panel" id="networkPanel">
+      <div class="row">
+        <h2><svg><use href="#network"/></svg>가상 네트워크</h2>
+        <div class="policy"><span>입력 지연 <b id="delay">3 F</b></span><i></i><span>최대 롤백 <b>8 F</b></span></div>
+      </div>
+      <div class="sliders">
+        <label><span><svg><use href="#clock"/></svg>지연<output for="latency"></output></span>
+          <input type="range" id="latency" min="0" max="200" value="120" step="1" aria-label="지연">
+          <small>0 ms<span>200 ms</span></small></label>
+        <label><span><svg><use href="#jitter"/></svg>지터<output for="jitter"></output></span>
+          <input type="range" id="jitter" min="0" max="80" value="30" step="1" aria-label="지터">
+          <small>0 ms<span>80 ms</span></small></label>
+        <label><span><svg><use href="#loss"/></svg>패킷 손실<output for="loss"></output></span>
+          <input type="range" id="loss" min="0" max="15" value="5" step="1" aria-label="패킷 손실">
+          <small>0%<span>15%</span></small></label>
+      </div>
+    </section>
+    <footer><div id="hint"></div><span class="engine"><span></span>60 HZ<span> / </span>ROLLBACK NETCODE</span></footer>
+  </div>
+  <section id="verification" class="panel" hidden>
+    <div class="row"><h2>롤백 검증</h2><a href="index.html">대전 화면으로</a></div>
+    <p>기준 시뮬레이션과 두 클라이언트의 확정 프레임을 비교해요. &nbsp; 10,000 F &nbsp; / &nbsp; 120 ms &nbsp; / &nbsp; ±30 ms &nbsp; / &nbsp; 손실 5%</p>
+    <h3 id="outcome">검증 중…</h3>
+    <table><thead><tr><th>검사 항목</th><th>측정값</th><th>기대값</th><th>결과</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<dialog id="guide">
+  <div class="row"><h2><svg><use href="#keys"/></svg>조작법</h2><button id="closeGuide" class="square" aria-label="닫기"><svg><use href="#close"/></svg></button></div>
+  <div class="modalBody">
+    <table><thead><tr><th>동작</th><th class="one">1P &nbsp; KAI</th><th class="two">2P &nbsp; YUNA</th></tr></thead>
+      <tbody>
+        <tr><td>이동 · 점프 · 앉기</td><td>A D &nbsp;·&nbsp; W &nbsp;·&nbsp; S</td><td>← → &nbsp;·&nbsp; ↑ &nbsp;·&nbsp; ↓</td></tr>
+        <tr><td>약 · 중 · 강</td><td>J &nbsp;·&nbsp; K &nbsp;·&nbsp; L</td><td>1 &nbsp;·&nbsp; 2 &nbsp;·&nbsp; 3</td></tr>
+        <tr><td>잡기</td><td>U 또는 J + K</td><td>0 또는 1 + 2</td></tr>
+        <tr><td>상단 · 하단 가드</td><td>뒤 &nbsp;·&nbsp; 뒤 + 아래</td><td>뒤 &nbsp;·&nbsp; 뒤 + 아래</td></tr>
+      </tbody>
+    </table>
+    <h3>커맨드 기술 <small>오른쪽을 볼 때 기준</small></h3>
+    <table>
+      <thead><tr><th>입력</th><th class="one">카이 · 근접</th><th class="two">유나 · 검술</th></tr></thead>
+      <tbody><tr><td>↓ ↘ → + 약</td><td>볼트 러시</td><td>월광파</td></tr>
+        <tr><td>→ ↓ ↘ + 중</td><td>라이징 너클</td><td>승월참</td></tr>
+        <tr><td>↓ ↙ ← + 강</td><td>슬라이드</td><td>잔월 베기</td></tr>
+        <tr class="super"><td>↓ ↘ → ↓ ↘ → + 강</td><td>VOLT BREAKER</td><td>LUNAR EDGE</td></tr>
+      </tbody>
+    </table>
+    <p>왼쪽을 보면 좌우를 바꿔요. 앉아서 공격하면 하단, 점프 공격과 서서 강 공격은 중단이에요. 잡기는 가드를 무시해요.</p>
+    <p>약 → 중 → 강 → 필살기 순으로 맞히거나 가드시키면 다음 기술로 캔슬해요. 초필살기는 SUPER가 MAX일 때 써요.</p>
+    <div class="shortcuts"><kbd>Space</kbd> 일시정지 <kbd>R</kbd> 다시 시작 <kbd>F2</kbd> 디버그 <kbd>Esc</kbd> 닫기</div>
+  </div>
+</dialog>
+<script src="sim.js"></script><script src="link.js"></script><script src="play.js"></script>
+<script src="stage.js"></script><script src="fighters.js"></script><script src="render.js"></script>
+<script src="app.js"></script>
+</body></html>

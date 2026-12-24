@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Prism — Shader Editor</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <path fill="#cfbaff" d="M15.8 2 30 27H24L12.8 7.3z" />
+          <path fill="#a989ff" d="M11 10.4 20.5 27h-6L8 15.7z" />
+          <path fill="#8262f8" d="m6.3 18.7 4.8 8.3H1.5z" /></svg
+        >Prism
+      </div>
+      <i class="divider"></i>
+      <button id="project"><span id="projectName"></span><i data-i="down"></i></button>
+      <span id="saved" title="Saved locally"><i data-i="cloud"></i></span>
+      <div class="flex"></div>
+      <button id="undo" title="Undo (⌘ Z)" data-i="undo"></button
+      ><button id="redo" title="Redo (⇧ ⌘ Z)" data-i="redo"></button>
+      <i class="divider"></i>
+      <button id="examples"><i data-i="grid"></i>Examples<i data-i="down"></i></button>
+      <button id="openFile" title="Open graph (⌘ O)" data-i="folder"></button>
+      <button id="save" title="Save graph (⌘ S)" data-i="save"></button>
+      <button id="share" class="primary"><i data-i="share"></i>Share</button>
+      <input type="file" id="file" hidden accept=".json,.prism" />
+    </header>
+    <main>
+      <aside id="library">
+        <div class="sectionTitle">
+          Node Library
+          <div class="flex"></div>
+          <button title="Collapse library" id="hideLib" data-i="panel"></button>
+        </div>
+        <label class="search"
+          ><i data-i="search"></i><input id="libSearch" placeholder="Search nodes" autocomplete="off" /><kbd
+            >/</kbd
+          ></label
+        >
+        <div id="libList" class="scroll"></div>
+      </aside>
+      <section id="stage" tabindex="0" aria-label="Node graph">
+        <div id="world">
+          <div id="comments"></div>
+          <svg id="links"></svg>
+          <div id="cards"></div>
+        </div>
+        <svg id="overlay"><path id="wire" /></svg>
+        <div id="selectionBox" hidden></div>
+        <div class="tools float">
+          <button title="Show library" id="showLib" data-i="panel"></button>
+          <button title="Select (V)" id="select" class="active" data-i="cursor"></button>
+          <button title="Pan (H or Space)" id="hand" data-i="hand"></button>
+          <i class="divider"></i>
+          <button title="Add node (Tab)" id="add" data-i="plus"></button>
+          <button title="Add comment (C)" id="comment" data-i="comment"></button>
+          <button title="Create subgraph (⌘ G)" id="group" data-i="group"></button>
+          <i class="divider"></i>
+          <button title="Auto layout (L)" id="layout" data-i="layout"></button>
+        </div>
+        <div id="crumb" class="float" hidden></div>
+        <div id="perf" class="float" hidden></div>
+        <div id="demo" class="float" hidden></div>
+        <canvas id="map" width="348" height="212" title="Minimap · drag to navigate"></canvas>
+        <div class="zoom float">
+          <button id="minus" data-i="minus" title="Zoom out"></button
+          ><button id="zoom" title="Reset zoom">100%</button
+          ><button id="plus" data-i="plus" title="Zoom in"></button><i class="divider"></i
+          ><button id="fit" title="Frame graph (F)" data-i="fit"></button>
+        </div>
+        <div id="notice" hidden></div>
+      </section>
+      <aside id="right">
+        <section id="preview">
+          <div class="sectionTitle">
+            Preview
+            <div class="flex"></div>
+            <button
+              id="bloom"
+              class="enabled"
+              data-i="spark"
+              title="Toggle preview bloom"
+              aria-pressed="true"
+            ></button
+            ><button id="resetView" data-i="rotate" title="Reset camera"></button
+            ><button id="expand" data-i="expand" title="Expand preview"></button>
+          </div>
+          <div id="viewport">
+            <div class="shadow"></div>
+            <canvas id="render" title="Drag to orbit · scroll to zoom"></canvas
+            ><canvas id="glow" width="112" height="112"></canvas>
+          </div>
+          <div id="shapes" class="float"></div>
+        </section>
+        <div id="splitter" title="Resize preview"></div>
+        <div id="tabs">
+          <button class="on" id="inspectTab"><i data-i="sliders"></i>Inspector</button
+          ><button id="codeTab"><i data-i="code"></i>Code</button>
+        </div>
+        <div id="properties" class="scroll"></div>
+        <div id="codePane" hidden>
+          <div class="codeTitle">
+            GLSL ES 3.00
+            <div class="flex"></div>
+            <button id="copyCode" title="Copy fragment shader" data-i="copy"></button>
+          </div>
+          <div id="lines" class="scroll"></div>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <button id="status"></button><i class="divider"></i><span id="counts"></span>
+      <div class="flex"></div>
+      <div class="playback">
+        <button id="restart" title="Restart time" data-i="restart"></button
+        ><button id="play" title="Play / pause (Space)" data-i="pause"></button><span id="time"></span
+        ><button id="speed" title="Playback speed">1×</button>
+      </div>
+      <div class="flex"></div>
+      <span>GLSL ES 3.00</span><i class="divider"></i
+      ><button id="help"><i data-i="keyboard"></i>Shortcuts</button>
+    </footer>
+    <div id="pop" class="float" hidden></div>
+    <dialog id="dialog"></dialog>
+    <script src="graph.js"></script>
+    <script src="shader.js"></script>
+    <script src="ui.js"></script>
+    <script src="editor.js"></script>
+    <script src="modes.js"></script>
+  </body>
+</html>

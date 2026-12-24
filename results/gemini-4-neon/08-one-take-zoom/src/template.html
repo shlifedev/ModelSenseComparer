@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>컷 없는 무한 줌 — One-Take Infinite Zoom (10^24×)</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div id="hud">
+    <div class="hud-bar">
+      <div class="hud-station">
+        <span id="hud-station-ko" class="hud-station-ko">픽셀 눈동자</span>
+        <span id="hud-station-en" class="hud-station-en">Pixel Eye</span>
+      </div>
+
+      <div class="hud-scale">
+        <span id="hud-scale-pow">10^0.00×</span>
+        <span id="hud-scale-phys" class="hud-scale-phys">0.5 mm</span>
+      </div>
+
+      <div class="hud-timeline-wrap">
+        <div id="hud-timeline" class="hud-timeline" title="클릭하거나 드래그해서 이동">
+          <div class="hud-timeline-track">
+            <div id="hud-timeline-fill" class="hud-timeline-fill"></div>
+          </div>
+          <div id="hud-timeline-knob" class="hud-timeline-knob"></div>
+        </div>
+        <span id="hud-time" class="hud-time">00:00.0 / 01:30.0</span>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-play" class="hud-btn active" type="button">⏸ 정지</button>
+        <button id="btn-sound" class="hud-btn" type="button">🔇 소리 끔</button>
+        <button id="btn-verify" class="hud-btn" type="button">검사</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="verify-overlay" class="hidden" aria-live="polite">
+    <div class="verify-header">
+      <h2 class="verify-title">연속성 및 루프 이음매 자동 검사 (?verify=1 · 0.1초 간격 900프레임)</h2>
+      <button id="btn-verify-close" class="hud-btn" type="button">닫기</button>
+    </div>
+    <div class="verify-progress-wrap">
+      <div class="verify-progress-track">
+        <div id="verify-progress-fill"></div>
+      </div>
+      <span id="verify-progress-text">0 / 900 프레임 (0%)</span>
+    </div>
+    <div id="verify-summary" class="verify-summary">준비 중...</div>
+    <canvas id="verify-graph"></canvas>
+    <table class="verify-table">
+      <thead>
+        <tr>
+          <th>결과</th>
+          <th>검사 항목</th>
+          <th>측정값</th>
+          <th>기준</th>
+        </tr>
+      </thead>
+      <tbody id="verify-checks-body"></tbody>
+    </table>
+  </section>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

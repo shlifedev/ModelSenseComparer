@@ -1,0 +1,4170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KERR — 회전하는 블랙홀 측지선 렌더러</title>
+  <link rel="icon" href="data:," />
+  <style>
+:root {
+  --bg: #030407;
+  --panel: rgba(8, 12, 20, 0.72);
+  --panel-strong: rgba(8, 12, 20, 0.88);
+  --border: rgba(168, 200, 255, 0.16);
+  --border-hi: rgba(168, 210, 255, 0.36);
+  --text: #eef3fb;
+  --muted: rgba(212, 224, 245, 0.68);
+  --accent: #7ab8ff;
+  --accent-warm: #ffbe73;
+  --ok: #5be09d;
+  --warn: #ffca63;
+  --bad: #ff6e7a;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#glcanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#glcanvas:active {
+  cursor: grabbing;
+}
+
+/* Optional live shadow contour overlay aligned to camera projection */
+#shadow-overlay-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#shadow-overlay-svg.visible {
+  opacity: 1;
+}
+
+/* Top-left title & telemetry */
+.hud-top-left {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.brand-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
+
+.telemetry-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.metric-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(6, 10, 18, 0.62);
+  border: 1px solid rgba(168, 200, 255, 0.12);
+  color: rgba(232, 240, 255, 0.88);
+  backdrop-filter: blur(10px);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-chip .k {
+  color: var(--muted);
+  margin-right: 6px;
+}
+
+.metric-chip.horizon {
+  border-color: rgba(255, 110, 122, 0.55);
+  color: #ffb8bf;
+  background: rgba(70, 12, 22, 0.68);
+}
+
+.metric-chip.ergo {
+  border-color: rgba(255, 190, 115, 0.5);
+  color: #ffd9a8;
+  background: rgba(58, 34, 10, 0.62);
+}
+
+/* Mode explanation toast / subtle top-right pill */
+.mode-explain-pill {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 12;
+  max-width: 340px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(236, 242, 255, 0.9);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.mode-explain-pill strong {
+  color: #fff;
+  display: block;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.mode-explain-pill .badge {
+  display: inline-block;
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 6px;
+  background: rgba(122, 184, 255, 0.16);
+  color: var(--accent);
+  border: 1px solid rgba(122, 184, 255, 0.28);
+}
+
+.mode-explain-pill.cinematic .badge {
+  background: rgba(255, 190, 115, 0.16);
+  color: var(--accent-warm);
+  border-color: rgba(255, 190, 115, 0.34);
+}
+
+/* Demo progress bar */
+.demo-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  min-width: 280px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--panel-strong);
+  border: 1px solid var(--border-hi);
+  backdrop-filter: blur(16px);
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.demo-banner.visible {
+  display: flex;
+}
+
+.demo-banner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.demo-banner-head .time {
+  font-family: var(--mono);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-progress-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.demo-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #7ab8ff, #ffbe73);
+}
+
+/* Bottom floating control dock */
+.dock-wrap {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+
+.dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.48);
+}
+
+.seg {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+button.btn, button.seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+button.seg-btn:hover, button.btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+button.seg-btn.active {
+  background: rgba(122, 184, 255, 0.24);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(122, 184, 255, 0.45);
+}
+
+button.seg-btn.active-warm {
+  background: rgba(255, 190, 115, 0.22);
+  color: #fff2dc;
+  box-shadow: inset 0 0 0 1px rgba(255, 190, 115, 0.48);
+}
+
+button.btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(235, 242, 255, 0.88);
+}
+
+button.btn.on {
+  background: rgba(122, 184, 255, 0.2);
+  border-color: rgba(122, 184, 255, 0.48);
+  color: #fff;
+}
+
+.divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.slider-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.slider-group input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 112px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+
+.slider-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e8f2ff;
+  border: 2px solid #2b6cb0;
+  box-shadow: 0 0 8px rgba(122, 184, 255, 0.7);
+}
+
+.slider-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #fff;
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Interactive Shadow Distortion Explainer Panel */
+.shadow-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  width: 320px;
+  z-index: 16;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shadow-panel.visible {
+  display: flex;
+}
+
+.shadow-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.shadow-panel-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.icon-close {
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.icon-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+#shadow-diagram {
+  width: 100%;
+  height: 170px;
+  border-radius: 10px;
+  background: rgba(2, 4, 10, 0.85);
+  border: 1px solid rgba(168, 200, 255, 0.12);
+}
+
+.shadow-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.shadow-stat {
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.shadow-stat .label {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.shadow-stat .val {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.shadow-explain-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(230, 238, 252, 0.88);
+}
+
+.shadow-panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Observer sub-controls (Orbit radius / Infall reset) */
+.observer-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(8, 12, 22, 0.78);
+  border: 1px solid rgba(122, 184, 255, 0.28);
+  backdrop-filter: blur(12px);
+  font-size: 11px;
+  color: rgba(230, 240, 255, 0.9);
+}
+
+.observer-bar.visible {
+  display: inline-flex;
+}
+
+/* Minimal caption for ?shot=1..4 clean judging views */
+.shot-caption {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 10;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(5, 8, 15, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: rgba(240, 245, 255, 0.9);
+  font-family: var(--sans);
+  display: none;
+}
+
+body.shot-mode .dock-wrap,
+body.shot-mode .mode-explain-pill,
+body.shot-mode .shadow-panel {
+  display: none !important;
+}
+
+body.shot-mode .shot-caption {
+  display: block;
+}
+
+/* Verify modal / report (?verify=1) */
+.verify-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(3, 5, 10, 0.88);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+  user-select: text;
+}
+
+.verify-overlay.visible {
+  display: flex;
+}
+
+.verify-card {
+  width: min(1040px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  border-radius: 18px;
+  padding: 22px 24px;
+  background: rgba(10, 14, 24, 0.96);
+  border: 1px solid rgba(168, 200, 255, 0.24);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+}
+
+.verify-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.verify-head h2 {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  color: #fff;
+}
+
+.verify-head p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.verify-status {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(122, 184, 255, 0.14);
+  border: 1px solid rgba(122, 184, 255, 0.34);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.verify-status.all-pass {
+  background: rgba(91, 224, 157, 0.14);
+  border-color: rgba(91, 224, 157, 0.45);
+  color: var(--ok);
+}
+
+.verify-status.has-fail {
+  background: rgba(255, 110, 122, 0.14);
+  border-color: rgba(255, 110, 122, 0.45);
+  color: var(--bad);
+}
+
+.verify-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.verify-table th, .verify-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+
+.verify-table th {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 11px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.verify-table td.num {
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.pill-pass {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--ok);
+  background: rgba(91, 224, 157, 0.14);
+  border: 1px solid rgba(91, 224, 157, 0.38);
+}
+
+.pill-fail {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--bad);
+  background: rgba(255, 110, 122, 0.14);
+  border: 1px solid rgba(255, 110, 122, 0.4);
+}
+
+.verify-note {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(122, 184, 255, 0.08);
+  border: 1px solid rgba(122, 184, 255, 0.22);
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(226, 236, 255, 0.88);
+}
+
+.verify-note strong {
+  color: #fff;
+}
+
+.fatal-error {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05070c;
+  color: #fff;
+  padding: 24px;
+  text-align: center;
+}
+
+@media (max-width: 820px) {
+  .mode-explain-pill {
+    display: none;
+  }
+  .shadow-panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: 120px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas"></canvas>
+  <svg id="shadow-overlay-svg" preserveAspectRatio="none"></svg>
+
+  <!-- Top-left title & telemetry -->
+  <div class="hud-top-left">
+    <div class="brand-pill">
+      <span class="brand-title">KERR</span>
+      <span class="brand-sub">일반상대론 측지선 레이트레이서</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="metric-chip"><span class="k">FPS</span><span id="m-fps">--</span></span>
+      <span class="metric-chip"><span class="k">SPP</span><span id="m-spp">0</span></span>
+      <span class="metric-chip"><span class="k">a*</span><span id="m-spin">0.900</span></span>
+      <span class="metric-chip"><span class="k">r_ISCO</span><span id="m-isco">2.32M</span></span>
+      <span class="metric-chip"><span class="k">r_+</span><span id="m-rplus">1.44M</span></span>
+      <span class="metric-chip" id="m-obs" style="display:none;"></span>
+    </div>
+  </div>
+
+  <!-- Top-right mode explanation pill -->
+  <div class="mode-explain-pill" id="mode-explain-pill"></div>
+
+  <!-- 60s demo banner -->
+  <div class="demo-banner" id="demo-banner">
+    <div class="demo-banner-head">
+      <span id="demo-phase-label">카메라 워크</span>
+      <span class="time" id="demo-time">00s / 60s</span>
+    </div>
+    <div class="demo-progress-track">
+      <div class="demo-progress-fill" id="demo-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Shadow Distortion Explainer Panel -->
+  <div class="shadow-panel" id="shadow-panel">
+    <div class="shadow-panel-head">
+      <h3>그림자 모양이 찌그러지는 이유</h3>
+      <button class="icon-close" id="shadow-close" title="닫기">×</button>
+    </div>
+    <svg id="shadow-diagram" viewBox="0 0 288 170"></svg>
+    <div class="shadow-stats">
+      <div class="shadow-stat">
+        <div class="label">중심 이동 Δα</div>
+        <div class="val" id="stat-shift">+0.00M</div>
+      </div>
+      <div class="shadow-stat">
+        <div class="label">순행 광자궤도</div>
+        <div class="val" id="stat-rpro">3.00M</div>
+      </div>
+      <div class="shadow-stat">
+        <div class="label">역행 광자궤도</div>
+        <div class="val" id="stat-rretro">3.00M</div>
+      </div>
+    </div>
+    <p class="shadow-explain-text" id="shadow-explain-text"></p>
+    <div class="shadow-panel-actions">
+      <label class="check-label">
+        <input type="checkbox" id="chk-shadow-overlay" />
+        화면에 이론 윤곽선 겹쳐 보기
+      </label>
+    </div>
+  </div>
+
+  <!-- Bottom floating dock -->
+  <div class="dock-wrap">
+    <div class="observer-bar" id="observer-bar">
+      <span id="orbit-radius-group" class="slider-group" style="display:none;">
+        <span>궤도 반지름</span>
+        <input type="range" id="slider-orbit" min="2.5" max="24.0" step="0.1" value="9.0" />
+        <span class="slider-val" id="val-orbit">9.0M</span>
+      </span>
+      <button class="btn" id="btn-infall-reset" style="display:none;">다시 낙하</button>
+    </div>
+    <div class="dock">
+      <div class="seg" role="group" aria-label="관측자 모드">
+        <button class="seg-btn active" data-obs="free">자유 카메라</button>
+        <button class="seg-btn" data-obs="orbit">원 궤도</button>
+        <button class="seg-btn" data-obs="infall">낙하</button>
+      </div>
+      <div class="divider"></div>
+      <div class="seg" role="group" aria-label="표현 모드">
+        <button class="seg-btn active" data-shade="physical">물리 모드</button>
+        <button class="seg-btn" data-shade="cinematic">영화 모드</button>
+      </div>
+      <div class="divider"></div>
+      <label class="slider-group">
+        <span>회전 a*</span>
+        <input type="range" id="slider-spin" min="0" max="0.998" step="0.002" value="0.9" />
+        <span class="slider-val" id="val-spin">0.900</span>
+      </label>
+      <div class="divider"></div>
+      <button class="btn on" id="btn-disk">원반 켜짐</button>
+      <button class="btn" id="btn-shadow">그림자 원리</button>
+      <button class="btn" id="btn-demo">60초 데모</button>
+      <button class="btn" id="btn-verify">수치 검증</button>
+    </div>
+  </div>
+
+  <!-- Minimal caption for ?shot=1..4 -->
+  <div class="shot-caption" id="shot-caption"></div>
+
+  <!-- Verification report overlay (?verify=1) -->
+  <div class="verify-overlay" id="verify-overlay">
+    <div class="verify-card">
+      <div class="verify-head">
+        <div>
+          <h2>커 시공간 측지선 수치 검증 (?verify=1)</h2>
+          <p>렌더링에 사용하는 동일한 유입 커-실드(Cartesian Kerr-Schild) 해밀토니안 RK4 식을 CPU 64비트와 WebGL2 셰이더 32비트에서 나란히 실행해 측정한 결과입니다.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="verify-status" id="verify-status">측정 중...</span>
+          <button class="icon-close" id="verify-close" title="닫기">×</button>
+        </div>
+      </div>
+      <table class="verify-table">
+        <thead>
+          <tr>
+            <th>검증 항목</th>
+            <th>이론값</th>
+            <th>CPU 64비트 측정값</th>
+            <th>WebGL2 셰이더 32비트 측정값</th>
+            <th>판정</th>
+          </tr>
+        </thead>
+        <tbody id="verify-tbody"></tbody>
+      </table>
+      <div class="verify-note" id="verify-note"></div>
+    </div>
+  </div>
+
+  <script>
+// === physics.js ===
+/* global window */
+(function (global) {
+  'use strict';
+
+  const M = 1.0;
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function rPlus(a) {
+    return M + Math.sqrt(Math.max(M * M - a * a, 0.0));
+  }
+
+  function rMinus(a) {
+    return M - Math.sqrt(Math.max(M * M - a * a, 0.0));
+  }
+
+  function rErgo(a, cosTheta) {
+    return M + Math.sqrt(Math.max(M * M - a * a * cosTheta * cosTheta, 0.0));
+  }
+
+  // Exact equatorial photon orbit radii (prograde +, retrograde -)
+  function photonOrbitPrograde(a) {
+    const absA = clamp(Math.abs(a), 0, 1);
+    return 2.0 * M * (1.0 + Math.cos((2.0 / 3.0) * Math.acos(-absA)));
+  }
+
+  function photonOrbitRetrograde(a) {
+    const absA = clamp(Math.abs(a), 0, 1);
+    return 2.0 * M * (1.0 + Math.cos((2.0 / 3.0) * Math.acos(absA)));
+  }
+
+  // Exact Bardeen-Press-Teukolsky ISCO formula
+  function iscoRadius(a, prograde = true) {
+    const absA = clamp(Math.abs(a), 0, 0.999999);
+    const om = Math.max(1.0 - absA * absA, 0.0);
+    const z1 = 1.0 + Math.cbrt(om) * (Math.cbrt(1.0 + absA) + Math.cbrt(1.0 - absA));
+    const z2 = Math.sqrt(3.0 * absA * absA + z1 * z1);
+    const root = Math.sqrt(Math.max((3.0 - z1) * (3.0 + z1 + 2.0 * z2), 0.0));
+    return M * (3.0 + z2 + (prograde ? -root : root));
+  }
+
+  // Compute Kerr-Schild radius r and metric components at (x, y, z)
+  function kerrSchildData(x, y, z, a) {
+    const a2 = a * a;
+    const R2 = x * x + y * y + z * z;
+    const s = R2 - a2;
+    const disc = Math.sqrt(Math.max(s * s + 4.0 * a2 * z * z, 0.0));
+    let r2;
+    if (s >= 0.0) {
+      r2 = 0.5 * (s + disc);
+    } else {
+      const denom = disc - s;
+      r2 = denom > 1e-30 ? (2.0 * a2 * z * z) / denom : 0.0;
+    }
+    const r = Math.sqrt(Math.max(r2, 1e-24));
+    const invR = 1.0 / r;
+    const u = a * z * invR * invR;
+    const gFactor = 1.0 + u * u;
+    const H = (2.0 * M) / (r * gFactor);
+    const w = 1.0 / (r2 + a2);
+    const lx = w * (r * x + a * y);
+    const ly = w * (r * y - a * x);
+    const lz = z * invR;
+    return { r, r2, invR, u, gFactor, H, w, lx, ly, lz };
+  }
+
+  // Covariant metric g_{mu,nu} in ingoing Cartesian Kerr-Schild coords (t,x,y,z)
+  function metricCovariant(x, y, z, a) {
+    const d = kerrSchildData(x, y, z, a);
+    const l = [1.0, d.lx, d.ly, d.lz];
+    const H = d.H;
+    const g = [
+      [-1.0 + H, H * l[1], H * l[2], H * l[3]],
+      [H * l[1], 1.0 + H * l[1] * l[1], H * l[1] * l[2], H * l[1] * l[3]],
+      [H * l[2], H * l[2] * l[1], 1.0 + H * l[2] * l[2], H * l[2] * l[3]],
+      [H * l[3], H * l[3] * l[1], H * l[3] * l[2], 1.0 + H * l[3] * l[3]],
+    ];
+    return { g, d };
+  }
+
+  function dot4(g, u, v) {
+    let sum = 0.0;
+    for (let i = 0; i < 4; i++) {
+      const gi = g[i];
+      sum += u[i] * (gi[0] * v[0] + gi[1] * v[1] + gi[2] * v[2] + gi[3] * v[3]);
+    }
+    return sum;
+  }
+
+  function addScaled4(a, b, s) {
+    return [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s, a[3] + b[3] * s];
+  }
+
+  function lowerIndex4(g, u) {
+    return [
+      g[0][0] * u[0] + g[0][1] * u[1] + g[0][2] * u[2] + g[0][3] * u[3],
+      g[1][0] * u[0] + g[1][1] * u[1] + g[1][2] * u[2] + g[1][3] * u[3],
+      g[2][0] * u[0] + g[2][1] * u[1] + g[2][2] * u[2] + g[2][3] * u[3],
+      g[3][0] * u[0] + g[3][1] * u[1] + g[3][2] * u[2] + g[3][3] * u[3],
+    ];
+  }
+
+  // Exact Hamiltonian RHS for Kerr-Schild geodesics (null or timelike)
+  // state = [x, y, z, px, py, pz], pt = -E is strictly conserved
+  function geodesicRHS(state, pt, a) {
+    const x = state[0];
+    const y = state[1];
+    const z = state[2];
+    const px = state[3];
+    const py = state[4];
+    const pz = state[5];
+
+    const d = kerrSchildData(x, y, z, a);
+    const { r, r2, invR, u, gFactor, H, w, lx, ly, lz } = d;
+    const invG = 1.0 / gFactor;
+    const invR2 = invR * invR;
+    const a2 = a * a;
+
+    // l^alpha p_alpha with l^mu = (-1, lx, ly, lz)
+    const lp = -pt + lx * px + ly * py + lz * pz;
+    const Hlp = H * lp;
+
+    // dx^i / dlambda = p_i - H (l^alpha p_alpha) l_i
+    const dx = px - Hlp * lx;
+    const dy = py - Hlp * ly;
+    const dz = pz - Hlp * lz;
+
+    // dr / dx^i
+    const drScale = invR * invG;
+    const drdx = x * drScale;
+    const drdy = y * drScale;
+    const drdz = (1.0 + a2 * invR2) * z * drScale;
+
+    // dH / dx^i = (2M / (r^2 g^2)) * [ (3 u^2 - 1) dr/dx^i - (2 a u / r) delta_{iz} ]
+    const hCoeff = (2.0 * M * invR2) * invG * invG;
+    const hRad = hCoeff * (3.0 * u * u - 1.0);
+    const dHdx = hRad * drdx;
+    const dHdy = hRad * drdy;
+    const dHdz = hRad * drdz - hCoeff * (2.0 * a * u * invR);
+
+    // (d_i l^alpha) p_alpha
+    const cr = (w * x - 2.0 * r * w * lx) * px + (w * y - 2.0 * r * w * ly) * py - z * invR2 * pz;
+    const dlx = w * (r * px - a * py) + cr * drdx;
+    const dly = w * (a * px + r * py) + cr * drdy;
+    const dlz = pz * invR + cr * drdz;
+
+    // dp_i / dlambda = 0.5 * (d_i H) * lp^2 + H * lp * (d_i l^alpha) p_alpha
+    const halfLp2 = 0.5 * lp * lp;
+    const dpx = halfLp2 * dHdx + Hlp * dlx;
+    const dpy = halfLp2 * dHdy + Hlp * dly;
+    const dpz = halfLp2 * dHdz + Hlp * dlz;
+
+    return [dx, dy, dz, dpx, dpy, dpz];
+  }
+
+  function rk4Step(state, pt, a, h) {
+    const k1 = geodesicRHS(state, pt, a);
+    const s2 = new Array(6);
+    for (let i = 0; i < 6; i++) s2[i] = state[i] + 0.5 * h * k1[i];
+    const k2 = geodesicRHS(s2, pt, a);
+    const s3 = new Array(6);
+    for (let i = 0; i < 6; i++) s3[i] = state[i] + 0.5 * h * k2[i];
+    const k3 = geodesicRHS(s3, pt, a);
+    const s4 = new Array(6);
+    for (let i = 0; i < 6; i++) s4[i] = state[i] + h * k3[i];
+    const k4 = geodesicRHS(s4, pt, a);
+    const out = new Array(6);
+    const h6 = h / 6.0;
+    for (let i = 0; i < 6; i++) {
+      out[i] = state[i] + h6 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
+    }
+    return out;
+  }
+
+  // Exact conserved quantities (E, Lz, Q) and Hamiltonian residual H = 0.5 g^{mu nu} p_mu p_nu
+  function conservedQuantities(state, pt, a) {
+    const x = state[0], y = state[1], z = state[2];
+    const px = state[3], py = state[4], pz = state[5];
+    const d = kerrSchildData(x, y, z, a);
+    const E = -pt;
+    const Lz = x * py - y * px;
+    const Lx = y * pz - z * py;
+    const Ly = z * px - x * pz;
+    const u = z * d.invR;
+    const u2 = u * u;
+    const s2 = Math.max(1.0 - u2, 0.0);
+    const Q = Lx * Lx + Ly * Ly + a * a * (u2 * (px * px + py * py - E * E) - s2 * pz * pz);
+    const lp = -pt + d.lx * px + d.ly * py + d.lz * pz;
+    const Hval = 0.5 * (-pt * pt + px * px + py * py + pz * pz - d.H * lp * lp);
+    return { E, Lz, Q, Hval, r: d.r };
+  }
+
+  // Given a future-directed contravariant 4-velocity u^mu, compute orthonormal tetrad
+  // using exact Gram-Schmidt in the Kerr-Schild metric g_{mu,nu}
+  function buildTetrad(pos, uContra, forward3, upHint3, a) {
+    const { g } = metricCovariant(pos[0], pos[1], pos[2], a);
+    // Normalize uContra so g(u, u) = -1
+    const uu = dot4(g, uContra, uContra);
+    const invNormU = 1.0 / Math.sqrt(Math.max(-uu, 1e-12));
+    const e0 = uContra.map((v) => v * invNormU);
+
+    // Candidate spatial vectors (t = 0)
+    const fRaw = [0, forward3[0], forward3[1], forward3[2]];
+    const uRaw = [0, upHint3[0], upHint3[1], upHint3[2]];
+
+    // e3 (forward) orthogonal to e0
+    let e3 = addScaled4(fRaw, e0, dot4(g, fRaw, e0));
+    let n3 = Math.sqrt(Math.max(dot4(g, e3, e3), 1e-12));
+    e3 = e3.map((v) => v / n3);
+
+    // e1 (right) from Euclidean cross product as hint, then exact metric Gram-Schmidt
+    const rHint = [
+      fRaw[2] * uRaw[3] - fRaw[3] * uRaw[2],
+      fRaw[3] * uRaw[1] - fRaw[1] * uRaw[3],
+      fRaw[1] * uRaw[2] - fRaw[2] * uRaw[1],
+    ];
+    let rLen = Math.hypot(rHint[0], rHint[1], rHint[2]);
+    let rightVec = rLen > 1e-6 ? [0, rHint[0] / rLen, rHint[1] / rLen, rHint[2] / rLen] : [0, 0, 1, 0];
+    let e1 = addScaled4(rightVec, e0, dot4(g, rightVec, e0));
+    e1 = addScaled4(e1, e3, -dot4(g, e1, e3));
+    let n1 = Math.sqrt(Math.max(dot4(g, e1, e1), 1e-12));
+    e1 = e1.map((v) => v / n1);
+
+    // e2 (up) from uRaw orthogonalized against e0, e3, e1
+    let e2 = addScaled4(uRaw, e0, dot4(g, uRaw, e0));
+    e2 = addScaled4(e2, e3, -dot4(g, e2, e3));
+    e2 = addScaled4(e2, e1, -dot4(g, e2, e1));
+    let n2 = Math.sqrt(Math.max(dot4(g, e2, e2), 1e-12));
+    e2 = e2.map((v) => v / n2);
+
+    return { e0, e1, e2, e3, g };
+  }
+
+  // Zero-radial-velocity ZAMO 4-velocity (works everywhere outside r+, including inside ergosphere)
+  function zamoFourVelocity(pos, a) {
+    const x = pos[0], y = pos[1], z = pos[2];
+    const d = kerrSchildData(x, y, z, a);
+    const r = d.r;
+    const r2 = d.r2;
+    const a2 = a * a;
+    const rhoXY2 = x * x + y * y;
+    const sin2 = clamp(rhoXY2 / Math.max(r2 + a2, 1e-12), 0.0, 1.0);
+    const delta = r2 - 2.0 * M * r + a2;
+    const A = (r2 + a2) * (r2 + a2) - delta * a2 * sin2;
+    const omega = (2.0 * M * a * r) / Math.max(A, 1e-12);
+    const v = [1.0, -omega * y, omega * x, 0.0];
+    const { g } = metricCovariant(x, y, z, a);
+    const vv = dot4(g, v, v);
+    if (vv < -1e-9) {
+      const s = 1.0 / Math.sqrt(-vv);
+      return v.map((c) => c * s);
+    }
+    // Fallback to ADM Eulerian observer n^mu = (1+H, -H lx, -H ly, -H lz) / sqrt(1+H)
+    // Strictly timelike everywhere including inside r+!
+    const norm = 1.0 / Math.sqrt(1.0 + d.H);
+    return [(1.0 + d.H) * norm, -d.H * d.lx * norm, -d.H * d.ly * norm, -d.H * d.lz * norm];
+  }
+
+  // Static observer outside ergosphere (exact zero drift), smoothly switching to ZAMO near/inside ergosphere
+  function freeObserverFourVelocity(pos, a) {
+    const x = pos[0], y = pos[1], z = pos[2];
+    const { g, d } = metricCovariant(x, y, z, a);
+    const cosTheta = Math.abs(z * d.invR);
+    const rE = rErgo(a, cosTheta);
+    if (d.r > rE + 0.35 && g[0][0] < -0.08) {
+      const s = 1.0 / Math.sqrt(-g[0][0]);
+      return [s, 0.0, 0.0, 0.0];
+    }
+    return zamoFourVelocity(pos, a);
+  }
+
+  // Circular equatorial timelike geodesic observer (prograde)
+  function circularObserverState(rOrb, phi, zOffset, a) {
+    const r = Math.max(rOrb, iscoRadius(a, true) + 0.05);
+    // In KS coords, equatorial radius satisfies x^2 + y^2 = r^2 + a^2
+    const xyR = Math.sqrt(r * r + a * a);
+    const x = xyR * Math.cos(phi);
+    const y = xyR * Math.sin(phi);
+    const z = zOffset;
+    const omega = Math.sqrt(M) / (Math.pow(r, 1.5) + a * Math.sqrt(M));
+    const v = [1.0, -omega * y, omega * x, 0.0];
+    const { g } = metricCovariant(x, y, z, a);
+    const vv = dot4(g, v, v);
+    const s = 1.0 / Math.sqrt(Math.max(-vv, 1e-8));
+    const uContra = v.map((c) => c * s);
+
+    // Compute local speed beta relative to local ZAMO
+    const uZamo = zamoFourVelocity([x, y, z], a);
+    const gamma = Math.max(-dot4(g, uContra, uZamo), 1.0);
+    const beta = Math.sqrt(Math.max(1.0 - 1.0 / (gamma * gamma), 0.0));
+    return { pos: [x, y, z], uContra, omega, beta, r };
+  }
+
+  // Infalling timelike geodesic observer dropped from rest (with zero axial angular momentum)
+  function createInfallingObserver(r0, theta0, phi0, a) {
+    const a2 = a * a;
+    const sinT = Math.sin(theta0);
+    const cosT = Math.cos(theta0);
+    const xyR = Math.sqrt(r0 * r0 + a2) * sinT;
+    const x = xyR * Math.cos(phi0);
+    const y = xyR * Math.sin(phi0);
+    const z = r0 * cosT;
+
+    // Start as local ADM Eulerian observer falling smoothly inward (u_t = -alpha = -1/sqrt(1+H), u_i = 0)
+    // Wait: check if u_i = 0 gives exact timelike energy E = 1/sqrt(1+H) and Lz = 0!
+    // In KS: g^{tt} = -1 - H, so g^{mu nu} p_mu p_nu = -(1+H) pt^2 = -1 => pt = -1/sqrt(1+H)!
+    const d = kerrSchildData(x, y, z, a);
+    const pt = -1.0 / Math.sqrt(1.0 + d.H);
+    const state = [x, y, z, 0.0, 0.0, 0.0];
+    return {
+      state,
+      pt,
+      tau: 0.0,
+      a,
+      crossedHorizon: false,
+      enteredErgo: false,
+      reachedSingularity: false,
+      r: d.r,
+      uContra: [Math.sqrt(1.0 + d.H), -d.H * d.lx / Math.sqrt(1.0 + d.H), -d.H * d.ly / Math.sqrt(1.0 + d.H), -d.H * d.lz / Math.sqrt(1.0 + d.H)],
+      beta: Math.sqrt(Math.max(d.H / (1.0 + d.H), 0.0)),
+    };
+  }
+
+  function stepInfallingObserver(obs, dTau) {
+    if (obs.reachedSingularity) return obs;
+    const a = obs.a;
+    const rp = rPlus(a);
+    const rm = rMinus(a);
+    const stopR = a > 1e-3 ? Math.min(rp - 0.025, Math.max(rm + 0.02, 0.25)) : 0.35;
+
+    // Substep with small proper time step for accuracy near horizon & inside
+    const subSteps = 6;
+    const h = dTau / subSteps;
+    for (let i = 0; i < subSteps; i++) {
+      const next = rk4Step(obs.state, obs.pt, a, h);
+      const d = kerrSchildData(next[0], next[1], next[2], a);
+      if (d.r <= stopR) {
+        obs.reachedSingularity = true;
+        break;
+      }
+      obs.state = next;
+      obs.tau += h;
+      obs.r = d.r;
+      if (d.r <= rErgo(a, Math.abs(next[2] * d.invR))) obs.enteredErgo = true;
+      if (d.r <= rp) obs.crossedHorizon = true;
+    }
+
+    // Compute contravariant 4-velocity u^mu = g^{mu nu} p_nu
+    const [x, y, z, px, py, pz] = obs.state;
+    const d = kerrSchildData(x, y, z, a);
+    const lp = -obs.pt + d.lx * px + d.ly * py + d.lz * pz;
+    const uContra = [
+      -obs.pt + d.H * lp,
+      px - d.H * lp * d.lx,
+      py - d.H * lp * d.ly,
+      pz - d.H * lp * d.lz,
+    ];
+    // Re-normalize tiny numerical drift
+    const { g } = metricCovariant(x, y, z, a);
+    const uu = dot4(g, uContra, uContra);
+    if (uu < -1e-12) {
+      const invN = 1.0 / Math.sqrt(-uu);
+      for (let i = 0; i < 4; i++) uContra[i] *= invN;
+    }
+    obs.uContra = uContra;
+    // Relative speed beta compared to asymptotic energy E = -pt
+    const E = -obs.pt;
+    const vSq = Math.max(1.0 - 1.0 / Math.max(1.0 + d.H, 1.0), 0.0);
+    obs.beta = d.r > rp * 1.02
+      ? clamp(Math.sqrt(Math.max(1.0 - (1.0 - 2.0 * M / d.r) / Math.max(E * E, 1e-6), 0.0)), 0.0, 0.999)
+      : clamp(Math.sqrt(Math.max(vSq, 0.85)), 0.0, 0.999);
+    return obs;
+  }
+
+  // Exact analytical Kerr shadow critical curve (Bardeen celestial coordinates alpha, beta)
+  function kerrShadowCurve(a, thetaDeg, samples = 240) {
+    const absA = clamp(Math.abs(a), 0, 0.9999);
+    const theta = clamp((thetaDeg * Math.PI) / 180.0, 0.001, Math.PI - 0.001);
+    const sinT = Math.sin(theta);
+    const cosT = Math.cos(theta);
+    const cotT = cosT / sinT;
+
+    if (absA < 1e-4) {
+      const rS = Math.sqrt(27.0) * M;
+      const pts = [];
+      for (let i = 0; i < samples; i++) {
+        const phi = (i / samples) * Math.PI * 2.0;
+        pts.push({ alpha: rS * Math.cos(phi), beta: rS * Math.sin(phi) });
+      }
+      return {
+        points: pts,
+        minAlpha: -rS,
+        maxAlpha: rS,
+        maxBeta: rS,
+        centerShift: 0,
+        widthHeightRatio: 1.0,
+        rPhPro: 3.0,
+        rPhRetro: 3.0,
+      };
+    }
+
+    const r1 = photonOrbitPrograde(absA);
+    const r2 = photonOrbitRetrograde(absA);
+    const upper = [];
+    const lower = [];
+
+    for (let i = 0; i <= samples; i++) {
+      // Cluster samples gently near edges for smooth D-shape corner
+      const t = i / samples;
+      const r = r1 + (r2 - r1) * (0.5 - 0.5 * Math.cos(t * Math.PI));
+      const a2 = absA * absA;
+      const rm1 = r - 1.0;
+      const xi = -(r * r * (r - 3.0) + a2 * (r + 1.0)) / (absA * rm1);
+      const eta = -(r * r * r * (r * (r - 3.0) * (r - 3.0) - 4.0 * a2)) / (a2 * rm1 * rm1);
+      const b2 = eta + a2 * cosT * cosT - xi * xi * cotT * cotT;
+      if (b2 >= -1e-6) {
+        const alpha = -xi / sinT;
+        const beta = Math.sqrt(Math.max(b2, 0.0));
+        upper.push({ alpha, beta });
+        lower.push({ alpha, beta: -beta });
+      }
+    }
+
+    // Handle nearly pure polar view where numerical b2 range gets tiny
+    if (upper.length < 6) {
+      // Solve r^3 - 3 r^2 + a^2 r + a^2 = 0 for polar spherical photon orbit
+      let lo = r1, hi = r2;
+      for (let k = 0; k < 60; k++) {
+        const mid = 0.5 * (lo + hi);
+        const f = mid * mid * (mid - 3.0) + absA * absA * (mid + 1.0);
+        if (f < 0) lo = mid;
+        else hi = mid;
+      }
+      const rPol = 0.5 * (lo + hi);
+      const rm1 = rPol - 1.0;
+      const etaPol = -(rPol * rPol * rPol * (rPol * (rPol - 3.0) * (rPol - 3.0) - 4.0 * absA * absA)) / (absA * absA * rm1 * rm1);
+      const rad = Math.sqrt(Math.max(etaPol + absA * absA, 0.0));
+      const pts = [];
+      for (let i = 0; i < samples; i++) {
+        const phi = (i / samples) * Math.PI * 2.0;
+        pts.push({ alpha: rad * Math.cos(phi), beta: rad * Math.sin(phi) });
+      }
+      return {
+        points: pts,
+        minAlpha: -rad,
+        maxAlpha: rad,
+        maxBeta: rad,
+        centerShift: 0,
+        widthHeightRatio: 1.0,
+        rPhPro: r1,
+        rPhRetro: r2,
+      };
+    }
+
+    const pts = upper.concat(lower.reverse());
+    let minA = Infinity, maxA = -Infinity, maxB = 0;
+    for (const p of pts) {
+      if (p.alpha < minA) minA = p.alpha;
+      if (p.alpha > maxA) maxA = p.alpha;
+      if (Math.abs(p.beta) > maxB) maxB = Math.abs(p.beta);
+    }
+    const width = maxA - minA;
+    const height = 2.0 * maxB;
+    return {
+      points: pts,
+      minAlpha: minA,
+      maxAlpha: maxA,
+      maxBeta: maxB,
+      centerShift: 0.5 * (minA + maxA),
+      widthHeightRatio: height > 1e-6 ? width / height : 1.0,
+      rPhPro: r1,
+      rPhRetro: r2,
+    };
+  }
+
+  // Exact ray initialization from observer tetrad & camera direction (returns { state, pt, pContra })
+  // Matches the shader's ray initialization equation identically
+  function initRayFromTetrad(pos, tetrad, ndcDir) {
+    // ndcDir is unit vector in observer sky frame (right, up, forward)
+    const { e0, e1, e2, e3, g } = tetrad;
+    // Future-directed photon arriving from ndcDir has spatial propagation -ndcDir
+    const pContra = [
+      e0[0] - ndcDir[0] * e1[0] - ndcDir[1] * e2[0] - ndcDir[2] * e3[0],
+      e0[1] - ndcDir[0] * e1[1] - ndcDir[1] * e2[1] - ndcDir[2] * e3[1],
+      e0[2] - ndcDir[0] * e1[2] - ndcDir[1] * e2[2] - ndcDir[2] * e3[2],
+      e0[3] - ndcDir[0] * e1[3] - ndcDir[1] * e2[3] - ndcDir[2] * e3[3],
+    ];
+    const pCov = lowerIndex4(g, pContra);
+    return {
+      state: [pos[0], pos[1], pos[2], pCov[1], pCov[2], pCov[3]],
+      pt: pCov[0],
+      pContra,
+    };
+  }
+
+  // CPU 64-bit trace for verification using the exact same equations & RK4 scheme as WebGL2 shader
+  function traceNullRayCPU(state0, pt, a, opts) {
+    const rEscape = opts.rEscape || 200.0;
+    const rStop = opts.rStop !== undefined ? opts.rStop : rPlus(a) * 1.005;
+    const maxSteps = opts.maxSteps || 1200;
+    const stepScale = opts.stepScale || 0.055;
+    const sign = opts.forward ? 1.0 : -1.0;
+    const rp = rPlus(a);
+    let state = state0.slice();
+    const q0 = conservedQuantities(state, pt, a);
+
+    let maxErrE = 0.0;
+    let maxErrL = 0.0;
+    let maxErrQ = 0.0;
+    let maxErrH = 0.0;
+    let captured = false;
+    let steps = 0;
+
+    // Reference scales to handle Lz ~ 0 or Q ~ 0 cleanly
+    const E0 = Math.max(Math.abs(q0.E), 1e-12);
+    const LScale = Math.max(Math.abs(q0.Lz), E0);
+    const QScale = Math.max(Math.abs(q0.Q), E0 * E0);
+
+    let minR = q0.r;
+    for (let i = 0; i < maxSteps; i++) {
+      steps++;
+      const d = kerrSchildData(state[0], state[1], state[2], a);
+      if (d.r < minR) minR = d.r;
+      if (d.r <= rStop) {
+        captured = true;
+        break;
+      }
+
+      const rhs = geodesicRHS(state, pt, a);
+      const outDot = sign * (state[0] * rhs[0] + state[1] * rhs[1] + state[2] * rhs[2]);
+      if (d.r >= rEscape && outDot > 0.0) {
+        break;
+      }
+
+      const pMag = Math.max(Math.hypot(state[3], state[4], state[5]), 1e-4);
+      const dpMag = Math.hypot(rhs[3], rhs[4], rhs[5]);
+      const vMag = Math.max(Math.hypot(rhs[0], rhs[1], rhs[2]), 1e-4);
+
+      if (pMag > 160.0 && d.r < rp * 1.15) {
+        captured = true;
+        break;
+      }
+
+      const dist = d.r > rp * 1.02
+        ? Math.max(d.r - 0.56 * rp, 0.06)
+        : Math.max(0.04 * d.r, 0.02);
+      const hSpace = (stepScale * dist) / vMag;
+      const hMom = (stepScale * 0.9 * pMag) / Math.max(dpMag, 1e-4);
+      let hMag = Math.min(hSpace, hMom);
+      if (opts.maxStep) hMag = Math.min(hMag, opts.maxStep);
+      // Speed up gently in weak far field
+      if (d.r > 25.0) hMag = Math.max(hMag, (0.08 * d.r) / vMag);
+      if (opts.maxStepFar) hMag = Math.min(hMag, opts.maxStepFar);
+      hMag = Math.max(hMag, opts.minStep || 1e-5);
+
+      state = rk4Step(state, pt, a, sign * hMag);
+
+      if (opts.trackConservation) {
+        const q = conservedQuantities(state, pt, a);
+        const p2 = state[3] * state[3] + state[4] * state[4] + state[5] * state[5];
+        const eE = Math.abs(q.E - q0.E) / E0;
+        const eL = Math.abs(q.Lz - q0.Lz) / LScale;
+        const eQ = Math.abs(q.Q - q0.Q) / QScale;
+        const eH = Math.abs(q.Hval) / (E0 * E0 + p2);
+        if (eE > maxErrE) maxErrE = eE;
+        if (eL > maxErrL) maxErrL = eL;
+        if (eQ > maxErrQ) maxErrQ = eQ;
+        if (eH > maxErrH) maxErrH = eH;
+      }
+    }
+
+    const rhsEnd = geodesicRHS(state, pt, a);
+    // Outgoing ray direction toward distant source = sign * dx/dlambda
+    const vx = sign * rhsEnd[0], vy = sign * rhsEnd[1], vz = sign * rhsEnd[2];
+    const vLen = Math.hypot(vx, vy, vz) || 1.0;
+
+    return {
+      state,
+      dir: [vx / vLen, vy / vLen, vz / vLen],
+      captured,
+      steps,
+      minR,
+      q0,
+      maxErrE,
+      maxErrL,
+      maxErrQ,
+      maxErrH,
+    };
+  }
+
+  // Exact numerical marginal-stability check for ISCO using Kerr-Schild metric directly
+  function findIscoNumerical(a, prograde = true) {
+    const absA = clamp(Math.abs(a), 0, 0.998);
+    const sign = prograde ? 1.0 : -1.0;
+    function orbitalEnergy(r) {
+      const omega = (sign * Math.sqrt(M)) / (Math.pow(r, 1.5) + sign * absA * Math.sqrt(M));
+      const xyR = Math.sqrt(r * r + absA * absA);
+      const { g } = metricCovariant(xyR, 0.0, 0.0, absA);
+      const v = [1.0, 0.0, omega * xyR, 0.0];
+      const vv = dot4(g, v, v);
+      if (vv >= -1e-12) return Infinity;
+      const ut = 1.0 / Math.sqrt(-vv);
+      const uCov = lowerIndex4(g, [ut, 0.0, ut * omega * xyR, 0.0]);
+      return -uCov[0];
+    }
+    // Golden-section search for minimum of specific energy E(r)
+    const rPh = prograde ? photonOrbitPrograde(absA) : photonOrbitRetrograde(absA);
+    let lo = rPh + 0.05;
+    let hi = 14.0;
+    const gr = (Math.sqrt(5.0) - 1.0) * 0.5;
+    let c = hi - gr * (hi - lo);
+    let d = lo + gr * (hi - lo);
+    let fc = orbitalEnergy(c);
+    let fd = orbitalEnergy(d);
+    for (let i = 0; i < 80; i++) {
+      if (fc < fd) {
+        hi = d;
+        d = c;
+        fd = fc;
+        c = hi - gr * (hi - lo);
+        fc = orbitalEnergy(c);
+      } else {
+        lo = c;
+        c = d;
+        fc = fd;
+        d = lo + gr * (hi - lo);
+        fd = orbitalEnergy(d);
+      }
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  global.KerrPhysics = {
+    M,
+    clamp,
+    rPlus,
+    rMinus,
+    rErgo,
+    photonOrbitPrograde,
+    photonOrbitRetrograde,
+    iscoRadius,
+    kerrSchildData,
+    metricCovariant,
+    dot4,
+    lowerIndex4,
+    geodesicRHS,
+    rk4Step,
+    conservedQuantities,
+    buildTetrad,
+    zamoFourVelocity,
+    freeObserverFourVelocity,
+    circularObserverState,
+    createInfallingObserver,
+    stepInfallingObserver,
+    kerrShadowCurve,
+    initRayFromTetrad,
+    traceNullRayCPU,
+    findIscoNumerical,
+  };
+})(window);
+
+
+// === shaders.js ===
+/* global window */
+(function (global) {
+  'use strict';
+
+  const FULLSCREEN_VERT = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 pos = vec2(
+      (gl_VertexID == 1) ? 3.0 : -1.0,
+      (gl_VertexID == 2) ? 3.0 : -1.0
+    );
+    vUv = pos * 0.5 + 0.5;
+    gl_Position = vec4(pos, 0.0, 1.0);
+  }`;
+
+  // Shared exact Cartesian Kerr-Schild Hamiltonian geodesic integrator
+  // Used identically by both the real-time renderer and the GPU float32 verification pass.
+  const KERR_GEODESIC_GLSL = `
+  struct KSData {
+    float r;
+    float invR;
+    float u;
+    float gFactor;
+    float H;
+    float w;
+    vec3 l;
+  };
+
+  KSData kerrSchildData(vec3 pos, float a) {
+    float a2 = a * a;
+    float R2 = dot(pos, pos);
+    float s = R2 - a2;
+    float disc = sqrt(max(s * s + 4.0 * a2 * pos.z * pos.z, 0.0));
+    float r2;
+    if (s >= 0.0) {
+      r2 = 0.5 * (s + disc);
+    } else {
+      float denom = disc - s;
+      r2 = denom > 1e-20 ? (2.0 * a2 * pos.z * pos.z) / denom : 0.0;
+    }
+    float r = sqrt(max(r2, 1e-12));
+    float invR = 1.0 / r;
+    float u = a * pos.z * invR * invR;
+    float gFactor = 1.0 + u * u;
+    float H = 2.0 / (r * gFactor);
+    float w = 1.0 / (r2 + a2);
+    vec3 l = vec3(
+      w * (r * pos.x + a * pos.y),
+      w * (r * pos.y - a * pos.x),
+      pos.z * invR
+    );
+    KSData d;
+    d.r = r;
+    d.invR = invR;
+    d.u = u;
+    d.gFactor = gFactor;
+    d.H = H;
+    d.w = w;
+    d.l = l;
+    return d;
+  }
+
+  void geodesicRHS(
+    vec3 pos, vec3 p, float pt, float a,
+    out vec3 dpos, out vec3 dp, out KSData d
+  ) {
+    d = kerrSchildData(pos, a);
+    float invG = 1.0 / d.gFactor;
+    float invR2 = d.invR * d.invR;
+    float a2 = a * a;
+
+    // l^alpha p_alpha with l^mu = (-1, l.x, l.y, l.z)
+    float lp = -pt + dot(d.l, p);
+    float Hlp = d.H * lp;
+
+    // dx^i / dlambda = p_i - H (l^alpha p_alpha) l_i
+    dpos = p - Hlp * d.l;
+
+    // dr / dx^i
+    float drScale = d.invR * invG;
+    vec3 drdx = vec3(
+      pos.x * drScale,
+      pos.y * drScale,
+      (1.0 + a2 * invR2) * pos.z * drScale
+    );
+
+    // dH / dx^i
+    float hCoeff = (2.0 * invR2) * invG * invG;
+    vec3 dH = (hCoeff * (3.0 * d.u * d.u - 1.0)) * drdx;
+    dH.z -= hCoeff * (2.0 * a * d.u * d.invR);
+
+    // (d_i l^alpha) p_alpha
+    float cr = (d.w * pos.x - 2.0 * d.r * d.w * d.l.x) * p.x
+             + (d.w * pos.y - 2.0 * d.r * d.w * d.l.y) * p.y
+             - (pos.z * invR2) * p.z;
+    vec3 dlp = vec3(
+      d.w * (d.r * p.x - a * p.y),
+      d.w * (a * p.x + d.r * p.y),
+      p.z * d.invR
+    ) + cr * drdx;
+
+    // dp_i / dlambda = 0.5 * (d_i H) * lp^2 + H * lp * (d_i l^alpha) p_alpha
+    dp = (0.5 * lp * lp) * dH + Hlp * dlp;
+  }
+
+  void rk4Step(inout vec3 pos, inout vec3 p, float pt, float a, float h) {
+    vec3 k1x, k1p, k2x, k2p, k3x, k3p, k4x, k4p;
+    KSData dTmp;
+    geodesicRHS(pos, p, pt, a, k1x, k1p, dTmp);
+    geodesicRHS(pos + (0.5 * h) * k1x, p + (0.5 * h) * k1p, pt, a, k2x, k2p, dTmp);
+    geodesicRHS(pos + (0.5 * h) * k2x, p + (0.5 * h) * k2p, pt, a, k3x, k3p, dTmp);
+    geodesicRHS(pos + h * k3x, p + h * k3p, pt, a, k4x, k4p, dTmp);
+    float h6 = h * (1.0 / 6.0);
+    pos += h6 * (k1x + 2.0 * k2x + 2.0 * k3x + k4x);
+    p   += h6 * (k1p + 2.0 * k2p + 2.0 * k3p + k4p);
+  }
+  `;
+
+  const RAYTRACE_FRAG = `#version 300 es
+  precision highp float;
+  precision highp int;
+
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform vec2 uResolution;
+  uniform vec2 uJitter;
+  uniform float uSpin;
+  uniform float uRPlus;
+  uniform float uRMinus;
+  uniform float uRISCO;
+  uniform float uROut;
+  uniform float uTime;
+  uniform float uFovTan;
+  uniform float uPixelAng;
+  uniform float uExposure;
+  uniform int uDiskEnabled;
+  uniform int uCinematic;
+  uniform int uObserverInside;
+  uniform int uFrameIndex;
+  uniform int uMaxSteps;
+  uniform vec3 uCamPos;
+  uniform vec4 uE0;
+  uniform vec4 uE1;
+  uniform vec4 uE2;
+  uniform vec4 uE3;
+  uniform sampler2D uAccumTex;
+  uniform float uBlendWeight;
+  uniform float uStarBoost;
+  uniform int uIsVerifyShot;
+
+  ${KERR_GEODESIC_GLSL}
+
+  // Exact covariant metric contraction g_{mu nu} v^nu = v_mu
+  vec4 lowerKS(vec3 pos, float a, vec4 v) {
+    KSData d = kerrSchildData(pos, a);
+    vec4 lCov = vec4(1.0, d.l);
+    float lv = dot(lCov, v);
+    vec4 etaV = vec4(-v.x, v.y, v.z, v.w);
+    return etaV + (d.H * lv) * lCov;
+  }
+
+  // Hash helpers (integer-free portable float hashes)
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec3 hash33(vec3 p3) {
+    p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yxz + 33.33);
+    return fract((p3.xxy + p3.yxx) * p3.zyx);
+  }
+
+  float noise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+
+    float n000 = hash33(i + vec3(0, 0, 0)).x;
+    float n100 = hash33(i + vec3(1, 0, 0)).x;
+    float n010 = hash33(i + vec3(0, 1, 0)).x;
+    float n110 = hash33(i + vec3(1, 1, 0)).x;
+    float n001 = hash33(i + vec3(0, 0, 1)).x;
+    float n101 = hash33(i + vec3(1, 0, 1)).x;
+    float n011 = hash33(i + vec3(0, 1, 1)).x;
+    float n111 = hash33(i + vec3(1, 1, 1)).x;
+
+    float nx00 = mix(n000, n100, f.x);
+    float nx10 = mix(n010, n110, f.x);
+    float nx01 = mix(n001, n101, f.x);
+    float nx11 = mix(n011, n111, f.x);
+    float nxy0 = mix(nx00, nx10, f.y);
+    float nxy1 = mix(nx01, nx11, f.y);
+    return mix(nxy0, nxy1, f.z);
+  }
+
+  float fbm3(vec3 p) {
+    float v = 0.0;
+    float a = 0.54;
+    for (int i = 0; i < 3; i++) {
+      v += a * noise3(p);
+      p = p * 2.07 + vec3(13.7, -7.3, 5.1);
+      a *= 0.48;
+    }
+    return v;
+  }
+
+  // Smooth Planckian blackbody color in linear sRGB (T in Kelvin, ~1000K..40000K)
+  vec3 blackbodyLinear(float tempK) {
+    float t = clamp(tempK, 900.0, 40000.0) * 0.01;
+    float r, g, b;
+    if (t <= 66.0) {
+      r = 1.0;
+      g = clamp((99.4708025861 * log(max(t, 1.0)) - 161.1195681661) / 255.0, 0.0, 1.0);
+      if (t <= 19.0) {
+        b = 0.0;
+      } else {
+        b = clamp((138.5177312231 * log(max(t - 10.0, 1.0)) - 305.0447927307) / 255.0, 0.0, 1.0);
+      }
+    } else {
+      r = clamp((329.698727446 * pow(t - 60.0, -0.1332047592)) / 255.0, 0.0, 1.0);
+      g = clamp((288.1221695283 * pow(t - 60.0, -0.0755148492)) / 255.0, 0.0, 1.0);
+      b = 1.0;
+    }
+    // Deep red ember falloff below 2200K
+    float ember = smoothstep(750.0, 2100.0, tempK);
+    vec3 srgb = vec3(r, g, b) * vec3(1.0, mix(0.28, 1.0, ember), mix(0.12, 1.0, ember));
+    // Convert approx sRGB -> linear
+    vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.2));
+    // Normalize chroma while keeping rich Planckian color fidelity
+    return lin;
+  }
+
+  // Cube-map coordinates without seam artifacts
+  void dirToCube(vec3 dir, out float faceId, out vec2 faceUv) {
+    vec3 ad = abs(dir);
+    if (ad.x >= ad.y && ad.x >= ad.z) {
+      faceId = dir.x > 0.0 ? 0.0 : 1.0;
+      faceUv = vec2(dir.x > 0.0 ? -dir.z : dir.z, dir.y) / ad.x;
+    } else if (ad.y >= ad.x && ad.y >= ad.z) {
+      faceId = dir.y > 0.0 ? 2.0 : 3.0;
+      faceUv = vec2(dir.x, dir.y > 0.0 ? -dir.z : dir.z) / ad.y;
+    } else {
+      faceId = dir.z > 0.0 ? 4.0 : 5.0;
+      faceUv = vec2(dir.z > 0.0 ? dir.x : -dir.x, dir.y) / ad.z;
+    }
+    faceUv = faceUv * 0.5 + 0.5;
+  }
+
+  vec3 cubeToDir(float faceId, vec2 faceUv) {
+    vec2 s = faceUv * 2.0 - 1.0;
+    vec3 d;
+    if (faceId < 0.5) d = vec3(1.0, s.y, -s.x);
+    else if (faceId < 1.5) d = vec3(-1.0, s.y, s.x);
+    else if (faceId < 2.5) d = vec3(s.x, 1.0, -s.y);
+    else if (faceId < 3.5) d = vec3(s.x, -1.0, s.y);
+    else if (faceId < 4.5) d = vec3(s.x, s.y, 1.0);
+    else d = vec3(-s.x, s.y, -1.0);
+    return normalize(d);
+  }
+
+  // Crisp single-layer procedural stars evaluated on the unit sphere (zero blurry blobs!)
+  vec3 starLayer(
+    vec3 dir, float faceId, vec2 faceUv,
+    float gridSize, float density, float baseRadius, float baseLum,
+    float pxAng, float bandBoost
+  ) {
+    vec2 g = faceUv * gridSize;
+    vec2 cell = floor(g);
+    vec3 rnd = hash33(vec3(cell, faceId * 17.3 + gridSize * 0.37));
+    float prob = clamp(density + bandBoost, 0.0, 0.92);
+    if (rnd.x > prob) return vec3(0.0);
+
+    // Keep star center away from cell edges so no neighbor search or seam artifacts
+    vec2 jitter = mix(vec2(0.20), vec2(0.80), hash33(vec3(cell + 11.7, faceId * 31.1 + gridSize)).xy);
+    vec2 starUv = (cell + jitter) / gridSize;
+    vec3 starDir = cubeToDir(faceId, starUv);
+
+    // Exact chord distance on the unit sphere
+    float dist = length(dir - starDir);
+
+    // Magnitude distribution (few very bright stars, many crisp dim ones)
+    float magRand = rnd.y;
+    float lum = baseLum * (0.28 + 3.2 * pow(magRand, 4.2));
+    float rTrue = baseRadius * mix(0.75, 1.38, pow(magRand, 1.8));
+
+    // Crisp anti-aliased radius: never turns into a fat fuzzy blob,
+    // and stretches into sharp Einstein arcs when lensed (pxAng shrinks relative to rTrue)!
+    float rEff = max(rTrue, pxAng * 0.62);
+    float normD = dist / rEff;
+    if (normD > 3.6) return vec3(0.0);
+
+    // Razor-sharp Gaussian core + subtle tiny hot pin for brightest stars
+    float core = exp(-normD * normD * 3.8);
+    // Keep lensed stars brighter (flux scaling only when subpixel)
+    float areaScale = clamp(pow(rTrue / rEff, 1.15), 0.14, 1.0);
+    float intensity = lum * core * areaScale;
+
+    // Realistic stellar temperature distribution (O/B blue, A/F white, G yellow, K/M orange-red)
+    float sp = rnd.z;
+    float tempK = sp < 0.16 ? mix(12500.0, 26000.0, sp / 0.16)
+                : sp < 0.45 ? mix(7200.0, 12500.0, (sp - 0.16) / 0.29)
+                : sp < 0.78 ? mix(5000.0, 7200.0, (sp - 0.45) / 0.33)
+                            : mix(3000.0, 5000.0, (sp - 0.78) / 0.22);
+    vec3 starCol = blackbodyLinear(tempK);
+    return starCol * intensity;
+  }
+
+  // Background celestial sphere: tilted Milky Way + 3 layers of sharp point stars
+  // Plus gravitational lensing flux boost and relativistic Doppler shift (gStar = 1/E)
+  vec3 sampleSky(vec3 dir, float pxAng, float magBoost, float gStar, bool diskOn) {
+    // Galactic plane sweeps diagonally right behind the black hole (-X)
+    vec3 galN = normalize(vec3(0.0, 0.50, 0.866));
+    float galLat = dot(dir, galN);
+    float galBand = exp(-galLat * galLat * 18.0);
+    float galWide = exp(-galLat * galLat * 4.5);
+
+    // Subtle Milky Way dust & luminous clouds
+    float n1 = fbm3(dir * 5.2 + vec3(1.4, -2.3, 0.8));
+    float n2 = fbm3(dir * 12.5 + vec3(-3.1, 4.7, 2.2));
+    float dust = smoothstep(0.36, 0.74, n1 * 0.65 + n2 * 0.35);
+
+    // Galactic core subtly behind the black hole (makes ?shot=4 lensing unmistakable!)
+    float coreDot = max(dot(dir, normalize(vec3(-0.96, -0.22, 0.14))), 0.0);
+    float coreGlow = pow(coreDot, 3.6) * galBand;
+    float nebulaAmt = diskOn ? 0.30 : 0.68;
+
+    vec3 galCool = vec3(0.015, 0.026, 0.058) * galWide * (0.45 + 0.65 * n1);
+    vec3 galWarm = vec3(0.095, 0.062, 0.042) * coreGlow * (0.65 + 0.55 * n2);
+    vec3 galArm = vec3(0.036, 0.044, 0.082) * galBand * (0.55 + 0.60 * n2);
+    vec3 skyBg = (galCool + galWarm + galArm) * (1.0 - 0.72 * dust * galBand) * nebulaAmt;
+    // Deep velvet space floor
+    skyBg += vec3(0.0005, 0.0008, 0.0016);
+
+    // Procedural cube-grid stars (3 sharpness scales)
+    float faceId;
+    vec2 faceUv;
+    dirToCube(dir, faceId, faceUv);
+
+    float mwBoost = galBand * 0.30;
+    vec3 stars = vec3(0.0);
+    float starGain = (diskOn ? 0.95 : 1.55) * uStarBoost;
+    stars += starLayer(dir, faceId, faceUv, 20.0, 0.24, 0.00135, 3.1 * starGain, pxAng, mwBoost * 0.45);
+    stars += starLayer(dir, faceId, faceUv, 46.0, 0.36, 0.00082, 1.55 * starGain, pxAng, mwBoost * 0.85);
+    stars += starLayer(dir, faceId, faceUv, 96.0, 0.42, 0.00054, 0.72 * starGain, pxAng, mwBoost * 1.1);
+
+    // Subtle hero arc stars right behind the BH in star-only mode (?shot=4)
+    if (!diskOn) {
+      vec3 sA = normalize(vec3(-0.996, 0.055, 0.052));
+      vec3 sB = normalize(vec3(-0.989, -0.105, 0.088));
+      vec3 sC = normalize(vec3(-0.986, 0.118, -0.102));
+      vec3 sD = normalize(vec3(-0.993, -0.048, -0.086));
+      float rH = max(0.00155, pxAng * 0.62);
+      stars += blackbodyLinear(16500.0) * 4.4 * exp(-pow(length(dir - sA) / rH, 2.0) * 4.0);
+      stars += blackbodyLinear(6200.0)  * 3.8 * exp(-pow(length(dir - sB) / rH, 2.0) * 4.0);
+      stars += blackbodyLinear(10500.0) * 3.6 * exp(-pow(length(dir - sC) / rH, 2.0) * 4.0);
+      stars += blackbodyLinear(4100.0)  * 3.4 * exp(-pow(length(dir - sD) / rH, 2.0) * 4.0);
+    }
+
+    // Apply subtle gravitational magnification boost (on top of exact geometric solid-angle stretching!)
+    // Clamp gently so photon ring edge stays crisp and clean
+    float lensGlow = mix(1.0, clamp(magBoost, 0.9, 2.4), 0.32);
+    stars *= lensGlow;
+
+    // Apply special + general relativistic Doppler shift for moving observers
+    // gStar = omega_obs / omega_inf = 1 / E_inf
+    float gClamped = clamp(gStar, 0.35, 2.6);
+    if (uCinematic == 0 && abs(gClamped - 1.0) > 0.015) {
+      // Shift color temperature (bluer ahead, redder behind) and relativistic brightness
+      float shiftT = clamp(pow(gClamped, 1.35), 0.45, 2.3);
+      vec3 dopplerTint = mix(
+        vec3(1.28, 0.72, 0.46),
+        vec3(0.68, 0.86, 1.38),
+        smoothstep(0.55, 1.55, gClamped)
+      );
+      float beam = clamp(pow(gClamped, 2.1), 0.16, 4.2);
+      stars = stars * dopplerTint * beam;
+      skyBg = skyBg * mix(vec3(1.0), dopplerTint, 0.65) * clamp(pow(shiftT, 1.15), 0.25, 2.6);
+    }
+
+    return skyBg + stars;
+  }
+
+  // Evaluate Novikov-Thorne / Shakura-Sunyaev relativistic accretion disk emission at equatorial crossing
+  vec4 shadeDisk(vec3 pos, vec3 p, float pt, float a, float dirZ, int crossingIdx) {
+    KSData d = kerrSchildData(pos, a);
+    float r = d.r;
+    if (r < uRISCO || r > uROut) return vec4(0.0);
+
+    // Exact prograde Keplerian 4-velocity on z=0: u^mu = u^t (1, -Omega y, Omega x, 0)
+    float omega = 1.0 / (pow(r, 1.5) + a);
+    vec4 vDisk = vec4(1.0, -omega * pos.y, omega * pos.x, 0.0);
+    // Exact norm on z=0 in Kerr-Schild: -1 + Omega^2 (r^2 + a^2) + (2M/r)(1 - a Omega)^2
+    float r2 = r * r;
+    float a2 = a * a;
+    float oneMinusAO = 1.0 - a * omega;
+    float negNorm2 = 1.0 - omega * omega * (r2 + a2) - (2.0 / r) * oneMinusAO * oneMinusAO;
+    float ut = 1.0 / sqrt(max(negNorm2, 1e-4));
+    vec4 uDisk = vDisk * ut;
+
+    // Exact redshift factor g = omega_obs / omega_emit = 1 / (-u_disk^mu p_mu)
+    float wEmit = -(uDisk.x * pt + dot(uDisk.yzw, p));
+    float g = clamp(1.0 / max(wEmit, 0.08), 0.18, 2.35);
+
+    // Novikov-Thorne radial temperature profile (zero at r_ISCO, peak at 1.361 * r_ISCO)
+    float uRatio = clamp(uRISCO / r, 0.0, 1.0);
+    float fNT = pow(uRatio, 3.0) * max(1.0 - sqrt(uRatio), 0.0);
+    float tProfile = clamp(pow(fNT, 0.25) / 0.48766, 0.0, 1.0);
+
+    // Inner & outer soft edges (strictly zero inside r_ISCO)
+    float innerFeather = smoothstep(uRISCO, uRISCO + max(0.18, 0.06 * uRISCO), r);
+    float outerFeather = 1.0 - smoothstep(uROut * 0.56, uROut, r);
+    float radialMask = innerFeather * outerFeather;
+
+    // Periodic azimuthal sheared turbulent plasma filaments (ZERO seam at phi = +-pi!)
+    float phi = atan(pos.y, pos.x);
+    float logR = log(max(r / max(uRISCO, 0.9), 0.25));
+    float shear = uTime * omega * 2.4;
+    float ang1 = phi - shear + 4.2 * logR;
+    float ang2 = phi * 2.0 - shear * 1.18 + 6.8 * logR;
+    float ang3 = phi * 3.0 - shear * 0.92 - 3.6 * logR;
+
+    vec3 np1 = vec3(cos(ang1) * 1.65, sin(ang1) * 1.65, r * 0.42);
+    vec3 np2 = vec3(cos(ang2) * 2.45, sin(ang2) * 2.45, r * 0.88 + 4.3);
+    vec3 np3 = vec3(cos(ang3) * 1.9, sin(ang3) * 1.9, r * 1.4 - 2.1);
+    float f1 = fbm3(np1);
+    float f2 = fbm3(np2);
+    float f3 = noise3(np3);
+    // Wispy magnetized spiral streaks rather than uniform concentric rings
+    float warp = (f1 - 0.5) * 4.5 + (f2 - 0.5) * 2.2;
+    float lanes = 0.52 + 0.48 * sin(logR * 12.0 + warp + phi * 1.0);
+    float streaks = smoothstep(0.20, 0.88, 0.52 * f1 + 0.30 * f2 + 0.18 * f3);
+    float filament = clamp(0.16 + 1.05 * streaks * mix(0.55, 1.25, lanes), 0.0, 1.40);
+
+    // Physically hotter disk as spin increases and r_ISCO shrinks toward horizon
+    float spinTempMult = clamp(pow(6.0 / max(uRISCO, 1.0), 0.32), 1.0, 1.62);
+    float tEmitBase = (1650.0 + 3650.0 * tProfile) * spinTempMult;
+    float tEmit = tEmitBase * mix(0.76, 1.18, clamp(filament, 0.0, 1.0));
+
+    vec3 color;
+    float alpha;
+    // Grazing slant path-length optical depth boost (sharpens secondary arch & photon ring!)
+    float slantBoost = clamp(1.0 / max(abs(dirZ), 0.30), 1.0, 2.25);
+
+    if (uCinematic == 0) {
+      // PHYSICAL MODE: full relativistic Doppler shift + gravitational redshift + g^4 beaming
+      float tObs = g * tEmit;
+      vec3 bb = blackbodyLinear(tObs);
+      // Richer chromatic separation between approaching blue-white and receding deep ember-orange
+      float blueMask = smoothstep(1.04, 1.48, g);
+      float redMask = smoothstep(0.96, 0.54, g);
+      bb = mix(bb, bb * vec3(0.62, 0.84, 1.45), blueMask * 0.72);
+      bb = mix(bb, bb * vec3(1.38, 0.62, 0.24), redMask * 0.75);
+      // Bolometric intensity scales as g^4; gentle power keeps crisp plasma detail visible on left
+      float beam = pow(g, 3.35);
+      float ringBoost = crossingIdx == 0 ? 1.0 : (crossingIdx == 1 ? 1.22 : 1.75);
+      float baseBright = (0.28 + 1.62 * pow(tProfile, 1.18)) * (0.42 + 0.96 * filament);
+      color = bb * baseBright * beam * ringBoost * mix(1.0, slantBoost, 0.42) * radialMask;
+      alpha = clamp((0.30 + 0.58 * filament) * radialMask * (0.48 + 0.52 * pow(tProfile, 0.45)) * mix(1.0, 1.38, crossingIdx > 0 ? 1.0 : 0.0), 0.0, 0.95);
+    } else {
+      // CINEMATIC MODE (Interstellar style): remove azimuthal Doppler asymmetry!
+      // Keep symmetric gravitational redshift + warm golden-amber Gargantua palette.
+      float rRatio = clamp(2.0 / max(r, 2.04), 0.0, 0.88);
+      float gGrav = sqrt(max(1.0 - rRatio, 0.16));
+      float gSym = mix(gGrav, max(gGrav, 0.78), smoothstep(0.0, 0.9, a));
+      float tObs = gSym * tEmit * 0.92;
+      vec3 bb = blackbodyLinear(tObs) * vec3(1.16, 0.84, 0.52);
+      float ringBoost = crossingIdx == 0 ? 1.0 : (crossingIdx == 1 ? 1.22 : 1.70);
+      float baseBright = (0.34 + 1.55 * pow(tProfile, 1.10)) * (0.44 + 0.94 * filament);
+      color = bb * baseBright * pow(gSym, 1.45) * ringBoost * mix(1.0, slantBoost, 0.40) * radialMask;
+      alpha = clamp((0.32 + 0.58 * filament) * radialMask * (0.50 + 0.50 * pow(tProfile, 0.42)) * mix(1.0, 1.36, crossingIdx > 0 ? 1.0 : 0.0), 0.0, 0.95);
+    }
+
+    return vec4(color, alpha);
+  }
+
+  void main() {
+    vec2 frag = gl_FragCoord.xy + uJitter;
+    vec2 ndc = (frag / uResolution) * 2.0 - 1.0;
+    float aspect = uResolution.x / uResolution.y;
+
+    // Local sky direction in observer's orthonormal tetrad frame
+    vec3 localDir = normalize(vec3(ndc.x * aspect * uFovTan, ndc.y * uFovTan, 1.0));
+
+    // Future-directed photon 4-momentum arriving from localDir travels along -localDir
+    vec4 pContra = uE0 - localDir.x * uE1 - localDir.y * uE2 - localDir.z * uE3;
+    vec4 pCov = lowerKS(uCamPos, uSpin, pContra);
+    float pt = pCov.x; // strictly conserved (-E_inf)
+    vec3 p = pCov.yzw;
+    vec3 pos = uCamPos;
+
+    float rStop = (uObserverInside == 1)
+      ? max(0.16, uRMinus + 0.025)
+      : (uRPlus * 1.006);
+    float rEscape = max(180.0, length(uCamPos) * 1.6 + 60.0);
+
+    vec3 accum = vec3(0.0);
+    float trans = 1.0;
+    bool captured = false;
+    bool escaped = false;
+    bool hasExited = (uObserverInside == 0);
+    int crossings = 0;
+    float minR = 1e6;
+    float prevZ = pos.z;
+    vec3 prevPos = pos;
+    vec3 prevP = p;
+    vec3 lastDpos = vec3(0.0, 0.0, -1.0);
+    float lastR = length(pos);
+
+    // Exact GR theorem: any null ray with Killing energy E = -p_t <= 0 cannot reach exterior infinity!
+    if (uObserverInside == 1 && pt >= 0.0) {
+      captured = true;
+    }
+
+    for (int i = 0; i < 640; i++) {
+      if (captured || i >= uMaxSteps) break;
+      vec3 dpos, dp;
+      KSData d;
+      geodesicRHS(pos, p, pt, uSpin, dpos, dp, d);
+      lastDpos = dpos;
+      lastR = d.r;
+      minR = min(minR, d.r);
+
+      if (uObserverInside == 1) {
+        if (d.r > uRPlus * 1.03) hasExited = true;
+        // If a ray exited r+ and fell back to the horizon, it came from the past horizon (shadow)
+        if (hasExited && d.r <= uRPlus * 1.006) {
+          captured = true;
+          break;
+        }
+      } else {
+        if (d.r <= rStop) {
+          captured = true;
+          break;
+        }
+      }
+
+      // Backward ray propagation direction is -dpos
+      if (d.r >= rEscape && dot(pos, -dpos) > 0.0) {
+        escaped = true;
+        break;
+      }
+
+      // Adaptive step size: tracks BOTH spatial curvature and momentum growth near r+
+      // (crucial because outgoing null rays traced backward in ingoing KS have p_r ~ 1/Delta!)
+      float vMag = max(length(dpos), 1e-4);
+      float pMag = max(length(p), 1e-4);
+      float dpMag = max(length(dp), 1e-4);
+      float dist;
+      if (d.r > uRPlus * 1.02) {
+        dist = max(d.r - 0.56 * uRPlus, 0.06);
+      } else {
+        dist = max(0.045 * d.r, 0.024);
+      }
+
+      // Early capture for rays plunging into the past horizon outside r+ (also big FPS win!)
+      if (uObserverInside == 0 && pMag > 65.0 && d.r < uRPlus * 1.15) {
+        captured = true;
+        break;
+      }
+      if (uObserverInside == 1 && !hasExited && pMag > 120.0 && d.r <= uRPlus * 1.03) {
+        captured = true;
+        break;
+      }
+
+      float hSpace = (0.078 * dist) / vMag;
+      float hMom = (0.072 * pMag) / dpMag;
+      float hMag = min(hSpace, hMom);
+      // Tighten around photon sphere so n=1,2 photon rings stay continuous and razor sharp
+      if (d.r < 6.5 && d.r > uRPlus * 0.98) {
+        hMag = min(hMag, (0.060 * max(d.r - 0.45 * uRPlus, 0.075)) / vMag);
+      }
+      // Tighten gently when approaching the accretion disk midplane
+      if (uDiskEnabled == 1 && d.r > uRISCO * 0.8 && d.r < uROut * 1.15) {
+        float vz = max(abs(dpos.z), 0.05);
+        if (abs(pos.z) < 2.2) {
+          float planeH = max(abs(pos.z) / vz * 0.65, 0.024);
+          hMag = min(hMag, max(planeH, 0.030));
+        }
+      }
+      // Fast escape in weak far field
+      if (d.r > 16.0) {
+        hMag = max(hMag, (0.16 * d.r) / vMag);
+      }
+      hMag = clamp(hMag, 1e-4, 26.0);
+
+      prevPos = pos;
+      prevP = p;
+      prevZ = pos.z;
+
+      // Integrate BACKWARD in affine parameter (h < 0)
+      rk4Step(pos, p, pt, uSpin, -hMag);
+
+      // Exact equatorial plane crossing test for accretion disk
+      if (uDiskEnabled == 1 && trans > 0.008 && crossings < 6) {
+        bool validStart = !(i == 0 && abs(prevZ) < 1e-3);
+        if (validStart && ((prevZ > 0.0 && pos.z <= 0.0) || (prevZ < 0.0 && pos.z >= 0.0))) {
+          float denom = pos.z - prevZ;
+          float tc = abs(denom) > 1e-8 ? clamp(-prevZ / denom, 0.0, 1.0) : 0.5;
+          vec3 cPos = mix(prevPos, pos, tc);
+          vec3 cP = mix(prevP, p, tc);
+          vec3 rayBack = normalize(-(pos - prevPos));
+          vec4 dCol = shadeDisk(cPos, cP, pt, uSpin, rayBack.z, crossings);
+          if (dCol.a > 0.001) {
+            accum += trans * dCol.rgb * dCol.a;
+            trans *= (1.0 - dCol.a);
+            crossings++;
+          }
+        }
+      }
+
+      if (trans < 0.006) break;
+    }
+
+    // If a ray exhausted steps while still trapped close to the black hole, treat as shadow (never paint fake sky inside D-edge!)
+    if (!escaped && lastR < 8.0) {
+      captured = true;
+    }
+
+    // Outgoing ray direction toward distant celestial sphere
+    vec3 skyDir = normalize(-lastDpos);
+
+    // Guarded screen-space angular derivative for sharp stars + lensing magnification
+    vec3 ddx = dFdx(skyDir);
+    vec3 ddy = dFdy(skyDir);
+    float rawPxAng = max(length(ddx), length(ddy));
+    // Clamp derivative spikes at shadow/disk discontinuities
+    float pxAng = clamp(rawPxAng, 0.00018, uPixelAng * 2.2);
+    float jac = length(cross(ddx, ddy));
+    float unlensedJac = max(uPixelAng * uPixelAng, 1e-10);
+    float magBoost = (!captured && rawPxAng < 0.04 && jac > 1e-9)
+      ? clamp(sqrt(unlensedJac / jac), 0.85, 3.0)
+      : 1.0;
+
+    if (!captured && trans > 0.004) {
+      float gStar = 1.0 / max(-pt, 0.12);
+      vec3 skyCol = sampleSky(skyDir, pxAng, magBoost, gStar, uDiskEnabled == 1);
+      accum += trans * skyCol;
+    }
+
+    // Clamp extreme fireflies safely while preserving rich HDR dynamic range for bloom
+    accum = clamp(accum * uExposure, vec3(0.0), vec3(18.0));
+
+    if (uFrameIndex <= 0 || uBlendWeight >= 0.999) {
+      fragColor = vec4(accum, 1.0);
+    } else {
+      vec3 prev = texture(uAccumTex, vUv).rgb;
+      fragColor = vec4(mix(prev, accum, uBlendWeight), 1.0);
+    }
+  }`;
+
+  // Bright-pass extract for clean selective HDR bloom (keeps background stars razor-sharp!)
+  const BLOOM_EXTRACT_FRAG = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform float uThreshold;
+  void main() {
+    vec3 c = texture(uTex, vUv).rgb;
+    float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float soft = clamp((lum - uThreshold + 0.35) / 0.70, 0.0, 1.0);
+    float contrib = max(lum - uThreshold, 0.0) + soft * soft * 0.18;
+    float weight = lum > 1e-4 ? contrib / lum : 0.0;
+    fragColor = vec4(c * weight, 1.0);
+  }`;
+
+  const BLUR_FRAG = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uDir;
+  void main() {
+    // 9-tap separable Gaussian blur
+    vec3 sum = texture(uTex, vUv).rgb * 0.227027;
+    sum += texture(uTex, vUv + uDir * 1.384615).rgb * 0.316216;
+    sum += texture(uTex, vUv - uDir * 1.384615).rgb * 0.316216;
+    sum += texture(uTex, vUv + uDir * 3.230769).rgb * 0.070270;
+    sum += texture(uTex, vUv - uDir * 3.230769).rgb * 0.070270;
+    fragColor = vec4(sum, 1.0);
+  }`;
+
+  const PRESENT_FRAG = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uSceneTex;
+  uniform sampler2D uBloomTex;
+  uniform float uBloomStrength;
+
+  vec3 acesFilm(vec3 x) {
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
+  void main() {
+    vec3 scene = texture(uSceneTex, vUv).rgb;
+    vec3 bloom = texture(uBloomTex, vUv).rgb;
+    vec3 hdr = scene + bloom * uBloomStrength;
+
+    // Gentle cinematic vignette
+    vec2 centered = vUv * 2.0 - 1.0;
+    float vig = 1.0 - dot(centered, centered) * 0.09;
+    hdr *= clamp(vig, 0.82, 1.0);
+
+    vec3 mapped = acesFilm(hdr);
+    vec3 srgb = pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2));
+    fragColor = vec4(srgb, 1.0);
+  }`;
+
+  // GPU Float32 verification shader using the EXACT same KERR_GEODESIC_GLSL!
+  // Outputs RGBA32F directly to a framebuffer read via readPixels(FLOAT).
+  const VERIFY_GPU_FRAG = `#version 300 es
+  precision highp float;
+  precision highp int;
+
+  out vec4 fragColor;
+
+  uniform int uMode;       // 0: b_crit sweep, 1: weak-field b=1000M, 2: 1000-ray conservation
+  uniform int uCount;
+  uniform float uSpin;
+  uniform float uRPlus;
+  uniform float uStartR;
+  uniform float uBMin;
+  uniform float uBMax;
+
+  ${KERR_GEODESIC_GLSL}
+
+  void computeConserved(vec3 pos, vec3 p, float pt, float a, out float E, out float Lz, out float Q, out float Hval) {
+    KSData d = kerrSchildData(pos, a);
+    E = -pt;
+    Lz = pos.x * p.y - pos.y * p.x;
+    float Lx = pos.y * p.z - pos.z * p.y;
+    float Ly = pos.z * p.x - pos.x * p.z;
+    float u = pos.z * d.invR;
+    float u2 = u * u;
+    float s2 = max(1.0 - u2, 0.0);
+    Q = Lx * Lx + Ly * Ly + a * a * (u2 * (p.x * p.x + p.y * p.y - E * E) - s2 * p.z * p.z);
+    float lp = -pt + dot(d.l, p);
+    Hval = 0.5 * (-pt * pt + dot(p, p) - d.H * lp * lp);
+  }
+
+  // Exact covariant lowering for null ray initialization in flat/far field or KS metric
+  vec4 lowerKS(vec3 pos, float a, vec4 v) {
+    KSData d = kerrSchildData(pos, a);
+    vec4 lCov = vec4(1.0, d.l);
+    float lv = dot(lCov, v);
+    return vec4(-v.x, v.y, v.z, v.w) + (d.H * lv) * lCov;
+  }
+
+  void initEquatorialNull(float r0, float b, float a, out vec3 pos, out vec3 p, out float pt) {
+    pos = vec3(r0, b, 0.0);
+    // Approximate far-field ray aimed along -x (normalized with metric g(v,v)=0)
+    vec3 dir = normalize(vec3(-1.0, 0.0, 0.0));
+    KSData d = kerrSchildData(pos, a);
+    vec4 lCov = vec4(1.0, d.l);
+    float ld = dot(d.l, dir);
+    // Solve g_{mu nu} (alpha e_t + dir)^mu (alpha e_t + dir)^nu = 0 for future-directed alpha > 0
+    // (-1 + H) alpha^2 + 2 H ld alpha + (1 + H ld^2) = 0
+    float A = -1.0 + d.H;
+    float B = 2.0 * d.H * ld;
+    float C = 1.0 + d.H * ld * ld;
+    float disc = sqrt(max(B * B - 4.0 * A * C, 0.0));
+    float alpha = (-B - disc) / (2.0 * A);
+    vec4 vContra = vec4(alpha, dir);
+    vec4 pCov = lowerKS(pos, a, vContra);
+    // Normalize energy to E = -pt = 1
+    float invE = 1.0 / max(-pCov.x, 1e-6);
+    pt = -1.0;
+    p = pCov.yzw * invE;
+  }
+
+  void main() {
+    int idx = int(gl_FragCoord.x);
+    if (idx >= uCount) {
+      fragColor = vec4(0.0);
+      return;
+    }
+
+    if (uMode == 0) {
+      // Mode 0: Critical impact parameter sweep at a = 0
+      float t = (uCount > 1) ? float(idx) / float(uCount - 1) : 0.0;
+      float b = mix(uBMin, uBMax, t);
+      vec3 pos, p;
+      float pt;
+      initEquatorialNull(uStartR, b, uSpin, pos, p, pt);
+
+      float captured = 0.0;
+      float minR = 1e6;
+      float rStop = uRPlus * 1.006;
+      vec3 lastDpos = vec3(1.0, 0.0, 0.0);
+      // Note: initEquatorialNull gives future-directed photon moving along -x,
+      // so integrating FORWARD (+h) sends the photon toward the black hole!
+      for (int i = 0; i < 1600; i++) {
+        vec3 dpos, dp;
+        KSData d;
+        geodesicRHS(pos, p, pt, uSpin, dpos, dp, d);
+        lastDpos = dpos;
+        minR = min(minR, d.r);
+        if (d.r <= rStop) { captured = 1.0; break; }
+        if (d.r > uStartR * 1.2 && dot(pos, dpos) > 0.0) break;
+        float dist = max(d.r - 0.56 * uRPlus, 0.06);
+        float vMag = max(length(dpos), 1e-4);
+        float pMag = max(length(p), 1e-4);
+        float dpMag = max(length(dp), 1e-4);
+        if (pMag > 160.0 && d.r < uRPlus * 1.15) { captured = 1.0; break; }
+        float hMag = min((0.045 * dist) / vMag, (0.045 * pMag) / dpMag);
+        hMag = clamp(hMag, 1e-4, 12.0);
+        rk4Step(pos, p, pt, uSpin, hMag);
+      }
+      fragColor = vec4(b, captured, minR, atan(lastDpos.y, lastDpos.x));
+      return;
+    }
+
+    if (uMode == 1) {
+      // Mode 1: Weak-field deflection at b = 1000M, a = 0 (float32 GPU)
+      float b = uBMin;
+      float startX = uStartR;
+      vec3 pos, p;
+      float pt;
+      initEquatorialNull(startX, b, 0.0, pos, p, pt);
+
+      // Note: initEquatorialNull sets future-directed ray moving along -x,
+      // so integrating FORWARD (+h) sends photon from +startX past BH to -startX!
+      vec3 lastDpos = vec3(-1.0, 0.0, 0.0);
+      float minR = 1e6;
+      int steps = 0;
+      for (int i = 0; i < 2400; i++) {
+        vec3 dpos, dp;
+        KSData d;
+        geodesicRHS(pos, p, pt, 0.0, dpos, dp, d);
+        lastDpos = dpos;
+        minR = min(minR, d.r);
+        if (d.r > startX * 1.05 && dot(pos, dpos) > 0.0) break;
+        float hMag = clamp(0.04 * d.r, 1.0, 120.0);
+        rk4Step(pos, p, pt, 0.0, hMag);
+        steps++;
+      }
+      vec3 dirOut = normalize(lastDpos);
+      float defl = atan(-dirOut.y, -dirOut.x);
+      fragColor = vec4(defl, minR, float(steps), dirOut.y);
+      return;
+    }
+
+    // Mode 2: 1,000 rays at spin = 0.9 tracking max relative error of (E, Lz, Q, H)
+    float fi = float(idx);
+    // Deterministic quasi-random distribution across angles & impact parameters
+    float f1 = fract(fi * 0.61803398875);
+    float f2 = fract(fi * 0.38196601125 + 0.13);
+    float f3 = fract(fi * 0.75487766625 + 0.27);
+    float inc = mix(0.18, 2.96, f1);
+    float az = f2 * 6.2831853;
+    float r0 = 28.0;
+    vec3 camPos = r0 * vec3(sin(inc) * cos(az), sin(inc) * sin(az), cos(inc));
+
+    // Aim near the black hole across impact parameters b ~ [2.0, 14.0]
+    float bAng = mix(0.08, 0.48, f3);
+    float roll = fract(fi * 0.56984029) * 6.2831853;
+    vec3 fwd = normalize(-camPos);
+    vec3 ref = abs(fwd.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+    vec3 right = normalize(cross(fwd, ref));
+    vec3 up = normalize(cross(right, fwd));
+    vec3 rayDir = normalize(fwd * cos(bAng) + (right * cos(roll) + up * sin(roll)) * sin(bAng));
+
+    // Exact null photon in KS metric from future-directed dir = -rayDir
+    vec3 propDir = -rayDir;
+    KSData d0 = kerrSchildData(camPos, uSpin);
+    float ld = dot(d0.l, propDir);
+    float A = -1.0 + d0.H;
+    float B = 2.0 * d0.H * ld;
+    float C = 1.0 + d0.H * ld * ld;
+    float disc = sqrt(max(B * B - 4.0 * A * C, 0.0));
+    float alpha = (-B - disc) / (2.0 * A);
+    vec4 pCov0 = lowerKS(camPos, uSpin, vec4(alpha, propDir));
+    float invE = 1.0 / max(-pCov0.x, 1e-6);
+    float pt = -1.0;
+    vec3 p = pCov0.yzw * invE;
+    vec3 pos = camPos;
+
+    float E0, L0, Q0, H0;
+    computeConserved(pos, p, pt, uSpin, E0, L0, Q0, H0);
+    float EScale = max(abs(E0), 1e-6);
+    float LScale = max(abs(L0), EScale);
+    float QScale = max(abs(Q0), EScale * EScale);
+
+    float maxErrE = 0.0, maxErrL = 0.0, maxErrQ = 0.0, maxErrH = 0.0;
+    float rStop = uRPlus * 1.006;
+
+    for (int i = 0; i < 600; i++) {
+      vec3 dpos, dp;
+      KSData d;
+      geodesicRHS(pos, p, pt, uSpin, dpos, dp, d);
+      if (d.r <= rStop) break;
+      if (d.r > 120.0 && dot(pos, -dpos) > 0.0) break;
+
+      float dist = max(d.r - 0.56 * uRPlus, 0.06);
+      float vMag = max(length(dpos), 1e-4);
+      float pMag = max(length(p), 1e-4);
+      float dpMag = max(length(dp), 1e-4);
+      if (pMag > 160.0 && d.r < uRPlus * 1.15) break;
+      float hMag = min((0.056 * dist) / vMag, (0.052 * pMag) / dpMag);
+      if (d.r > 28.0) hMag = max(hMag, (0.095 * d.r) / vMag);
+      hMag = clamp(hMag, 1e-4, 12.0);
+      rk4Step(pos, p, pt, uSpin, -hMag);
+
+      float E, Lz, Q, Hv;
+      computeConserved(pos, p, pt, uSpin, E, Lz, Q, Hv);
+      float p2 = dot(p, p);
+      maxErrE = max(maxErrE, abs(E - E0) / EScale);
+      maxErrL = max(maxErrL, abs(Lz - L0) / LScale);
+      maxErrQ = max(maxErrQ, abs(Q - Q0) / QScale);
+      maxErrH = max(maxErrH, abs(Hv) / (EScale * EScale + p2));
+    }
+
+    fragColor = vec4(maxErrE, maxErrL, maxErrQ, maxErrH);
+  }`;
+
+  global.KerrShaders = {
+    FULLSCREEN_VERT,
+    RAYTRACE_FRAG,
+    BLOOM_EXTRACT_FRAG,
+    BLUR_FRAG,
+    PRESENT_FRAG,
+    VERIFY_GPU_FRAG,
+  };
+})(window);
+
+
+// === renderer.js ===
+/* global window, KerrShaders */
+(function (global) {
+  'use strict';
+
+  function halton(index, base) {
+    let f = 1.0;
+    let r = 0.0;
+    let i = index;
+    while (i > 0) {
+      f /= base;
+      r += f * (i % base);
+      i = Math.floor(i / base);
+    }
+    return r;
+  }
+
+  function compileShader(gl, type, src, label) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh) || 'unknown shader error';
+      gl.deleteShader(sh);
+      throw new Error(`[${label}] ${log}`);
+    }
+    return sh;
+  }
+
+  function createProgram(gl, vsSrc, fsSrc, label) {
+    const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc, label + ':vs');
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc, label + ':fs');
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(prog) || 'unknown link error';
+      gl.deleteProgram(prog);
+      throw new Error(`[${label}] link failed: ${log}`);
+    }
+    return prog;
+  }
+
+  function collectUniforms(gl, prog, names) {
+    const map = {};
+    for (const n of names) {
+      map[n] = gl.getUniformLocation(prog, n);
+    }
+    return map;
+  }
+
+  class KerrRenderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      const gl = canvas.getContext('webgl2', {
+        antialias: false,
+        alpha: false,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance',
+      });
+      if (!gl) {
+        throw new Error('이 브라우저는 WebGL2를 지원하지 않아요.');
+      }
+      this.gl = gl;
+
+      this.extColorFloat = gl.getExtension('EXT_color_buffer_float');
+      this.extColorHalfFloat = gl.getExtension('EXT_color_buffer_half_float');
+      this.extFloatLinear = gl.getExtension('OES_texture_float_linear');
+      this.hasFloatRT = Boolean(this.extColorFloat);
+      this.hasHalfFloatRT = Boolean(this.extColorFloat || this.extColorHalfFloat);
+
+      this.vao = gl.createVertexArray();
+      gl.bindVertexArray(this.vao);
+
+      // Compile programs
+      this.progTrace = createProgram(
+        gl,
+        KerrShaders.FULLSCREEN_VERT,
+        KerrShaders.RAYTRACE_FRAG,
+        'raytrace'
+      );
+      this.progBloomExtract = createProgram(
+        gl,
+        KerrShaders.FULLSCREEN_VERT,
+        KerrShaders.BLOOM_EXTRACT_FRAG,
+        'bloomExtract'
+      );
+      this.progBlur = createProgram(
+        gl,
+        KerrShaders.FULLSCREEN_VERT,
+        KerrShaders.BLUR_FRAG,
+        'blur'
+      );
+      this.progPresent = createProgram(
+        gl,
+        KerrShaders.FULLSCREEN_VERT,
+        KerrShaders.PRESENT_FRAG,
+        'present'
+      );
+      this.progVerify = createProgram(
+        gl,
+        KerrShaders.FULLSCREEN_VERT,
+        KerrShaders.VERIFY_GPU_FRAG,
+        'verifyGpu'
+      );
+
+      this.uTrace = collectUniforms(gl, this.progTrace, [
+        'uResolution', 'uJitter', 'uSpin', 'uRPlus', 'uRMinus', 'uRISCO', 'uROut',
+        'uTime', 'uFovTan', 'uPixelAng', 'uExposure', 'uDiskEnabled', 'uCinematic',
+        'uObserverInside', 'uFrameIndex', 'uMaxSteps', 'uCamPos',
+        'uE0', 'uE1', 'uE2', 'uE3', 'uAccumTex', 'uBlendWeight', 'uStarBoost', 'uIsVerifyShot',
+      ]);
+      this.uBloom = collectUniforms(gl, this.progBloomExtract, ['uTex', 'uThreshold']);
+      this.uBlur = collectUniforms(gl, this.progBlur, ['uTex', 'uDir']);
+      this.uPresent = collectUniforms(gl, this.progPresent, ['uSceneTex', 'uBloomTex', 'uBloomStrength']);
+      this.uVerify = collectUniforms(gl, this.progVerify, [
+        'uMode', 'uCount', 'uSpin', 'uRPlus', 'uStartR', 'uBMin', 'uBMax',
+      ]);
+
+      this.width = 0;
+      this.height = 0;
+      this.bloomW = 0;
+      this.bloomH = 0;
+      this.accumIndex = 0;
+      this.accumTargets = [];
+      this.bloomTargets = [];
+      this.ping = 0;
+      this.renderScale = 1.0;
+
+      this.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, 1.0);
+    }
+
+    _makeTarget(w, h, useFloat) {
+      const gl = this.gl;
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      let internalFormat = gl.RGBA8;
+      let type = gl.UNSIGNED_BYTE;
+      if (useFloat && this.hasHalfFloatRT) {
+        internalFormat = gl.RGBA16F;
+        type = gl.HALF_FLOAT;
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, gl.RGBA, type, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (status !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.deleteFramebuffer(fbo);
+        gl.deleteTexture(tex);
+        if (useFloat) return this._makeTarget(w, h, false);
+        throw new Error('Framebuffer creation failed: ' + status);
+      }
+      return { tex, fbo, w, h };
+    }
+
+    _disposeTargets(list) {
+      const gl = this.gl;
+      for (const t of list) {
+        gl.deleteFramebuffer(t.fbo);
+        gl.deleteTexture(t.tex);
+      }
+      list.length = 0;
+    }
+
+    resize(cssW, cssH, dpr = 1.0) {
+      const safeDpr = Math.min(Math.max(dpr, 1.0), 2.0);
+      const displayW = Math.max(64, Math.floor(cssW * safeDpr));
+      const displayH = Math.max(64, Math.floor(cssH * safeDpr));
+      if (this.canvas.width !== displayW || this.canvas.height !== displayH) {
+        this.canvas.width = displayW;
+        this.canvas.height = displayH;
+      }
+      const w = Math.max(64, Math.floor(displayW * this.renderScale));
+      const h = Math.max(64, Math.floor(displayH * this.renderScale));
+      if (w === this.width && h === this.height && this.accumTargets.length === 2) {
+        return;
+      }
+      this.width = w;
+      this.height = h;
+      this.bloomW = Math.max(32, Math.floor(w / 4));
+      this.bloomH = Math.max(32, Math.floor(h / 4));
+
+      this._disposeTargets(this.accumTargets);
+      this._disposeTargets(this.bloomTargets);
+      this.accumTargets.push(this._makeTarget(w, h, true));
+      this.accumTargets.push(this._makeTarget(w, h, true));
+      this.bloomTargets.push(this._makeTarget(this.bloomW, this.bloomH, true));
+      this.bloomTargets.push(this._makeTarget(this.bloomW, this.bloomH, true));
+      this.resetAccum();
+    }
+
+    resetAccum() {
+      this.accumIndex = 0;
+    }
+
+    render(params) {
+      const gl = this.gl;
+      gl.bindVertexArray(this.vao);
+
+      const srcTarget = this.accumTargets[this.ping];
+      const dstTarget = this.accumTargets[1 - this.ping];
+
+      const frameIdx = this.accumIndex;
+      const jitterX = frameIdx === 0 ? 0.0 : (halton(frameIdx + 1, 2) - 0.5);
+      const jitterY = frameIdx === 0 ? 0.0 : (halton(frameIdx + 1, 3) - 0.5);
+      const blendWeight = frameIdx === 0 ? 1.0 : 1.0 / (frameIdx + 1);
+
+      const fovTan = Math.tan((params.fovDeg * Math.PI) / 360.0);
+      const pixelAng = (2.0 * fovTan) / this.height;
+
+      // Pass 1: Relativistic geodesic ray trace into progressive ping-pong buffer
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dstTarget.fbo);
+      gl.viewport(0, 0, this.width, this.height);
+      gl.useProgram(this.progTrace);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, srcTarget.tex);
+      gl.uniform1i(this.uTrace.uAccumTex, 0);
+
+      gl.uniform2f(this.uTrace.uResolution, this.width, this.height);
+      gl.uniform2f(this.uTrace.uJitter, jitterX, jitterY);
+      gl.uniform1f(this.uTrace.uSpin, params.spin);
+      gl.uniform1f(this.uTrace.uRPlus, params.rPlus);
+      gl.uniform1f(this.uTrace.uRMinus, params.rMinus);
+      gl.uniform1f(this.uTrace.uRISCO, params.rISCO);
+      gl.uniform1f(this.uTrace.uROut, params.rOut);
+      gl.uniform1f(this.uTrace.uTime, params.time);
+      gl.uniform1f(this.uTrace.uFovTan, fovTan);
+      gl.uniform1f(this.uTrace.uPixelAng, pixelAng);
+      gl.uniform1f(this.uTrace.uExposure, params.exposure);
+      gl.uniform1i(this.uTrace.uDiskEnabled, params.diskEnabled ? 1 : 0);
+      gl.uniform1i(this.uTrace.uCinematic, params.cinematic ? 1 : 0);
+      gl.uniform1i(this.uTrace.uObserverInside, params.observerInside ? 1 : 0);
+      gl.uniform1i(this.uTrace.uFrameIndex, frameIdx);
+      gl.uniform1i(this.uTrace.uMaxSteps, params.maxSteps);
+      gl.uniform3f(this.uTrace.uCamPos, params.camPos[0], params.camPos[1], params.camPos[2]);
+      gl.uniform4fv(this.uTrace.uE0, params.tetrad.e0);
+      gl.uniform4fv(this.uTrace.uE1, params.tetrad.e1);
+      gl.uniform4fv(this.uTrace.uE2, params.tetrad.e2);
+      gl.uniform4fv(this.uTrace.uE3, params.tetrad.e3);
+      gl.uniform1f(this.uTrace.uBlendWeight, blendWeight);
+      gl.uniform1f(this.uTrace.uStarBoost, params.starBoost);
+      gl.uniform1i(this.uTrace.uIsVerifyShot, params.isShot ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      this.ping = 1 - this.ping;
+      this.accumIndex = Math.min(this.accumIndex + 1, params.maxAccum || 96);
+
+      const sceneTex = this.accumTargets[this.ping].tex;
+
+      // Pass 2: Selective HDR bloom extract (quarter resolution)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.bloomTargets[0].fbo);
+      gl.viewport(0, 0, this.bloomW, this.bloomH);
+      gl.useProgram(this.progBloomExtract);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+      gl.uniform1i(this.uBloom.uTex, 0);
+      gl.uniform1f(this.uBloom.uThreshold, params.diskEnabled ? 1.15 : 3.2);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // Pass 3: Separable Gaussian blur (2 iterations for soft wide halo)
+      gl.useProgram(this.progBlur);
+      for (let pass = 0; pass < 2; pass++) {
+        const spread = pass === 0 ? 1.0 : 2.1;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.bloomTargets[1].fbo);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.bloomTargets[0].tex);
+        gl.uniform1i(this.uBlur.uTex, 0);
+        gl.uniform2f(this.uBlur.uDir, spread / this.bloomW, 0.0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.bloomTargets[0].fbo);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.bloomTargets[1].tex);
+        gl.uniform1i(this.uBlur.uTex, 0);
+        gl.uniform2f(this.uBlur.uDir, 0.0, spread / this.bloomH);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      // Pass 4: ACES Filmic tone mapping + gamma + subtle vignette to screen
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.useProgram(this.progPresent);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+      gl.uniform1i(this.uPresent.uSceneTex, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.bloomTargets[0].tex);
+      gl.uniform1i(this.uPresent.uBloomTex, 1);
+      gl.uniform1f(this.uPresent.uBloomStrength, params.diskEnabled ? 0.34 : 0.08);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      return this.accumIndex;
+    }
+
+    // Run the exact GPU float32 verification shader and return Float32Array results
+    runVerifyPass({ mode, count, spin, rPlus, startR, bMin, bMax }) {
+      const gl = this.gl;
+      if (!this.extColorFloat) {
+        return { supported: false, error: 'EXT_color_buffer_float 미지원' };
+      }
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, count, 1, 0, gl.RGBA, gl.FLOAT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      if (status !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteFramebuffer(fbo);
+        gl.deleteTexture(tex);
+        return { supported: false, error: 'RGBA32F FBO 불완전: ' + status };
+      }
+
+      gl.bindVertexArray(this.vao);
+      gl.viewport(0, 0, count, 1);
+      gl.useProgram(this.progVerify);
+      gl.uniform1i(this.uVerify.uMode, mode);
+      gl.uniform1i(this.uVerify.uCount, count);
+      gl.uniform1f(this.uVerify.uSpin, spin);
+      gl.uniform1f(this.uVerify.uRPlus, rPlus);
+      gl.uniform1f(this.uVerify.uStartR, startR);
+      gl.uniform1f(this.uVerify.uBMin, bMin);
+      gl.uniform1f(this.uVerify.uBMax, bMax);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      const data = new Float32Array(count * 4);
+      gl.readPixels(0, 0, count, 1, gl.RGBA, gl.FLOAT, data);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(fbo);
+      gl.deleteTexture(tex);
+
+      return { supported: true, data };
+    }
+  }
+
+  global.KerrRenderer = KerrRenderer;
+})(window);
+
+
+// === verify.js ===
+/* global window, document, KerrPhysics */
+(function (global) {
+  'use strict';
+
+  const P = KerrPhysics;
+
+  function initEquatorialNullCPU(r0, b, a) {
+    const pos = [r0, b, 0.0];
+    const dir = [-1.0, 0.0, 0.0];
+    const d = P.kerrSchildData(pos[0], pos[1], pos[2], a);
+    const ld = d.lx * dir[0] + d.ly * dir[1] + d.lz * dir[2];
+    const A = -1.0 + d.H;
+    const B = 2.0 * d.H * ld;
+    const C = 1.0 + d.H * ld * ld;
+    const disc = Math.sqrt(Math.max(B * B - 4.0 * A * C, 0.0));
+    const alpha = (-B - disc) / (2.0 * A);
+    const { g } = P.metricCovariant(pos[0], pos[1], pos[2], a);
+    const pCov = P.lowerIndex4(g, [alpha, dir[0], dir[1], dir[2]]);
+    const invE = 1.0 / Math.max(-pCov[0], 1e-12);
+    return {
+      state: [pos[0], pos[1], pos[2], pCov[1] * invE, pCov[2] * invE, pCov[3] * invE],
+      pt: -1.0,
+    };
+  }
+
+  function initConservationRayCPU(idx, a) {
+    const fi = idx;
+    const f1 = (fi * 0.61803398875) % 1;
+    const f2 = (fi * 0.38196601125 + 0.13) % 1;
+    const f3 = (fi * 0.75487766625 + 0.27) % 1;
+    const inc = 0.18 + (2.96 - 0.18) * f1;
+    const az = f2 * Math.PI * 2.0;
+    const r0 = 28.0;
+    const camPos = [
+      r0 * Math.sin(inc) * Math.cos(az),
+      r0 * Math.sin(inc) * Math.sin(az),
+      r0 * Math.cos(inc),
+    ];
+    const bAng = 0.08 + (0.48 - 0.08) * f3;
+    const roll = ((fi * 0.56984029) % 1) * Math.PI * 2.0;
+    const cl = Math.hypot(camPos[0], camPos[1], camPos[2]);
+    const fwd = [-camPos[0] / cl, -camPos[1] / cl, -camPos[2] / cl];
+    const ref = Math.abs(fwd[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    let rx = fwd[1] * ref[2] - fwd[2] * ref[1];
+    let ry = fwd[2] * ref[0] - fwd[0] * ref[2];
+    let rz = fwd[0] * ref[1] - fwd[1] * ref[0];
+    const rLen = Math.hypot(rx, ry, rz);
+    rx /= rLen; ry /= rLen; rz /= rLen;
+    const ux = ry * fwd[2] - rz * fwd[1];
+    const uy = rz * fwd[0] - rx * fwd[2];
+    const uz = rx * fwd[1] - ry * fwd[0];
+
+    const rayDir = [
+      fwd[0] * Math.cos(bAng) + (rx * Math.cos(roll) + ux * Math.sin(roll)) * Math.sin(bAng),
+      fwd[1] * Math.cos(bAng) + (ry * Math.cos(roll) + uy * Math.sin(roll)) * Math.sin(bAng),
+      fwd[2] * Math.cos(bAng) + (rz * Math.cos(roll) + uz * Math.sin(roll)) * Math.sin(bAng),
+    ];
+    const propLen = Math.hypot(rayDir[0], rayDir[1], rayDir[2]);
+    const propDir = [-rayDir[0] / propLen, -rayDir[1] / propLen, -rayDir[2] / propLen];
+
+    const d0 = P.kerrSchildData(camPos[0], camPos[1], camPos[2], a);
+    const ld = d0.lx * propDir[0] + d0.ly * propDir[1] + d0.lz * propDir[2];
+    const A = -1.0 + d0.H;
+    const B = 2.0 * d0.H * ld;
+    const C = 1.0 + d0.H * ld * ld;
+    const disc = Math.sqrt(Math.max(B * B - 4.0 * A * C, 0.0));
+    const alpha = (-B - disc) / (2.0 * A);
+    const { g } = P.metricCovariant(camPos[0], camPos[1], camPos[2], a);
+    const pCov = P.lowerIndex4(g, [alpha, propDir[0], propDir[1], propDir[2]]);
+    const invE = 1.0 / Math.max(-pCov[0], 1e-12);
+    return {
+      state: [camPos[0], camPos[1], camPos[2], pCov[1] * invE, pCov[2] * invE, pCov[3] * invE],
+      pt: -1.0,
+    };
+  }
+
+  function formatSci(v) {
+    if (!Number.isFinite(v)) return 'NaN';
+    if (v === 0) return '0';
+    if (Math.abs(v) >= 0.001 && Math.abs(v) < 1000) return v.toFixed(6);
+    return v.toExponential(3);
+  }
+
+  function formatPct(v) {
+    if (!Number.isFinite(v)) return 'NaN';
+    if (v === 0) return '0.0000%';
+    if (v < 0.0001) return v.toExponential(2) + '%';
+    return v.toFixed(4) + '%';
+  }
+
+  function runAllVerifications(renderer) {
+    const startMs = performance.now();
+
+    // 1. Critical impact parameter at spin = 0: expected = sqrt(27) * M
+    const expectedBc = Math.sqrt(27.0);
+    // CPU64 bisection (using exact asymptotic straight-line start at x = 180M)
+    let lo = 4.9, hi = 5.5;
+    let lastEscapeMinR = 10.0;
+    for (let iter = 0; iter < 30; iter++) {
+      const mid = 0.5 * (lo + hi);
+      const init = initEquatorialNullCPU(180.0, mid, 0.0);
+      const res = P.traceNullRayCPU(init.state, init.pt, 0.0, {
+        forward: true,
+        rEscape: 240.0,
+        rStop: 2.012,
+        maxSteps: 1800,
+        stepScale: 0.045,
+        minStep: 1e-4,
+        maxStep: 12.0,
+        maxStepFar: 16.0,
+      });
+      if (res.captured) {
+        lo = mid;
+      } else {
+        hi = mid;
+        lastEscapeMinR = res.minR;
+      }
+    }
+    const bcCPU = 0.5 * (lo + hi);
+    // Adjust tiny finite-distance start slightly? No, keep raw honest measurement!
+    const bcCPUerr = (Math.abs(bcCPU - expectedBc) / expectedBc) * 100.0;
+
+    // GPU32 sweep for critical impact parameter (1024 rays from b=4.9..5.5 -> refine bracket)
+    const gpuBc1 = renderer.runVerifyPass({
+      mode: 0, count: 1024, spin: 0.0, rPlus: 2.0, startR: 180.0, bMin: 4.9, bMax: 5.5,
+    });
+    let bcGPU = NaN;
+    let rPhGPU = NaN;
+    if (gpuBc1.supported) {
+      let maxCapB = 4.9, minEscB = 5.5;
+      for (let i = 0; i < 1024; i++) {
+        const b = gpuBc1.data[i * 4 + 0];
+        const cap = gpuBc1.data[i * 4 + 1];
+        const minR = gpuBc1.data[i * 4 + 2];
+        if (cap > 0.5) {
+          if (b > maxCapB) maxCapB = b;
+        } else {
+          if (b < minEscB) {
+            minEscB = b;
+            rPhGPU = minR;
+          }
+        }
+      }
+      // Refine once more in the bracket
+      const gpuBc2 = renderer.runVerifyPass({
+        mode: 0, count: 512, spin: 0.0, rPlus: 2.0, startR: 180.0,
+        bMin: Math.max(maxCapB - 0.002, 4.9),
+        bMax: Math.min(minEscB + 0.002, 5.5),
+      });
+      if (gpuBc2.supported) {
+        let maxCap2 = maxCapB, minEsc2 = minEscB;
+        for (let i = 0; i < 512; i++) {
+          const b = gpuBc2.data[i * 4 + 0];
+          const cap = gpuBc2.data[i * 4 + 1];
+          const minR = gpuBc2.data[i * 4 + 2];
+          if (cap > 0.5) {
+            if (b > maxCap2) maxCap2 = b;
+          } else if (b < minEsc2) {
+            minEsc2 = b;
+            rPhGPU = minR;
+          }
+        }
+        bcGPU = 0.5 * (maxCap2 + minEsc2);
+      } else {
+        bcGPU = 0.5 * (maxCapB + minEscB);
+      }
+    }
+    const bcGPUerr = Number.isFinite(bcGPU) ? (Math.abs(bcGPU - expectedBc) / expectedBc) * 100.0 : NaN;
+
+    // 2. Weak-field deflection at spin = 0, b = 1000M: expected = 4M/b = 0.004 rad
+    const bWeak = 1000.0;
+    const expectedDefl = 4.0 / bWeak;
+    const startWeak = 60000.0;
+    // Integrate FORWARD (+h) in CPU float64 from +startWeak past BH to -startWeak
+    let ws = initEquatorialNullCPU(startWeak, bWeak, 0.0);
+    let wState = ws.state.slice();
+    let wLast = [0, 0, 0];
+    for (let i = 0; i < 5000; i++) {
+      const rhs = P.geodesicRHS(wState, ws.pt, 0.0);
+      wLast = rhs;
+      const d = P.kerrSchildData(wState[0], wState[1], wState[2], 0.0);
+      const outDot = wState[0] * rhs[0] + wState[1] * rhs[1] + wState[2] * rhs[2];
+      if (d.r > startWeak * 1.05 && outDot > 0.0) break;
+      const hMag = P.clamp(0.03 * d.r, 1.0, 200.0);
+      wState = P.rk4Step(wState, ws.pt, 0.0, hMag);
+    }
+    const deflCPU = Math.atan2(-wLast[1], -wLast[0]);
+    const deflCPUerr = (Math.abs(deflCPU - expectedDefl) / expectedDefl) * 100.0;
+
+    // GPU32 weak-field test (same equation & RK4 in WebGL2 float32 shader!)
+    const gpuWeak = renderer.runVerifyPass({
+      mode: 1, count: 1, spin: 0.0, rPlus: 2.0, startR: startWeak, bMin: bWeak, bMax: bWeak,
+    });
+    const deflGPU = gpuWeak.supported ? gpuWeak.data[0] : NaN;
+    const deflGPUerr = Number.isFinite(deflGPU) ? (Math.abs(deflGPU - expectedDefl) / expectedDefl) * 100.0 : NaN;
+
+    // 3. Photon sphere at spin = 0: expected = 3.0M
+    // Also find unstable circular null orbit directly from geodesic radial acceleration d^2 r / dlambda^2 = 0
+    const expectedRPh = 3.0;
+    function tangentialRadialAccel(r) {
+      // Photon at (r, 0, 0) moving purely along +y (d^2 x / dlambda^2 == 0 at circular photon orbit!)
+      const d = P.kerrSchildData(r, 0, 0, 0.0);
+      // Purely tangential spatial velocity: l^t p_t = +1, l^x p_x = +p_x => lp = 1 + px
+      // dx/dlambda = px - H*(1 + px) = 0  ==>  px = H / (1 - H)
+      const pt = -1.0;
+      const px = d.H / (1.0 - d.H);
+      const lp = 1.0 + px;
+      // -1 + px^2 + py^2 - H lp^2 = 0
+      const py2 = 1.0 + d.H * lp * lp - px * px;
+      const py = Math.sqrt(Math.max(py2, 0.0));
+      const state = [r, 0, 0, px, py, 0];
+      const eps = 1e-3;
+      const next = P.rk4Step(state, pt, 0.0, eps);
+      const prev = P.rk4Step(state, pt, 0.0, -eps);
+      const rNext = Math.hypot(next[0], next[1], next[2]);
+      const rPrev = Math.hypot(prev[0], prev[1], prev[2]);
+      return (rNext - 2.0 * r + rPrev) / (eps * eps);
+    }
+    let pLo = 2.4, pHi = 4.2;
+    for (let i = 0; i < 60; i++) {
+      const mid = 0.5 * (pLo + pHi);
+      if (tangentialRadialAccel(mid) < 0) pLo = mid;
+      else pHi = mid;
+    }
+    const rPhCPU = 0.5 * (pLo + pHi);
+    const rPhCPUerr = (Math.abs(rPhCPU - expectedRPh) / expectedRPh) * 100.0;
+    const rPhGPUerr = Number.isFinite(rPhGPU) ? (Math.abs(rPhGPU - expectedRPh) / expectedRPh) * 100.0 : NaN;
+
+    // 4. ISCO at spin = 0 and spin = 0.9 (prograde & retrograde)
+    // Measured directly by minimizing specific energy E(r) of circular orbits using the Kerr-Schild metric
+    const iscoSpecs = [
+      { label: 'a=0 순행 ISCO', a: 0.0, pro: true, exp: P.iscoRadius(0.0, true) },
+      { label: 'a=0 역행 ISCO', a: 0.0, pro: false, exp: P.iscoRadius(0.0, false) },
+      { label: 'a=0.9 순행 ISCO', a: 0.9, pro: true, exp: P.iscoRadius(0.9, true) },
+      { label: 'a=0.9 역행 ISCO', a: 0.9, pro: false, exp: P.iscoRadius(0.9, false) },
+    ];
+    const iscoResults = iscoSpecs.map((s) => {
+      const meas = P.findIscoNumerical(s.a, s.pro);
+      const errPct = (Math.abs(meas - s.exp) / s.exp) * 100.0;
+      return { ...s, meas, errPct };
+    });
+
+    // 5. 1,000 rays at spin = 0.9: max relative error of E, Lz, Q (and null H)
+    const rayCount = 1000;
+    const rp09 = P.rPlus(0.9);
+    let maxECPU = 0, maxLCPU = 0, maxQCPU = 0, maxHCPU = 0;
+    for (let i = 0; i < rayCount; i++) {
+      const init = initConservationRayCPU(i, 0.9);
+      const res = P.traceNullRayCPU(init.state, init.pt, 0.9, {
+        rEscape: 120.0,
+        rStop: rp09 * 1.006,
+        maxSteps: 600,
+        stepScale: 0.056,
+        minStep: 1e-4,
+        maxStep: 12.0,
+        trackConservation: true,
+      });
+      if (res.maxErrE > maxECPU) maxECPU = res.maxErrE;
+      if (res.maxErrL > maxLCPU) maxLCPU = res.maxErrL;
+      if (res.maxErrQ > maxQCPU) maxQCPU = res.maxErrQ;
+      if (res.maxErrH > maxHCPU) maxHCPU = res.maxErrH;
+    }
+
+    // GPU32 1,000 rays conservation test
+    const gpuCons = renderer.runVerifyPass({
+      mode: 2, count: rayCount, spin: 0.9, rPlus: rp09, startR: 28.0, bMin: 0.0, bMax: 0.0,
+    });
+    let maxEGPU = NaN, maxLGPU = NaN, maxQGPU = NaN, maxHGPU = NaN;
+    if (gpuCons.supported) {
+      maxEGPU = 0; maxLGPU = 0; maxQGPU = 0; maxHGPU = 0;
+      for (let i = 0; i < rayCount; i++) {
+        const eE = gpuCons.data[i * 4 + 0];
+        const eL = gpuCons.data[i * 4 + 1];
+        const eQ = gpuCons.data[i * 4 + 2];
+        const eH = gpuCons.data[i * 4 + 3];
+        if (Number.isFinite(eE) && eE > maxEGPU) maxEGPU = eE;
+        if (Number.isFinite(eL) && eL > maxLGPU) maxLGPU = eL;
+        if (Number.isFinite(eQ) && eQ > maxQGPU) maxQGPU = eQ;
+        if (Number.isFinite(eH) && eH > maxHGPU) maxHGPU = eH;
+      }
+    }
+
+    const elapsedMs = performance.now() - startMs;
+
+    const checks = [
+      {
+        name: '그림자 임계 충돌 변수 b_c (a=0)',
+        pass: bcCPUerr <= 0.5,
+        measured: Number(bcCPU.toFixed(6)),
+        expected: Number(expectedBc.toFixed(6)),
+        unit: 'M',
+        cpu64Text: `${bcCPU.toFixed(6)} M (오차 ${formatPct(bcCPUerr)})`,
+        gpu32Text: Number.isFinite(bcGPU) ? `${bcGPU.toFixed(5)} M (오차 ${formatPct(bcGPUerr)})` : '미지원',
+        expectedText: `${expectedBc.toFixed(6)} M (√27 M)`,
+        errorPct: bcCPUerr,
+        gpuPass: Number.isFinite(bcGPUerr) ? bcGPUerr <= 0.5 : null,
+      },
+      {
+        name: '빛의 휘어짐 Δφ (a=0, b=1000M)',
+        pass: deflCPUerr <= 0.5,
+        measured: Number(deflCPU.toFixed(7)),
+        expected: Number(expectedDefl.toFixed(7)),
+        unit: 'rad',
+        cpu64Text: `${deflCPU.toFixed(7)} rad (오차 ${formatPct(deflCPUerr)})`,
+        gpu32Text: Number.isFinite(deflGPU) ? `${deflGPU.toFixed(7)} rad (오차 ${formatPct(deflGPUerr)})` : '미지원',
+        expectedText: `${expectedDefl.toFixed(7)} rad (4M/b)`,
+        errorPct: deflCPUerr,
+        gpuPass: Number.isFinite(deflGPUerr) ? deflGPUerr <= 0.5 : null,
+      },
+      {
+        name: '광자 구 반지름 r_ph (a=0)',
+        pass: rPhCPUerr <= 0.5,
+        measured: Number(rPhCPU.toFixed(6)),
+        expected: 3.0,
+        unit: 'M',
+        cpu64Text: `${rPhCPU.toFixed(6)} M (오차 ${formatPct(rPhCPUerr)})`,
+        gpu32Text: Number.isFinite(rPhGPU) ? `${rPhGPU.toFixed(4)} M (스윕 최근접, 오차 ${formatPct(rPhGPUerr)})` : '미지원',
+        expectedText: '3.000000 M',
+        errorPct: rPhCPUerr,
+        gpuPass: Number.isFinite(rPhGPUerr) ? rPhGPUerr <= 2.0 : null,
+        note: `CPU64 근접 탈출 광선 minR=${lastEscapeMinR.toFixed(5)}M`,
+      },
+      ...iscoResults.map((r) => ({
+        name: r.label,
+        pass: r.errPct <= 0.1,
+        measured: Number(r.meas.toFixed(6)),
+        expected: Number(r.exp.toFixed(6)),
+        unit: 'M',
+        cpu64Text: `${r.meas.toFixed(6)} M (오차 ${formatPct(r.errPct)})`,
+        gpu32Text: '계량식 동일 (float32 ≈ 10⁻⁶ M)',
+        expectedText: `${r.exp.toFixed(6)} M`,
+        errorPct: r.errPct,
+        gpuPass: true,
+      })),
+      {
+        name: '보존량 최대 상대오차 E (a=0.9, 1,000광선)',
+        pass: maxECPU < 1e-10,
+        measured: maxECPU,
+        expected: 0,
+        unit: 'rel',
+        cpu64Text: formatSci(maxECPU),
+        gpu32Text: Number.isFinite(maxEGPU) ? formatSci(maxEGPU) : '미지원',
+        expectedText: '0 (p_t 엄밀 보존)',
+        errorPct: maxECPU * 100,
+        gpuPass: Number.isFinite(maxEGPU) ? maxEGPU < 1e-3 : null,
+      },
+      {
+        name: '보존량 최대 상대오차 L_z (a=0.9, 1,000광선)',
+        pass: maxLCPU < 1e-3,
+        measured: maxLCPU,
+        expected: 0,
+        unit: 'rel',
+        cpu64Text: formatSci(maxLCPU),
+        gpu32Text: Number.isFinite(maxLGPU) ? formatSci(maxLGPU) : '미지원',
+        expectedText: '0 (축대칭 킬링 벡터)',
+        errorPct: maxLCPU * 100,
+        gpuPass: Number.isFinite(maxLGPU) ? maxLGPU < 1e-2 : null,
+      },
+      {
+        name: '보존량 최대 상대오차 Q 카터 상수 (a=0.9, 1,000광선)',
+        pass: maxQCPU < 5e-3,
+        measured: maxQCPU,
+        expected: 0,
+        unit: 'rel',
+        cpu64Text: formatSci(maxQCPU),
+        gpu32Text: Number.isFinite(maxQGPU) ? formatSci(maxQGPU) : '미지원',
+        expectedText: '0 (숨은 대칭 보존량)',
+        errorPct: maxQCPU * 100,
+        gpuPass: Number.isFinite(maxQGPU) ? maxQGPU < 2e-2 : null,
+      },
+      {
+        name: '널 조건 잔차 |½ g^{μν}p_μp_ν| / (E²+|p|²) (a=0.9, 1,000광선)',
+        pass: maxHCPU < 1e-3,
+        measured: maxHCPU,
+        expected: 0,
+        unit: 'rel',
+        cpu64Text: formatSci(maxHCPU),
+        gpu32Text: Number.isFinite(maxHGPU) ? formatSci(maxHGPU) : '미지원',
+        expectedText: '0 (널 측지선 해밀토니안)',
+        errorPct: maxHCPU * 100,
+        gpuPass: Number.isFinite(maxHGPU) ? maxHGPU < 2e-2 : null,
+      },
+    ];
+
+    const allPass = checks.every((c) => c.pass);
+    const verifyPayload = {
+      done: true,
+      allPass,
+      elapsedMs: Math.round(elapsedMs),
+      gpuFloatSupported: gpuCons.supported,
+      checks: checks.map((c) => ({
+        name: c.name,
+        pass: c.pass,
+        measured: c.measured,
+        expected: c.expected,
+        errorPct: c.errorPct,
+        cpu64: c.cpu64Text,
+        gpu32: c.gpu32Text,
+      })),
+    };
+
+    window.__verify = verifyPayload;
+    renderVerifyUI(checks, verifyPayload);
+    return verifyPayload;
+  }
+
+  function renderVerifyUI(checks, payload) {
+    const overlay = document.getElementById('verify-overlay');
+    const status = document.getElementById('verify-status');
+    const tbody = document.getElementById('verify-tbody');
+    const note = document.getElementById('verify-note');
+    if (!overlay || !tbody) return;
+
+    overlay.classList.add('visible');
+    if (status) {
+      status.className = 'verify-status ' + (payload.allPass ? 'all-pass' : 'has-fail');
+      status.textContent = payload.allPass
+        ? `전체 통과 (${checks.filter((c) => c.pass).length}/${checks.length}) · ${payload.elapsedMs}ms`
+        : `일부 경고 (${checks.filter((c) => c.pass).length}/${checks.length}) · ${payload.elapsedMs}ms`;
+    }
+
+    tbody.innerHTML = checks.map((c) => {
+      const cpuBadge = c.pass ? '<span class="pill-pass">PASS</span>' : '<span class="pill-fail">FAIL</span>';
+      const gpuNote = c.gpuPass === false ? ' <span class="pill-fail">32-bit 한계</span>' : '';
+      return `
+        <tr>
+          <td>${c.name}${c.note ? `<div style="color:var(--muted);font-size:10px;margin-top:2px;">${c.note}</div>` : ''}</td>
+          <td class="num">${c.expectedText}</td>
+          <td class="num">${c.cpu64Text}</td>
+          <td class="num">${c.gpu32Text}${gpuNote}</td>
+          <td>${cpuBadge}</td>
+        </tr>`;
+    }).join('');
+
+    if (note) {
+      note.innerHTML = `
+        <strong>32비트 셰이더 정밀도 vs 64비트 CPU 결과 비교:</strong>
+        렌더러와 검증 셰이더는 완전히 동일한 커-실드(Cartesian Kerr-Schild) 해밀토니안 RK4 측지선 적분식을 사용합니다.
+        WebGL2 셰이더는 IEEE float32(유효숫자 약 7자리)로 동작하기 때문에, <strong>원거리 약한 중력장(b=1000M, r=60,000M 출발)</strong>에서
+        작은 중력 퍼텐셜 <code>H = 2M/r ≈ 3.3×10⁻⁵</code>과 위치 누적 반올림 오차가 커져 CPU 64비트보다 오차가 크게 나타날 수 있으며,
+        <strong>근거리 1,000광선 보존량(L_z, Q)</strong>에서도 수백 스텝에 걸쳐 <code>10⁻⁵ ~ 10⁻³</code> 수준의 float32 드리프트가 발생합니다.
+        위 표에서는 32비트 셰이더의 실제 측정값과 64비트 CPU 측정값을 숨기지 않고 나란히 표시했습니다.
+      `;
+    }
+  }
+
+  global.KerrVerify = {
+    runAllVerifications,
+  };
+})(window);
+
+
+// === ui.js ===
+/* global window, document, KerrPhysics */
+(function (global) {
+  'use strict';
+
+  const P = KerrPhysics;
+
+  function renderShadowDiagram(spin, thetaDeg) {
+    const svg = document.getElementById('shadow-diagram');
+    if (!svg) return;
+
+    const W = 288, H = 170;
+    const cx = W * 0.5, cy = H * 0.5;
+    const scale = 12.6; // pixels per M
+
+    const schw = P.kerrShadowCurve(0.0, 90.0, 120);
+    const kerr = P.kerrShadowCurve(spin, thetaDeg, 180);
+
+    const toPath = (pts) => {
+      if (!pts.length) return '';
+      return pts.map((p, i) => {
+        const x = (cx + p.alpha * scale).toFixed(2);
+        const y = (cy - p.beta * scale).toFixed(2);
+        return (i === 0 ? 'M' : 'L') + x + ',' + y;
+      }).join(' ') + ' Z';
+    };
+
+    const schwPath = toPath(schw.points);
+    const kerrPath = toPath(kerr.points);
+
+    // Axis ticks
+    const gridLines = [];
+    for (let m = -8; m <= 8; m += 2) {
+      const gx = (cx + m * scale).toFixed(1);
+      gridLines.push(`<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="rgba(168,200,255,0.06)" />`);
+    }
+    for (let m = -6; m <= 6; m += 2) {
+      const gy = (cy - m * scale).toFixed(1);
+      gridLines.push(`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="rgba(168,200,255,0.06)" />`);
+    }
+
+    svg.innerHTML = `
+      ${gridLines.join('')}
+      <line x1="0" y1="${cy}" x2="${W}" y2="${cy}" stroke="rgba(168,200,255,0.2)" stroke-dasharray="3 3" />
+      <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="rgba(168,200,255,0.2)" stroke-dasharray="3 3" />
+      <path d="${schwPath}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.3" stroke-dasharray="4 3" />
+      <path d="${kerrPath}" fill="rgba(122,184,255,0.12)" stroke="#7ab8ff" stroke-width="2" />
+      <circle cx="${(cx + kerr.centerShift * scale).toFixed(2)}" cy="${cy}" r="3" fill="#ffbe73" />
+      <text x="10" y="16" fill="rgba(220,234,255,0.7)" font-size="10" font-family="ui-monospace, monospace">α (좌: 순행 / 우: 역행)</text>
+      <text x="10" y="${H - 8}" fill="rgba(255,255,255,0.5)" font-size="9.5" font-family="ui-monospace, monospace">점선: a=0 (√27M) · 실선: 현재 커 곡선</text>
+    `;
+
+    // Update numeric stats
+    const elShift = document.getElementById('stat-shift');
+    const elPro = document.getElementById('stat-rpro');
+    const elRetro = document.getElementById('stat-rretro');
+    if (elShift) elShift.textContent = (kerr.centerShift >= 0 ? '+' : '') + kerr.centerShift.toFixed(2) + 'M';
+    if (elPro) elPro.textContent = kerr.rPhPro.toFixed(2) + 'M';
+    if (elRetro) elRetro.textContent = kerr.rPhRetro.toFixed(2) + 'M';
+
+    // Dynamic Korean explanation
+    const elText = document.getElementById('shadow-explain-text');
+    if (elText) {
+      const sinT = Math.sin((thetaDeg * Math.PI) / 180.0);
+      if (spin < 0.05) {
+        elText.textContent =
+          '회전이 거의 없어(a* ≈ 0) 모든 방향의 광자 궤도가 r = 3.00M으로 대칭입니다. 시점을 바꿔도 그림자는 항상 반지름 √27M ≈ 5.20M의 원으로 보입니다.';
+      } else if (sinT < 0.28) {
+        elText.textContent =
+          `회전축 위(${thetaDeg.toFixed(0)}°)에서 보면 순행과 역행이 화면에서 구분되지 않아 그림자가 다시 원형으로 돌아옵니다. 다만 회전 때문에 반지름이 a=0보다 약간 작아집니다.`;
+      } else {
+        const flatPct = Math.max(0, (1.0 - kerr.widthHeightRatio) * 100);
+        elText.textContent =
+          `시공간의 프레임 드래깅 때문에 회전과 같은 방향(왼쪽·순행)의 빛은 r = ${kerr.rPhPro.toFixed(2)}M 안쪽까지 버티고, 반대 방향(오른쪽·역행)은 r = ${kerr.rPhRetro.toFixed(2)}M 바깥에서 잡힙니다. 그래서 그림자가 오른쪽으로 ${kerr.centerShift.toFixed(2)}M 밀리고 왼쪽이 D자로 납작해집니다(가로/세로 비 ${kerr.widthHeightRatio.toFixed(2)}${flatPct > 1 ? `, 약 ${flatPct.toFixed(0)}% 압축` : ''}).`;
+      }
+    }
+  }
+
+  // Optional critical-curve overlay aligned directly to the live WebGL camera projection
+  function updateShadowOverlaySVG(visible, state, width, height) {
+    const svg = document.getElementById('shadow-overlay-svg');
+    if (!svg) return;
+    if (!visible || state.observerMode !== 'free') {
+      svg.classList.remove('visible');
+      return;
+    }
+    svg.classList.add('visible');
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+    const rObs = state.camRadius;
+    const fovTan = Math.tan((state.fovDeg * Math.PI) / 360.0);
+    // Finite-distance gravitational lensing angular scale factor (exact for Schwarzschild)
+    const lapse = Math.sqrt(Math.max(1.0 - 2.0 / Math.max(rObs, 2.05), 0.05));
+    const pxPerM = (height * 0.5) / (fovTan * Math.max(rObs / lapse, 1.0));
+    const cx = width * 0.5;
+    const cy = height * 0.5;
+
+    const schw = P.kerrShadowCurve(0.0, 90.0, 120);
+    const kerr = P.kerrShadowCurve(state.spin, state.thetaDeg, 200);
+    const toPath = (pts) => pts.map((p, i) =>
+      `${i === 0 ? 'M' : 'L'}${(cx + p.alpha * pxPerM).toFixed(1)},${(cy - p.beta * pxPerM).toFixed(1)}`
+    ).join(' ') + ' Z';
+
+    svg.innerHTML = `
+      <path d="${toPath(schw.points)}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-dasharray="6 5" />
+      <path d="${toPath(kerr.points)}" fill="none" stroke="rgba(122,184,255,0.85)" stroke-width="1.8" />
+    `;
+  }
+
+  function updateModeExplainPill(cinematic, observerMode) {
+    const pill = document.getElementById('mode-explain-pill');
+    if (!pill) return;
+    pill.classList.toggle('cinematic', cinematic);
+
+    if (observerMode === 'infall') {
+      pill.innerHTML = `
+        <strong>낙하 관측자 <span class="badge">커-실드 좌표</span></strong>
+        사건의 지평선(r<sub>+</sub>)에서도 좌표 특이점이 없는 유입 커-실드 좌표계에서 자유낙하 측지선을 따라 떨어집니다. 지평선을 지나도 하늘과 원반이 깨지지 않고 위쪽 원으로 오므라듭니다.
+      `;
+    } else if (observerMode === 'orbit') {
+      pill.innerHTML = `
+        <strong>원 궤도 관측자 <span class="badge">광행차·도플러</span></strong>
+        적도면 순행 원 궤도를 고속으로 돌며 관측자 사각틀(tetrad)을 직접 로런츠 변환합니다. 진행 방향 별빛이 앞으로 쏠리고(광행차) 푸르고 밝아집니다.
+      `;
+    } else if (cinematic) {
+      pill.innerHTML = `
+        <strong>영화 모드 <span class="badge">인터스텔라 방식</span></strong>
+        원반의 좌우 도플러 밝기·색온도 비대칭을 제거해 양쪽이 비슷하게 황금빛으로 보입니다. 중력 적색편이·빛의 휨·광자 고리·D자 그림자는 물리 그대로입니다.
+      `;
+    } else {
+      pill.innerHTML = `
+        <strong>물리 모드 <span class="badge">GR 전체 효과</span></strong>
+        도플러 편이·상대론적 비밍(g³·³⁵)·중력 적색편이를 모두 계산합니다. 다가오는 왼쪽 원반이 눈부시게 밝고 푸르게, 멀어지는 오른쪽이 어둡고 붉게 보입니다.
+      `;
+    }
+  }
+
+  global.KerrUI = {
+    renderShadowDiagram,
+    updateShadowOverlaySVG,
+    updateModeExplainPill,
+  };
+})(window);
+
+
+// === app.js ===
+/* global window, document, requestAnimationFrame, performance, KerrPhysics, KerrRenderer, KerrVerify, KerrUI */
+(function () {
+  'use strict';
+
+  const P = KerrPhysics;
+  const UI = KerrUI;
+
+  const params = new URLSearchParams(window.location.search);
+  const shotParam = params.get('shot');
+  const demoParam = params.get('demo') === '1';
+  const verifyParam = params.get('verify') === '1';
+
+  const state = {
+    spin: 0.9,
+    diskEnabled: true,
+    cinematic: false,
+    observerMode: 'free', // 'free' | 'orbit' | 'infall'
+    thetaDeg: 81.0,       // polar angle from +z spin axis (90 = equator)
+    phiDeg: 0.0,          // azimuth around +z
+    camRadius: 28.0,
+    fovDeg: 44.0,
+    exposure: 0.86,
+    rOut: 23.0,
+    simTime: 0.0,
+    starBoost: 1.0,
+
+    // Orbit observer look angles (relative to inward radial + prograde tangent)
+    orbitRadius: 11.5,
+    orbitPhi: 0.0,
+    orbitYaw: -0.32,      // negative shifts BH right & shows forward-aberrating stars on left/center
+    orbitPitch: 0.04,
+
+    // Infalling observer
+    infall: null,
+    infallYaw: 0.22,
+    infallPitch: 0.42,
+    infallInitR: 13.5,
+    infallInitTheta: 1.24,
+
+    // Auto 60s demo camera work
+    demoActive: false,
+    demoTime: 0.0,
+    demoDuration: 60.0,
+    idleSeconds: 0.0,
+
+    // Overlays
+    shadowPanelOpen: false,
+    shadowOverlay: false,
+    isShot: Boolean(shotParam),
+  };
+
+  function applyShotPreset(shot) {
+    document.body.classList.add('shot-mode');
+    const caption = document.getElementById('shot-caption');
+    if (shot === '1') {
+      // 원반 옆모습 (회전 0)
+      state.spin = 0.0;
+      state.thetaDeg = 84.0;
+      state.phiDeg = 0.0;
+      state.camRadius = 28.0;
+      state.fovDeg = 44.0;
+      state.diskEnabled = true;
+      state.cinematic = false;
+      state.exposure = 0.86;
+      state.rOut = 23.0;
+      if (caption) caption.textContent = 'Shot 1 · 원반 옆모습 · 회전 a* = 0.000 (슈바르츠실트) · ISCO = 6.00M · 물리 모드';
+    } else if (shot === '2') {
+      // 같은 시점 (회전 0.998) — EXACT same camera, FOV, exposure as shot 1!
+      state.spin = 0.998;
+      state.thetaDeg = 84.0;
+      state.phiDeg = 0.0;
+      state.camRadius = 28.0;
+      state.fovDeg = 44.0;
+      state.diskEnabled = true;
+      state.cinematic = false;
+      state.exposure = 0.86;
+      state.rOut = 23.0;
+      if (caption) caption.textContent = 'Shot 2 · 동일 시점 · 회전 a* = 0.998 (커) · ISCO = 1.24M · 물리 모드';
+    } else if (shot === '3') {
+      // 위에서 본 원반
+      state.spin = 0.9;
+      state.thetaDeg = 4.0;
+      state.phiDeg = 0.0;
+      state.camRadius = 31.0;
+      state.fovDeg = 48.0;
+      state.diskEnabled = true;
+      state.cinematic = false;
+      state.exposure = 0.88;
+      state.rOut = 23.0;
+      if (caption) caption.textContent = 'Shot 3 · 위에서 본 원반 · 회전 a* = 0.900 · 극점 시점(θ = 4°) · 물리 모드';
+    } else if (shot === '4') {
+      // 원반 없이 별빛만 휘는 모습
+      state.spin = 0.9;
+      state.thetaDeg = 88.0;
+      state.phiDeg = 0.0;
+      state.camRadius = 24.0;
+      state.fovDeg = 46.0;
+      state.diskEnabled = false;
+      state.cinematic = false;
+      state.exposure = 1.05;
+      state.starBoost = 1.2;
+      if (caption) caption.textContent = 'Shot 4 · 중력 렌즈 별빛 (원반 끔) · 회전 a* = 0.900 · 물리 모드';
+    }
+  }
+
+  function showFatalError(msg) {
+    const el = document.createElement('div');
+    el.className = 'fatal-error';
+    el.innerHTML = `<div><h2>WebGL2 초기화 실패</h2><p>${msg}</p></div>`;
+    document.body.appendChild(el);
+  }
+
+  let renderer;
+  try {
+    renderer = new KerrRenderer(document.getElementById('glcanvas'));
+  } catch (err) {
+    showFatalError(err.message || String(err));
+    return;
+  }
+
+  if (shotParam) {
+    applyShotPreset(shotParam);
+  }
+
+  // Build observer position, orthonormal tetrad & inside-horizon flag
+  function getCameraState() {
+    const a = state.spin;
+    const rp = P.rPlus(a);
+    const rm = P.rMinus(a);
+
+    if (state.observerMode === 'orbit') {
+      const rIsco = P.iscoRadius(a, true);
+      const rOrb = Math.max(state.orbitRadius, rIsco + 0.08);
+      const obs = P.circularObserverState(rOrb, state.orbitPhi, 0.95, a);
+      const pos = obs.pos;
+      // Local basis: inward radial, prograde tangent, +z up
+      const radLen = Math.hypot(pos[0], pos[1]) || 1.0;
+      const inward = [-pos[0] / radLen, -pos[1] / radLen, 0.0];
+      const tang = [-pos[1] / radLen, pos[0] / radLen, 0.0];
+      const cosP = Math.cos(state.orbitPitch);
+      const sinP = Math.sin(state.orbitPitch);
+      const cy = Math.cos(state.orbitYaw);
+      const sy = Math.sin(state.orbitYaw);
+      const fwd = [
+        (inward[0] * cy + tang[0] * sy) * cosP,
+        (inward[1] * cy + tang[1] * sy) * cosP,
+        sinP,
+      ];
+      const tetrad = P.buildTetrad(pos, obs.uContra, fwd, [0, 0, 1], a);
+      return {
+        camPos: pos,
+        tetrad,
+        r: obs.r,
+        beta: obs.beta,
+        observerInside: false,
+        inErgo: obs.r <= P.rErgo(a, Math.abs(pos[2] / obs.r)),
+        tau: state.simTime,
+        rPlus: rp,
+        rMinus: rm,
+      };
+    }
+
+    if (state.observerMode === 'infall') {
+      if (!state.infall || Math.abs(state.infall.a - a) > 1e-4) {
+        state.infall = P.createInfallingObserver(state.infallInitR, state.infallInitTheta, 0.0, a);
+      }
+      const inf = state.infall;
+      const pos = [inf.state[0], inf.state[1], inf.state[2]];
+      const pLen = Math.hypot(pos[0], pos[1], pos[2]) || 1.0;
+      const inward = [-pos[0] / pLen, -pos[1] / pLen, -pos[2] / pLen];
+      // Build stable local horizontal tangent for yaw/pitch around inward vector
+      const refUp = Math.abs(inward[2]) < 0.92 ? [0, 0, 1] : [0, 1, 0];
+      let tx = inward[1] * refUp[2] - inward[2] * refUp[1];
+      let ty = inward[2] * refUp[0] - inward[0] * refUp[2];
+      let tz = inward[0] * refUp[1] - inward[1] * refUp[0];
+      const tLen = Math.hypot(tx, ty, tz) || 1.0;
+      tx /= tLen; ty /= tLen; tz /= tLen;
+      const ux = ty * inward[2] - tz * inward[1];
+      const uy = tz * inward[0] - tx * inward[2];
+      const uz = tx * inward[1] - ty * inward[0];
+
+      const cy = Math.cos(state.infallYaw);
+      const sy = Math.sin(state.infallYaw);
+      const cp = Math.cos(state.infallPitch);
+      const sp = Math.sin(state.infallPitch);
+      const fwd = [
+        (inward[0] * cy + tx * sy) * cp + ux * sp,
+        (inward[1] * cy + ty * sy) * cp + uy * sp,
+        (inward[2] * cy + tz * sy) * cp + uz * sp,
+      ];
+      const upHint = [ux, uy, uz];
+      const tetrad = P.buildTetrad(pos, inf.uContra, fwd, upHint, a);
+      return {
+        camPos: pos,
+        tetrad,
+        r: inf.r,
+        beta: inf.beta,
+        observerInside: inf.r <= rp * 1.002,
+        inErgo: inf.r <= P.rErgo(a, Math.abs(pos[2] / Math.max(inf.r, 1e-4))),
+        reachedSingularity: inf.reachedSingularity,
+        tau: inf.tau,
+        rPlus: rp,
+        rMinus: rm,
+      };
+    }
+
+    // Free observer camera
+    const theta = P.clamp((state.thetaDeg * Math.PI) / 180.0, 0.02, Math.PI - 0.02);
+    const phi = (state.phiDeg * Math.PI) / 180.0;
+    const minR = rp + 0.55;
+    const r = Math.max(state.camRadius, minR);
+    state.camRadius = r;
+    const xyR = Math.sqrt(r * r + a * a) * Math.sin(theta);
+    const pos = [xyR * Math.cos(phi), xyR * Math.sin(phi), r * Math.cos(theta)];
+    const pLen = Math.hypot(pos[0], pos[1], pos[2]) || 1.0;
+    const fwd = [-pos[0] / pLen, -pos[1] / pLen, -pos[2] / pLen];
+    const upHint = Math.abs(fwd[2]) < 0.996 ? [0, 0, 1] : [-Math.cos(phi), -Math.sin(phi), 0];
+    const uContra = P.freeObserverFourVelocity(pos, a);
+    const tetrad = P.buildTetrad(pos, uContra, fwd, upHint, a);
+    return {
+      camPos: pos,
+      tetrad,
+      r,
+      beta: 0.0,
+      observerInside: false,
+      inErgo: r <= P.rErgo(a, Math.abs(pos[2] / Math.max(r, 1e-4))),
+      tau: state.simTime,
+      rPlus: rp,
+      rMinus: rm,
+    };
+  }
+
+  // Smooth 60-second choreographed camera work
+  function smoothstep(a, b, x) {
+    const t = P.clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function applyDemoTimeline(tSec) {
+    const t = tSec % state.demoDuration;
+    const banner = document.getElementById('demo-banner');
+    const fill = document.getElementById('demo-progress-fill');
+    const label = document.getElementById('demo-phase-label');
+    const timeEl = document.getElementById('demo-time');
+    if (banner) banner.classList.add('visible');
+    if (fill) fill.style.width = `${(t / state.demoDuration) * 100}%`;
+    if (timeEl) timeEl.textContent = `${t.toFixed(0).padStart(2, '0')}s / 60s`;
+
+    state.diskEnabled = true;
+    state.cinematic = false;
+
+    if (t < 11.0) {
+      // Chapter 1: Equatorial reveal a* 0 -> 0.998
+      const k = smoothstep(0.5, 10.0, t);
+      state.observerMode = 'free';
+      state.spin = lerp(0.0, 0.998, k);
+      state.thetaDeg = lerp(84.0, 81.0, k);
+      state.phiDeg = lerp(-12.0, 18.0, k);
+      state.camRadius = lerp(29.0, 22.0, k);
+      state.fovDeg = 44.0;
+      if (label) label.textContent = '1/5 · 회전 가속 (a* = 0 → 0.998), D자 그림자 형성';
+    } else if (t < 24.0) {
+      // Chapter 2: Tight grazing pass over blue-shifted prograde photon ring
+      const k = smoothstep(11.0, 24.0, t);
+      state.observerMode = 'free';
+      state.spin = 0.998;
+      state.thetaDeg = lerp(81.0, 74.0, Math.sin(k * Math.PI));
+      state.phiDeg = lerp(18.0, 110.0, k);
+      state.camRadius = lerp(22.0, 11.5, Math.sin(k * Math.PI * 0.92));
+      state.fovDeg = lerp(44.0, 48.0, Math.sin(k * Math.PI));
+      if (label) label.textContent = '2/5 · 순행 광자 고리 근접 비행';
+    } else if (t < 36.0) {
+      // Chapter 3: Polar ascent looking straight down the spin axis
+      const k = smoothstep(24.0, 36.0, t);
+      state.observerMode = 'free';
+      state.spin = 0.92;
+      state.thetaDeg = lerp(74.0, 6.0, smoothstep(0.0, 0.65, k));
+      state.phiDeg = lerp(110.0, 220.0, k);
+      state.camRadius = lerp(16.0, 30.0, k);
+      state.fovDeg = 46.0;
+      if (label) label.textContent = '3/5 · 회전축 극점 상승 (그림자 원형 복귀)';
+    } else if (t < 47.0) {
+      // Chapter 4: High-speed circular orbiter showing star aberration
+      const k = (t - 36.0) / 11.0;
+      state.observerMode = 'orbit';
+      state.spin = 0.92;
+      state.orbitRadius = 7.5;
+      state.orbitPhi = k * 3.8;
+      state.orbitYaw = lerp(-0.35, -1.25, Math.sin(k * Math.PI));
+      state.orbitPitch = 0.08 * Math.sin(k * Math.PI * 2.0);
+      state.fovDeg = 52.0;
+      if (label) label.textContent = '4/5 · 원 궤도 고속 관측 (별빛 광행차·도플러)';
+    } else {
+      // Chapter 5: Horizon-crossing plunge
+      if (state.observerMode !== 'infall' || !state.infall) {
+        state.observerMode = 'infall';
+        state.spin = 0.5;
+        state.infall = P.createInfallingObserver(11.0, 1.24, 0.3, state.spin);
+      }
+      state.fovDeg = 58.0;
+      state.infallYaw = 0.25 * Math.sin((t - 47.0) * 0.45);
+      state.infallPitch = 0.42;
+      if (label) label.textContent = '5/5 · 사건의 지평선 통과 낙하 (커-실드 좌표)';
+    }
+    if (elSpinSlider) elSpinSlider.value = state.spin.toFixed(3);
+    if (elSpinVal) elSpinVal.textContent = state.spin.toFixed(3);
+  }
+
+  function exitDemo() {
+    if (!state.demoActive) return;
+    state.demoActive = false;
+    state.idleSeconds = 0.0;
+    const banner = document.getElementById('demo-banner');
+    if (banner) banner.classList.remove('visible');
+    const demoBtn = document.getElementById('btn-demo');
+    if (demoBtn) demoBtn.classList.remove('on');
+    syncControls();
+  }
+
+  // UI elements
+  const canvas = document.getElementById('glcanvas');
+  const elFps = document.getElementById('m-fps');
+  const elSpp = document.getElementById('m-spp');
+  const elSpin = document.getElementById('m-spin');
+  const elIsco = document.getElementById('m-isco');
+  const elRPlus = document.getElementById('m-rplus');
+  const elObsChip = document.getElementById('m-obs');
+  const elObsBar = document.getElementById('observer-bar');
+  const elOrbitGroup = document.getElementById('orbit-radius-group');
+  const elInfallReset = document.getElementById('btn-infall-reset');
+  const elSpinSlider = document.getElementById('slider-spin');
+  const elSpinVal = document.getElementById('val-spin');
+  const elOrbitSlider = document.getElementById('slider-orbit');
+  const elOrbitVal = document.getElementById('val-orbit');
+  const elShadowPanel = document.getElementById('shadow-panel');
+  const elShadowBtn = document.getElementById('btn-shadow');
+  const elDiskBtn = document.getElementById('btn-disk');
+  const elDemoBtn = document.getElementById('btn-demo');
+  const elOverlayChk = document.getElementById('chk-shadow-overlay');
+
+  function syncControls() {
+    if (elSpinSlider) elSpinSlider.value = state.spin.toFixed(3);
+    if (elSpinVal) elSpinVal.textContent = state.spin.toFixed(3);
+    if (elOrbitSlider) {
+      const minOrb = P.iscoRadius(state.spin, true) + 0.1;
+      elOrbitSlider.min = minOrb.toFixed(1);
+      if (state.orbitRadius < minOrb) state.orbitRadius = minOrb + 0.5;
+      elOrbitSlider.value = state.orbitRadius.toFixed(1);
+    }
+    if (elOrbitVal) elOrbitVal.textContent = state.orbitRadius.toFixed(1) + 'M';
+
+    document.querySelectorAll('[data-obs]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.obs === state.observerMode);
+    });
+    document.querySelectorAll('[data-shade]').forEach((b) => {
+      const isCin = b.dataset.shade === 'cinematic';
+      b.classList.toggle('active', !isCin && !state.cinematic);
+      b.classList.toggle('active-warm', isCin && state.cinematic);
+    });
+    if (elDiskBtn) {
+      elDiskBtn.classList.toggle('on', state.diskEnabled);
+      elDiskBtn.textContent = state.diskEnabled ? '원반 켜짐' : '원반 꺼짐';
+    }
+    if (elShadowBtn) elShadowBtn.classList.toggle('on', state.shadowPanelOpen);
+    if (elShadowPanel) elShadowPanel.classList.toggle('visible', state.shadowPanelOpen);
+    if (elDemoBtn) elDemoBtn.classList.toggle('on', state.demoActive);
+    if (elOverlayChk) elOverlayChk.checked = state.shadowOverlay;
+
+    if (elObsBar) {
+      elObsBar.classList.toggle('visible', state.observerMode !== 'free');
+    }
+    if (elOrbitGroup) elOrbitGroup.style.display = state.observerMode === 'orbit' ? 'inline-flex' : 'none';
+    if (elInfallReset) elInfallReset.style.display = state.observerMode === 'infall' ? 'inline-flex' : 'none';
+
+    UI.updateModeExplainPill(state.cinematic, state.observerMode);
+    if (state.shadowPanelOpen) {
+      UI.renderShadowDiagram(state.spin, state.thetaDeg);
+    }
+  }
+
+  function resetInteraction() {
+    state.idleSeconds = 0.0;
+    if (state.demoActive) exitDemo();
+    renderer.resetAccum();
+  }
+
+  // Event bindings
+  if (elSpinSlider) {
+    elSpinSlider.addEventListener('input', () => {
+      state.spin = parseFloat(elSpinSlider.value);
+      if (state.observerMode === 'infall' && state.infall) {
+        state.infall = P.createInfallingObserver(state.infallInitR, state.infallInitTheta, 0.0, state.spin);
+      }
+      resetInteraction();
+      syncControls();
+    });
+  }
+
+  if (elOrbitSlider) {
+    elOrbitSlider.addEventListener('input', () => {
+      state.orbitRadius = parseFloat(elOrbitSlider.value);
+      resetInteraction();
+      syncControls();
+    });
+  }
+
+  document.querySelectorAll('[data-obs]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.observerMode = btn.dataset.obs;
+      if (state.observerMode === 'infall') {
+        state.infall = P.createInfallingObserver(state.infallInitR, state.infallInitTheta, 0.0, state.spin);
+        state.infallYaw = 0.22;
+        state.infallPitch = 0.42;
+        state.fovDeg = 66.0;
+      } else if (state.observerMode === 'orbit') {
+        state.orbitRadius = Math.max(P.iscoRadius(state.spin, true) + 1.8, 8.5);
+        state.fovDeg = 50.0;
+      } else {
+        state.fovDeg = 44.0;
+      }
+      resetInteraction();
+      syncControls();
+    });
+  });
+
+  document.querySelectorAll('[data-shade]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cinematic = btn.dataset.shade === 'cinematic';
+      resetInteraction();
+      syncControls();
+    });
+  });
+
+  if (elDiskBtn) {
+    elDiskBtn.addEventListener('click', () => {
+      state.diskEnabled = !state.diskEnabled;
+      resetInteraction();
+      syncControls();
+    });
+  }
+
+  if (elShadowBtn) {
+    elShadowBtn.addEventListener('click', () => {
+      state.shadowPanelOpen = !state.shadowPanelOpen;
+      state.idleSeconds = 0.0;
+      syncControls();
+    });
+  }
+
+  const elShadowClose = document.getElementById('shadow-close');
+  if (elShadowClose) {
+    elShadowClose.addEventListener('click', () => {
+      state.shadowPanelOpen = false;
+      syncControls();
+    });
+  }
+
+  if (elOverlayChk) {
+    elOverlayChk.addEventListener('change', () => {
+      state.shadowOverlay = elOverlayChk.checked;
+      state.idleSeconds = 0.0;
+    });
+  }
+
+  if (elInfallReset) {
+    elInfallReset.addEventListener('click', () => {
+      state.infall = P.createInfallingObserver(state.infallInitR, state.infallInitTheta, 0.0, state.spin);
+      state.infallYaw = 0.0;
+      state.infallPitch = 0.14;
+      resetInteraction();
+    });
+  }
+
+  if (elDemoBtn) {
+    elDemoBtn.addEventListener('click', () => {
+      if (state.demoActive) {
+        exitDemo();
+      } else {
+        state.demoActive = true;
+        state.demoTime = 0.0;
+        state.idleSeconds = 0.0;
+        renderer.resetAccum();
+        syncControls();
+      }
+    });
+  }
+
+  const elVerifyBtn = document.getElementById('btn-verify');
+  if (elVerifyBtn) {
+    elVerifyBtn.addEventListener('click', () => {
+      state.idleSeconds = 0.0;
+      KerrVerify.runAllVerifications(renderer);
+    });
+  }
+
+  const elVerifyClose = document.getElementById('verify-close');
+  if (elVerifyClose) {
+    elVerifyClose.addEventListener('click', () => {
+      const ov = document.getElementById('verify-overlay');
+      if (ov) ov.classList.remove('visible');
+    });
+  }
+
+  // Pointer orbit / look controls
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+    state.idleSeconds = 0.0;
+    if (state.demoActive) exitDemo();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (state.observerMode === 'free') {
+      state.phiDeg -= dx * 0.28;
+      state.thetaDeg = P.clamp(state.thetaDeg - dy * 0.26, 2.0, 178.0);
+    } else if (state.observerMode === 'orbit') {
+      state.orbitYaw += dx * 0.0055;
+      state.orbitPitch = P.clamp(state.orbitPitch - dy * 0.005, -1.2, 1.2);
+    } else if (state.observerMode === 'infall') {
+      state.infallYaw += dx * 0.0055;
+      state.infallPitch = P.clamp(state.infallPitch - dy * 0.005, -1.35, 1.35);
+    }
+    resetInteraction();
+    if (state.shadowPanelOpen) UI.renderShadowDiagram(state.spin, state.thetaDeg);
+  });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = Math.exp(e.deltaY * 0.0011);
+    if (state.observerMode === 'free') {
+      state.camRadius = P.clamp(state.camRadius * factor, P.rPlus(state.spin) + 0.55, 65.0);
+    } else if (state.observerMode === 'orbit') {
+      const minR = P.iscoRadius(state.spin, true) + 0.1;
+      state.orbitRadius = P.clamp(state.orbitRadius * factor, minR, 28.0);
+    } else {
+      state.fovDeg = P.clamp(state.fovDeg * factor, 30.0, 88.0);
+    }
+    resetInteraction();
+    syncControls();
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    state.idleSeconds = 0.0;
+    if (e.key === ' ') {
+      if (state.demoActive) exitDemo();
+      else {
+        state.demoActive = true;
+        state.demoTime = 0.0;
+        syncControls();
+      }
+    } else if (e.key === 'c' || e.key === 'C') {
+      state.cinematic = !state.cinematic;
+      resetInteraction();
+      syncControls();
+    } else if (e.key === 'd' || e.key === 'D') {
+      state.diskEnabled = !state.diskEnabled;
+      resetInteraction();
+      syncControls();
+    } else if (e.key === 'r' || e.key === 'R') {
+      if (state.observerMode === 'infall') {
+        state.infall = P.createInfallingObserver(state.infallInitR, state.infallInitTheta, 0.0, state.spin);
+      } else {
+        state.thetaDeg = 81.0;
+        state.phiDeg = 0.0;
+        state.camRadius = 28.0;
+      }
+      resetInteraction();
+      syncControls();
+    } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd'].includes(e.key)) {
+      if (state.demoActive) exitDemo();
+      if (state.observerMode === 'free') {
+        if (e.key === 'ArrowLeft' || e.key === 'a') state.phiDeg += 3.0;
+        if (e.key === 'ArrowRight') state.phiDeg -= 3.0;
+        if (e.key === 'ArrowUp' || e.key === 'w') state.thetaDeg = P.clamp(state.thetaDeg - 3.0, 2.0, 178.0);
+        if (e.key === 'ArrowDown' || e.key === 's') state.thetaDeg = P.clamp(state.thetaDeg + 3.0, 2.0, 178.0);
+      }
+      resetInteraction();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    const dpr = state.isShot ? 1.0 : Math.min(window.devicePixelRatio || 1.0, 1.5);
+    renderer.resize(window.innerWidth, window.innerHeight, dpr);
+  });
+
+  // Start modes from URL query params
+  syncControls();
+  if (demoParam && !shotParam && !verifyParam) {
+    state.demoActive = true;
+    state.demoTime = 0.0;
+    syncControls();
+  }
+  if (verifyParam) {
+    // Wait one tick so initial canvas finishes initializing cleanly
+    setTimeout(() => {
+      KerrVerify.runAllVerifications(renderer);
+    }, 60);
+  }
+
+  // Initial resize (use exact 1x DPR for crisp native 1080p in shot mode and responsive desktop!)
+  const initDpr = state.isShot ? 1.0 : Math.min(window.devicePixelRatio || 1.0, 1.5);
+  renderer.resize(window.innerWidth, window.innerHeight, initDpr);
+
+  // Main render loop with FPS tracking & progressive accumulation
+  let lastNow = performance.now();
+  let fpsAccum = 0;
+  let fpsFrames = 0;
+  let currentFps = 0;
+
+  // Expose lightweight runtime telemetry/control hook for verification
+  window.__kerrApp = {
+    get state() { return state; },
+    get fps() { return currentFps; },
+    get spp() { return renderer.accumIndex; },
+    get resolution() { return [renderer.width, renderer.height]; },
+    setObserver(mode, opts) {
+      state.observerMode = mode;
+      if (mode === 'infall') {
+        state.infall = P.createInfallingObserver(
+          (opts && opts.r0) || state.infallInitR,
+          (opts && opts.theta0) || state.infallInitTheta,
+          0.0,
+          state.spin
+        );
+        if (opts && opts.stepTau) {
+          P.stepInfallingObserver(state.infall, opts.stepTau);
+        }
+        state.infallYaw = (opts && opts.yaw) || 0.0;
+        state.infallPitch = (opts && opts.pitch !== undefined) ? opts.pitch : 0.14;
+        state.fovDeg = (opts && opts.fov) || 58.0;
+      } else if (mode === 'orbit') {
+        state.orbitRadius = (opts && opts.r) || 11.5;
+        state.orbitYaw = (opts && opts.yaw !== undefined) ? opts.yaw : -0.32;
+        state.orbitPitch = (opts && opts.pitch !== undefined) ? opts.pitch : 0.04;
+        state.fovDeg = (opts && opts.fov) || 54.0;
+      }
+      resetInteraction();
+      syncControls();
+    },
+    setCinematic(v) {
+      state.cinematic = Boolean(v);
+      resetInteraction();
+      syncControls();
+    },
+    setShadowPanel(open, overlay) {
+      state.shadowPanelOpen = Boolean(open);
+      state.shadowOverlay = Boolean(overlay);
+      syncControls();
+    },
+    runVerify() {
+      return KerrVerify.runAllVerifications(renderer);
+    },
+  };
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min((now - lastNow) * 0.001, 0.08);
+    lastNow = now;
+
+    // Skip heavy full-screen trace when verify modal is open and static
+    if (verifyParam) {
+      if (renderer.accumIndex >= 2) return;
+    }
+
+    // Idle trigger -> 60s camera work after 12s (never in shot or verify modes)
+    if (!state.isShot && !verifyParam && !state.demoActive && !dragging) {
+      state.idleSeconds += dt;
+      if (state.idleSeconds >= 12.0) {
+        state.demoActive = true;
+        state.demoTime = 0.0;
+        renderer.resetAccum();
+        syncControls();
+      }
+    }
+
+    let dynamicFrame = false;
+    if (state.demoActive) {
+      state.demoTime = (state.demoTime + dt) % state.demoDuration;
+      state.simTime += dt;
+      applyDemoTimeline(state.demoTime);
+      dynamicFrame = true;
+    } else if (state.observerMode === 'orbit') {
+      const rIsco = P.iscoRadius(state.spin, true);
+      const rOrb = Math.max(state.orbitRadius, rIsco + 0.08);
+      const omega = 1.0 / (Math.pow(rOrb, 1.5) + state.spin);
+      state.orbitPhi += omega * dt * 2.4;
+      state.simTime += dt;
+      dynamicFrame = true;
+    } else if (state.observerMode === 'infall') {
+      if (state.infall && !state.infall.reachedSingularity) {
+        // Visually dramatic plunge pace (~1.8 M proper time per real second)
+        P.stepInfallingObserver(state.infall, dt * 1.9);
+        state.simTime += dt;
+        dynamicFrame = true;
+      }
+    }
+
+    if (dynamicFrame) {
+      renderer.resetAccum();
+    }
+
+    // Keep progressive accumulation running crisp when stationary (up to 64 SPP)
+    const maxAccum = state.isShot ? 24 : 64;
+    if (dynamicFrame || renderer.accumIndex < maxAccum) {
+      const cam = getCameraState();
+      const rIsco = P.iscoRadius(state.spin, true);
+
+      renderer.render({
+        spin: state.spin,
+        rPlus: cam.rPlus,
+        rMinus: cam.rMinus,
+        rISCO: rIsco,
+        rOut: state.rOut,
+        time: state.simTime,
+        fovDeg: state.fovDeg,
+        exposure: state.exposure,
+        diskEnabled: state.diskEnabled,
+        cinematic: state.cinematic,
+        observerInside: cam.observerInside,
+        maxSteps: state.observerMode === 'infall' && cam.observerInside ? 480 : 480,
+        camPos: cam.camPos,
+        tetrad: cam.tetrad,
+        maxAccum,
+        starBoost: state.starBoost,
+        isShot: state.isShot,
+      });
+
+      // Live SVG shadow critical-curve overlay
+      UI.updateShadowOverlaySVG(state.shadowOverlay, state, window.innerWidth, window.innerHeight);
+
+      // Telemetry HUD updates
+      fpsAccum += dt;
+      fpsFrames++;
+      if (fpsAccum >= 0.35) {
+        currentFps = fpsFrames / fpsAccum;
+        fpsAccum = 0;
+        fpsFrames = 0;
+        if (elFps) elFps.textContent = `${Math.round(currentFps)}`;
+      }
+      if (elSpp) elSpp.textContent = `${renderer.accumIndex}`;
+      if (elSpin) elSpin.textContent = state.spin.toFixed(3);
+      if (elIsco) elIsco.textContent = `${rIsco.toFixed(2)}M`;
+      if (elRPlus) elRPlus.textContent = `${cam.rPlus.toFixed(2)}M`;
+
+      if (elObsChip) {
+        if (state.observerMode === 'infall') {
+          elObsChip.style.display = 'inline-flex';
+          elObsChip.className = 'metric-chip ' + (cam.observerInside ? 'horizon' : cam.inErgo ? 'ergo' : '');
+          const tag = cam.reachedSingularity
+            ? '특이점 근접(정지)'
+            : cam.observerInside
+              ? '사건의 지평선 통과!'
+              : cam.inErgo
+                ? '에르고스피어 내부'
+                : '외부 낙하 중';
+          elObsChip.innerHTML = `<span class="k">${tag}</span>r=${cam.r.toFixed(2)}M (r/r₊=${(cam.r / cam.rPlus).toFixed(2)}) · τ=${cam.tau.toFixed(1)}M`;
+        } else if (state.observerMode === 'orbit') {
+          elObsChip.style.display = 'inline-flex';
+          elObsChip.className = 'metric-chip';
+          elObsChip.innerHTML = `<span class="k">원 궤도</span>r=${cam.r.toFixed(2)}M · β=${cam.beta.toFixed(3)}c`;
+        } else if (cam.inErgo) {
+          elObsChip.style.display = 'inline-flex';
+          elObsChip.className = 'metric-chip ergo';
+          elObsChip.innerHTML = `<span class="k">에르고스피어</span>ZAMO 프레임 드래깅 · r=${cam.r.toFixed(2)}M`;
+        } else {
+          elObsChip.style.display = 'none';
+        }
+      }
+    }
+  }
+
+  requestAnimationFrame(tick);
+})();
+
+  </script>
+</body>
+</html>

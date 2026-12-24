@@ -1,0 +1,2 @@
+struct Big { id: int }
+fn main() { let a: [Big] = []; a.push(Big { id: 1 }); a.push(Big { id: 2 }); gc_collect(); let b = gc_live_objects(); let _x = a.pop(); gc_collect(); print(b >= gc_live_objects()) }

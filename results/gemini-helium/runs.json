@@ -1,0 +1,426 @@
+{
+  "model": "gemini-helium",
+  "label": "Gemini Helium",
+  "agent": "Antigravity CLI 1.6.2 (T3 Code delegate)",
+  "reasoningEffort": "xhigh",
+  "runs": {
+    "01": {
+      "status": "completed",
+      "startedAt": "2026-12-24T00:46:42.062Z",
+      "completedAt": "2026-12-24T01:02:34.025Z",
+      "minutes": 15.9,
+      "tokens": {
+        "input": 9813253,
+        "cached": 9504287,
+        "output": 209681
+      },
+      "modelCalls": 54,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-01"
+    },
+    "02": {
+      "status": "completed",
+      "startedAt": "2026-12-24T00:47:59.333Z",
+      "completedAt": "2026-12-24T01:01:08.880Z",
+      "minutes": 13.2,
+      "tokens": {
+        "input": 5471234,
+        "cached": 5199493,
+        "output": 204744
+      },
+      "modelCalls": 32,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-02"
+    },
+    "03": {
+      "status": "completed",
+      "startedAt": "2026-12-24T00:48:10.075Z",
+      "completedAt": "2026-12-24T01:01:11.725Z",
+      "minutes": 13.0,
+      "tokens": {
+        "input": 5559834,
+        "cached": 5281870,
+        "output": 200621
+      },
+      "modelCalls": 35,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-03",
+      "note": "BALANCE.md의 승률이 그대로 재현돼요 (스마트 봇 41.7%, 무작위 봇 0.0%). 시뮬레이션으로 엔진 버그를 찾아 고친 과정도 적혀 있어요",
+      "warn": false
+    },
+    "04": {
+      "status": "completed",
+      "startedAt": "2026-12-24T00:48:21.246Z",
+      "completedAt": "2026-12-24T00:58:58.650Z",
+      "minutes": 10.6,
+      "tokens": {
+        "input": 4238340,
+        "cached": 4019984,
+        "output": 136403
+      },
+      "modelCalls": 34,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-04"
+    },
+    "05": {
+      "status": "completed",
+      "startedAt": "2026-12-24T00:48:30.489Z",
+      "completedAt": "2026-12-24T01:00:39.440Z",
+      "minutes": 12.1,
+      "tokens": {
+        "input": 4892596,
+        "cached": 4649249,
+        "output": 177983
+      },
+      "modelCalls": 32,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-05"
+    },
+    "06": {
+      "status": "completed",
+      "startedAt": "2026-12-24T00:59:21.807Z",
+      "completedAt": "2026-12-24T01:09:37.243Z",
+      "minutes": 10.3,
+      "tokens": {
+        "input": 3535884,
+        "cached": 3321747,
+        "output": 146684
+      },
+      "modelCalls": 27,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-06"
+    },
+    "07": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:00:54.911Z",
+      "completedAt": "2026-12-24T01:10:11.890Z",
+      "minutes": 9.3,
+      "tokens": {
+        "input": 3723907,
+        "cached": 3486711,
+        "output": 131330
+      },
+      "modelCalls": 28,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-07"
+    },
+    "08": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:01:24.550Z",
+      "completedAt": "2026-12-24T01:19:34.228Z",
+      "minutes": 18.2,
+      "tokens": {
+        "input": 8823451,
+        "cached": 8315455,
+        "output": 203246
+      },
+      "modelCalls": 41,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-08",
+      "note": "자체 검증 8개 중 4개가 실패인데 숨기지 않고 노트에 적었어요. 50초와 78초 장면이 거의 같은 별 배경이에요",
+      "warn": true
+    },
+    "09": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:02:01.250Z",
+      "completedAt": "2026-12-24T01:20:17.959Z",
+      "minutes": 18.3,
+      "tokens": {
+        "input": 7700858,
+        "cached": 7421779,
+        "output": 186706
+      },
+      "modelCalls": 44,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-09"
+    },
+    "10": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:02:48.931Z",
+      "completedAt": "2026-12-24T01:14:51.220Z",
+      "minutes": 12.0,
+      "tokens": {
+        "input": 4862452,
+        "cached": 4613982,
+        "output": 150091
+      },
+      "modelCalls": 34,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-10",
+      "note": "?force=5로 열어도 풀무를 직접 당겨야 연출이 시작돼요. 5성 3명의 연출은 데모 20초쯤부터 나와요",
+      "warn": true
+    },
+    "11": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:09:54.646Z",
+      "completedAt": "2026-12-24T01:18:59.443Z",
+      "minutes": 9.1,
+      "tokens": {
+        "input": 2904921,
+        "cached": 2719455,
+        "output": 134566
+      },
+      "modelCalls": 24,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-11"
+    },
+    "12": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:10:25.503Z",
+      "completedAt": "2026-12-24T01:18:20.387Z",
+      "minutes": 7.9,
+      "tokens": {
+        "input": 2220966,
+        "cached": 2050891,
+        "output": 116071
+      },
+      "modelCalls": 21,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-12"
+    },
+    "13": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:15:06.172Z",
+      "completedAt": "2026-12-24T01:24:50.383Z",
+      "minutes": 9.7,
+      "tokens": {
+        "input": 3666539,
+        "cached": 3295095,
+        "output": 149623
+      },
+      "modelCalls": 29,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-13"
+    },
+    "14": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:18:40.060Z",
+      "completedAt": "2026-12-24T01:29:50.697Z",
+      "minutes": 11.2,
+      "tokens": {
+        "input": 4086274,
+        "cached": 3847865,
+        "output": 178544
+      },
+      "modelCalls": 26,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-14"
+    },
+    "15": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:19:18.296Z",
+      "completedAt": "2026-12-24T01:32:05.797Z",
+      "minutes": 12.8,
+      "tokens": {
+        "input": 5240382,
+        "cached": 4658499,
+        "output": 196925
+      },
+      "modelCalls": 30,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-15"
+    },
+    "16": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:19:54.885Z",
+      "completedAt": "2026-12-24T01:33:03.455Z",
+      "minutes": 13.1,
+      "tokens": {
+        "input": 4637314,
+        "cached": 4373799,
+        "output": 186858
+      },
+      "modelCalls": 27,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-16"
+    },
+    "17": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:20:35.998Z",
+      "completedAt": "2026-12-24T01:30:33.791Z",
+      "minutes": 10.0,
+      "tokens": {
+        "input": 2812766,
+        "cached": 2601437,
+        "output": 141210
+      },
+      "modelCalls": 22,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-17"
+    },
+    "18": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:25:05.708Z",
+      "completedAt": "2026-12-24T01:40:35.659Z",
+      "minutes": 15.5,
+      "tokens": {
+        "input": 7916415,
+        "cached": 7619013,
+        "output": 181802
+      },
+      "modelCalls": 44,
+      "threadId": "thread:delegated-task:command%3Amcp%3A6802983e-f601-4a58-a44c-8d8364ec03ad%3Adelegate-task%3Aarena-helium-18",
+      "note": "콘솔 에러 하나는 사람이 누르기 전에 진동을 부르면 크롬이 남기는 경고예요. 기능 문제는 아니에요",
+      "warn": false
+    },
+    "19": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:30:07.453Z",
+      "completedAt": "2026-12-24T01:42:04.050Z",
+      "minutes": 11.9,
+      "tokens": {
+        "input": 3483902,
+        "cached": 3256262,
+        "output": 161223
+      },
+      "modelCalls": 25,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-19"
+    },
+    "20": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:30:47.929Z",
+      "completedAt": "2026-12-24T01:44:04.455Z",
+      "minutes": 13.3,
+      "tokens": {
+        "input": 8324572,
+        "cached": 8056236,
+        "output": 148433
+      },
+      "modelCalls": 60,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-20"
+    },
+    "21": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:32:25.728Z",
+      "completedAt": "2026-12-24T01:48:36.994Z",
+      "minutes": 16.2,
+      "tokens": {
+        "input": 6969049,
+        "cached": 6651874,
+        "output": 250907
+      },
+      "modelCalls": 36,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-21",
+      "note": "직접 쓴 파이썬 27개 중 22개가 진짜 출력과 같아요. 리스트나 f-string 안에서 직접 만든 __repr__을 무시하는데 노트에는 없는 한계예요",
+      "warn": true
+    },
+    "22": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:33:20.172Z",
+      "completedAt": "2026-12-24T02:02:42.023Z",
+      "minutes": 29.4,
+      "tokens": {
+        "input": 16586526,
+        "cached": 16153074,
+        "output": 251417
+      },
+      "modelCalls": 72,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-22",
+      "note": "산맥 시점이 가장 약해요. 초록 평면에 흰 덩어리처럼 보여요",
+      "warn": false
+    },
+    "23": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:40:50.678Z",
+      "completedAt": "2026-12-24T02:03:23.895Z",
+      "minutes": 22.6,
+      "tokens": {
+        "input": 9490815,
+        "cached": 9163578,
+        "output": 211970
+      },
+      "modelCalls": 53,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-23",
+      "note": "프리즘에서 꺾이는 각도가 N-SF11 유리로 직접 계산한 값과 일치해요",
+      "warn": false
+    },
+    "24": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:42:19.427Z",
+      "completedAt": "2026-12-24T01:54:51.674Z",
+      "minutes": 12.5,
+      "tokens": {
+        "input": 4944181,
+        "cached": 4697823,
+        "output": 164230
+      },
+      "modelCalls": 34,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-24",
+      "note": "ISCO가 이론값과 일치하고, 빛의 휘어짐도 2차 항까지 맞아요. 데모는 카메라가 가까워지면 31fps로 떨어져요",
+      "warn": true
+    },
+    "25": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:44:20.240Z",
+      "completedAt": "2026-12-24T02:06:06.488Z",
+      "minutes": 21.8,
+      "tokens": {
+        "input": 9231502,
+        "cached": 8926597,
+        "output": 199841
+      },
+      "modelCalls": 50,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-25",
+      "note": "폭 1920 기준 4픽셀 벽에서도 빛이 사실상 안 새요 (0.005% 이하). 광원 1,000개에서 1.7배 느려지는 점은 노트에 적었어요",
+      "warn": false
+    },
+    "26": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:48:51.820Z",
+      "completedAt": "2026-12-24T02:06:45.950Z",
+      "minutes": 17.9,
+      "tokens": {
+        "input": 11541625,
+        "cached": 11192362,
+        "output": 250885
+      },
+      "modelCalls": 54,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-26",
+      "note": "test.sh를 직접 돌려도 전부 통과해요. 최적화 효과는 제가 잰 값으로 1.05~1.27배예요",
+      "warn": false
+    },
+    "27": {
+      "status": "completed",
+      "startedAt": "2026-12-24T01:55:07.410Z",
+      "completedAt": "2026-12-24T02:09:33.773Z",
+      "minutes": 14.4,
+      "tokens": {
+        "input": 6943418,
+        "cached": 6655358,
+        "output": 211437
+      },
+      "modelCalls": 42,
+      "threadId": "thread:delegated-task:command%3Amcp%3Af1751ef3-679d-48de-a1b3-9a1935c03d4e%3Adelegate-task%3Aarena-helium-27",
+      "note": "공개 테스트 롬 28/40 통과 (CPU, 타이밍, 메모리, HALT 버그는 전부). Astra와의 차이는 사운드 두 개예요",
+      "warn": false
+    },
+    "28": {
+      "status": "interrupted",
+      "startedAt": "2026-12-24T02:03:02.186Z",
+      "completedAt": "2026-12-24T02:32:33.522Z",
+      "minutes": 29.5,
+      "tokens": {
+        "input": 13963015,
+        "cached": 12453372,
+        "output": 364392
+      },
+      "modelCalls": 66,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-helium-28",
+      "note": "작업을 멈춰서 REPORT.md가 없는 중간 상태예요. 그때까지 만든 솔버를 직접 돌린 평균 밀도는 공개 0.766, 숨은 문제 0.683이에요",
+      "warn": true
+    },
+    "29": {
+      "status": "completed",
+      "startedAt": "2026-12-24T02:03:43.071Z",
+      "completedAt": "2026-12-24T02:21:50.210Z",
+      "minutes": 18.1,
+      "tokens": {
+        "input": 6843115,
+        "cached": 6650210,
+        "output": 173260
+      },
+      "modelCalls": 43,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-helium-29",
+      "note": "숨은 테스트 44개를 전부 통과해요. 버그 15건을 찾아 고쳤고, 아주 작은 잡은 34% 느려졌다고 스스로 적었어요",
+      "warn": false
+    },
+    "30": {
+      "status": "completed",
+      "startedAt": "2026-12-24T02:06:25.444Z",
+      "completedAt": "2026-12-24T02:29:17.089Z",
+      "minutes": 22.9,
+      "tokens": {
+        "input": 14999609,
+        "cached": 14608307,
+        "output": 288811
+      },
+      "modelCalls": 63,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-helium-30",
+      "note": "정확도는 좋은데 강체 3,000개 장면이 14~16fps까지 떨어져요. 같은 자리에서 잰 Astra는 60fps예요 (처음 몇 초는 30fps)",
+      "warn": true
+    }
+  }
+}

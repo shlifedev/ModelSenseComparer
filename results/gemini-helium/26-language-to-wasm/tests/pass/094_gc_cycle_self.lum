@@ -1,0 +1,4 @@
+enum Opt<T> { None, Some(T) }
+struct N { self_ref: Opt<N> }
+fn mk() { let a = N { self_ref: Opt::None }; a.self_ref = Opt::Some(a) }
+fn main() { gc_collect(); let b = gc_live_objects(); for i in 0..30 { mk() }; gc_collect(); print(gc_live_objects() - b) }

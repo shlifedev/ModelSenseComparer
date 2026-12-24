@@ -1,0 +1,2 @@
+struct Box<T> { val: T }
+fn main() { let bi = Box { val: 12 }; let bs = Box<str> { val: "abc" }; print(bi.val); print(bs.val) }

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>타격감 해부실 — Hit-Feel Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="tb-group">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>타격감 해부실</span>
+        </div>
+
+        <div class="seg" role="group" aria-label="프리셋">
+          <button type="button" class="btn btn-preset" data-preset="flat">밋밋함</button>
+          <button type="button" class="btn btn-preset" data-preset="heavy">묵직함</button>
+          <button type="button" class="btn btn-preset" data-preset="crisp">경쾌함</button>
+          <button type="button" class="btn btn-preset" data-preset="overkill">과함</button>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <div class="seg" role="group" aria-label="모드">
+          <button type="button" class="btn active" data-mode="single">일반</button>
+          <button type="button" class="btn" data-mode="split">A/B 비교</button>
+          <button type="button" class="btn" data-mode="brawl80">80마리 난전</button>
+        </div>
+      </div>
+
+      <div class="tb-group">
+        <button type="button" class="btn btn-outline" id="btn-demo-toggle">데모 투어</button>
+        <button type="button" class="btn btn-outline" id="btn-budget-info">버짓 규칙</button>
+        <button type="button" class="btn btn-outline" id="btn-sound">🔈 소리 켜기</button>
+        <button type="button" class="btn btn-outline" id="btn-reset" title="R">초기화</button>
+        <button type="button" class="btn btn-primary" id="btn-json-export">JSON 복사</button>
+        <button type="button" class="btn btn-outline" id="btn-panel-toggle">해부 패널</button>
+        <span class="fps-pill" id="hud-fps">60 FPS</span>
+      </div>
+    </header>
+
+    <main id="main-area">
+      <div id="demo-banner" class="hidden">
+        <span id="demo-stage-title">심사 데모</span>
+        <div class="tb-group">
+          <div id="demo-stage-chips"></div>
+          <button type="button" class="btn btn-outline" id="btn-demo-exit">종료</button>
+        </div>
+        <div id="demo-progress-bar"></div>
+      </div>
+
+      <div id="split-bar" class="hidden">
+        <div class="split-side">
+          <strong style="color:#94a3b8;">A 설정</strong>
+          <select id="split-preset-a" aria-label="A 프리셋">
+            <option value="flat">밋밋함</option>
+            <option value="heavy">묵직함</option>
+            <option value="crisp">경쾌함</option>
+            <option value="overkill">과함</option>
+          </select>
+          <button type="button" class="btn btn-outline active" id="split-audio-a">A 듣기</button>
+        </div>
+        <span style="color:#64748b;font-size:10.5px;">동일 입력 · 동일 시드 · 동일 적 스폰 (중앙선 드래그 가능)</span>
+        <div class="split-side">
+          <button type="button" class="btn btn-outline" id="split-audio-b">B 듣기</button>
+          <select id="split-preset-b" aria-label="B 프리셋">
+            <option value="flat">밋밋함</option>
+            <option value="heavy">묵직함</option>
+            <option value="crisp">경쾌함</option>
+            <option value="overkill">과함</option>
+          </select>
+          <strong style="color:#38bdf8;">B 설정</strong>
+        </div>
+      </div>
+
+      <div id="stage-wrap">
+        <canvas id="stage-canvas"></canvas>
+      </div>
+
+      <section id="timeline-dock" aria-label="프레임 타임라인">
+        <div id="timeline-toolbar">
+          <div class="tl-controls">
+            <button type="button" class="btn btn-outline" id="btn-tl-play">⏸ 정지</button>
+            <button type="button" class="btn btn-outline" id="btn-tl-prev" title="이전 프레임 ([)">◀1f</button>
+            <button type="button" class="btn btn-outline" id="btn-tl-next" title="다음 프레임 (])">1f▶</button>
+            <button type="button" class="btn btn-outline" id="btn-tl-hit">직전 타격</button>
+            <button type="button" class="btn btn-outline" id="btn-tl-live">LIVE</button>
+            <div class="tb-sep"></div>
+            <div class="seg" role="group" aria-label="재생 배속">
+              <button type="button" class="btn" data-speed="0.25">0.25×</button>
+              <button type="button" class="btn" data-speed="0.5">0.5×</button>
+              <button type="button" class="btn active" data-speed="1">1×</button>
+            </div>
+            <button type="button" class="btn btn-outline" id="btn-tl-expand">22트랙</button>
+            <div class="tb-sep"></div>
+            <div id="quick-actions" aria-label="공격 버튼">
+              <button type="button" class="act-btn" data-act="combo">3타<span>J</span></button>
+              <button type="button" class="act-btn" data-act="heavy">강공<span>K</span></button>
+              <button type="button" class="act-btn" data-act="dash">대시<span>L</span></button>
+              <button type="button" class="act-btn fin" data-act="finisher">마무리<span>U</span></button>
+            </div>
+          </div>
+          <div id="tl-frame-info">LIVE f0 · 1.00× · HS 0f</div>
+        </div>
+        <canvas id="timeline-canvas"></canvas>
+      </section>
+    </main>
+
+    <aside id="inspector-panel">
+      <div class="panel-header">
+        <span class="panel-title">타격감 요소 해부</span>
+        <span class="panel-sub">22개 · 60Hz</span>
+      </div>
+      <div id="edit-target-bar" class="hidden">
+        <span>편집 대상:</span>
+        <button type="button" class="btn btn-outline active" data-target="A">A (좌측)</button>
+        <button type="button" class="btn btn-outline" data-target="B">B (우측)</button>
+      </div>
+      <div id="category-tabs"></div>
+      <div id="param-list"></div>
+    </aside>
+  </div>
+
+  <!-- JSON Export Modal -->
+  <div id="json-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="json-modal-title">JSON 내보내기</span>
+        <button type="button" class="btn btn-outline" id="btn-json-close">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div id="json-copy-status" style="font-size:11.5px;color:#86efac;"></div>
+        <textarea id="json-output" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="color:#64748b;font-size:10.5px;">단위: frames / ms / px / px/s / multiplier / % / deg / semitones / Hz</span>
+        <div class="tb-group">
+          <button type="button" class="btn btn-outline" id="btn-json-download">.json 저장</button>
+          <button type="button" class="btn btn-primary" id="btn-json-copy-inner">다시 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Effect Budget Priority Modal -->
+  <div id="budget-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>80마리 난전 이펙트 버짓 우선순위</span>
+        <button type="button" class="btn btn-outline" id="btn-budget-close">닫기</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:#cbd5e1;line-height:1.5;">
+          한 프레임에 수십 마리를 동시에 때릴 때, 이펙트가 넘쳐서 화면과 오디오가 망가지지 않도록 아래 순서대로 남기고 버립니다.
+        </p>
+        <table class="budget-table">
+          <thead>
+            <tr><th>우선순위</th><th>레이어</th><th>상한</th><th>초과 시 규칙</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="prio-badge prio-0">P0 유지</span></td>
+              <td>플레이어·적 실루엣, 무기 스미어, 가드 상태, 핵심 히트 플래시</td>
+              <td>제한 없음</td>
+              <td>절대 버리지 않음. 동시 피격 8마리 초과 시 플래시 강도만 0.68로 완화해 백화 방지.</td>
+            </tr>
+            <tr>
+              <td><span class="prio-badge prio-1">P1 고우선</span></td>
+              <td>충격파 링 · 가드 파쇄 링</td>
+              <td>6개</td>
+              <td>같은 프레임 3마리 이상 피격 시 타점 무게중심 1개 + 가드 브레이크 1개로 병합.</td>
+            </tr>
+            <tr>
+              <td><span class="prio-badge prio-2">P2 중우선</span></td>
+              <td>데미지 숫자</td>
+              <td>24개</td>
+              <td>4마리 이상 동시 피격 시 합산 배지(<code>총피해 ×N</code>)로 묶어 숫자 구름 차단.</td>
+            </tr>
+            <tr>
+              <td><span class="prio-badge prio-3">P3 저우선</span></td>
+              <td>파편 · 스파크 파티클</td>
+              <td>180개</td>
+              <td>풀 60% 초과 시 생성량 45%로 감량, 85% 초과 시 스파크만 최소 유지(나머지 생략 집계).</td>
+            </tr>
+            <tr>
+              <td><span class="prio-badge prio-4">P4 최하위</span></td>
+              <td>잔상 · 바닥 자국(스키드/그을음)</td>
+              <td>16장 / 96개</td>
+              <td>가장 오래된 항목부터 링 버퍼로 덮어쓰기. 난전에서는 3마리당 1회만 자국 샘플링.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin:6px 0 0;color:#94a3b8;font-size:11px;line-height:1.45;">
+          추가 보호: 한 스윙에서 다중 타격이 발생해도 <strong>히트스톱은 1회만 적용</strong>(가드 브레이크 시 승급),
+          <strong>카메라 트라우마는 최대 3타까지 체감 감소</strong>, <strong>타격음은 32ms 레이트 리미트 + 최대 8보이스</strong>로 귀 찢어짐을 막습니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Classic script tags so double-clicking index.html over file:// works with 0 CORS errors -->
+  <script src="src/rng.js"></script>
+  <script src="src/params.js"></script>
+  <script src="src/moves.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/sim.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/timeline.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+fn calc(n: int, a: int, b: int) -> int { let mut s = 0; for i in 0..n { let k = a * b + 7; s += k + i }; s }
+fn main() { print(calc(10, 3, 4)) }

@@ -1,0 +1,8 @@
+enum S { A, B }
+fn f(s: S) -> int { match s { A => 1 } }
+fn main() {
+  let x = 1
+  x = 2
+  let y: float = 42
+  print(undef_id)
+}

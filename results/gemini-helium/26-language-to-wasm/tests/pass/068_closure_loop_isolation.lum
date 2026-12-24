@@ -1,0 +1,1 @@
+fn main() { let fns: [fn() -> int] = []; for i in 0..4 { let mut v = i * 10; fns.push(fn() -> int { v += 1; v }) }; print(fns[0]()); print(fns[1]()); print(fns[3]()); print(fns[0]()) }

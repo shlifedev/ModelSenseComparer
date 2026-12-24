@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>아르카나 런처 — 같은 앱, 다섯 개의 디자인 언어</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme-1-instrument.css">
+  <link rel="stylesheet" href="css/theme-2-newspaper.css">
+  <link rel="stylesheet" href="css/theme-3-swiss.css">
+  <link rel="stylesheet" href="css/theme-4-cinema.css">
+  <link rel="stylesheet" href="css/theme-5-blueprint.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+  <!-- 테마 전용 비구조적 장식 레이어 -->
+  <div class="theme-decor" id="theme-decor" aria-hidden="true"></div>
+
+  <!-- 테마 전환 연출 오버레이 -->
+  <div class="theme-transition" id="theme-transition" aria-hidden="true"></div>
+
+  <!-- 심사용 자동 시연(?demo=1) 컨트롤 바 -->
+  <div class="demo-bar" id="demo-bar" role="region" aria-label="자동 시연 제어" hidden>
+    <div class="demo-bar-inner">
+      <span class="demo-badge">DEMO</span>
+      <span class="demo-status" id="demo-status">01/05 계측기 패널 · 라이브러리</span>
+      <div class="demo-progress" aria-hidden="true"><span class="demo-progress-fill" id="demo-progress-fill"></span></div>
+      <div class="demo-actions">
+        <button type="button" class="demo-btn" id="demo-toggle-btn">일시정지</button>
+        <button type="button" class="demo-btn" id="demo-next-btn">다음 화면</button>
+        <button type="button" class="demo-btn" id="demo-exit-btn">종료</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <header class="app-header" id="app-header">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-glyph"></span>
+        </div>
+        <div class="brand-text">
+          <p class="brand-eyebrow" id="brand-eyebrow">SYS-LAB 94 // RACK LAUNCHER</p>
+          <h1 class="brand-title" id="brand-title">아르카나 런처</h1>
+          <p class="brand-sub" id="brand-sub">90년대 산업용 계측 패널 모드</p>
+        </div>
+      </div>
+
+      <div class="header-telemetry" id="header-telemetry" aria-label="런처 실시간 상태">
+        <span class="tele-item"><span class="tele-label">보유</span> <strong id="tele-games">48</strong></span>
+        <span class="tele-item"><span class="tele-label">수신</span> <strong id="tele-dl">2건</strong></span>
+        <span class="tele-item"><span class="tele-label">접속</span> <strong id="tele-friends">7명</strong></span>
+        <span class="tele-item tele-speed"><span class="tele-label">속도</span> <strong id="tele-speed">109.6 MB/s</strong></span>
+      </div>
+
+      <nav class="app-nav" id="app-nav" aria-label="주요 메뉴">
+        <button type="button" class="nav-btn is-active" data-nav="library" aria-current="page">
+          <span class="nav-index" aria-hidden="true">01</span>
+          <span class="nav-label">라이브러리</span>
+          <span class="nav-count" id="nav-count-library">48</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="downloads">
+          <span class="nav-index" aria-hidden="true">02</span>
+          <span class="nav-label">다운로드 큐</span>
+          <span class="nav-count" id="nav-count-downloads">6</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="friends">
+          <span class="nav-index" aria-hidden="true">03</span>
+          <span class="nav-label">친구 목록</span>
+          <span class="nav-count" id="nav-count-friends">7</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="notes">
+          <span class="nav-index" aria-hidden="true">04</span>
+          <span class="nav-label">패치 노트</span>
+          <span class="nav-count" id="nav-count-notes">12</span>
+        </button>
+      </nav>
+
+      <div class="theme-switcher" role="group" aria-label="디자인 테마 선택">
+        <span class="switcher-label" aria-hidden="true">DESIGN / 1–5</span>
+        <div class="switcher-buttons" id="theme-buttons">
+          <button type="button" class="theme-btn is-active" data-theme-btn="1" aria-pressed="true" title="테마 1: 90년대 산업용 계측기 패널 (단축키 1)">
+            <span class="tbtn-num">1</span><span class="tbtn-name">계측기</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-btn="2" aria-pressed="false" title="테마 2: 신문 조판 (단축키 2)">
+            <span class="tbtn-num">2</span><span class="tbtn-name">신문</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-btn="3" aria-pressed="false" title="테마 3: 스위스 포스터 (단축키 3)">
+            <span class="tbtn-num">3</span><span class="tbtn-name">포스터</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-btn="4" aria-pressed="false" title="테마 4: 심야 극장 (단축키 4)">
+            <span class="tbtn-num">4</span><span class="tbtn-name">극장</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-btn="5" aria-pressed="false" title="테마 5: 건축 청사진 (단축키 5)">
+            <span class="tbtn-num">5</span><span class="tbtn-name">청사진</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main" id="main-content" tabindex="-1">
+      <!-- ==================== VIEW 1: LIBRARY ==================== -->
+      <section class="view view-library is-active" id="view-library" aria-labelledby="library-heading">
+        <div class="view-header">
+          <div class="view-title-group">
+            <span class="view-kicker" aria-hidden="true">ARCHIVE // 01</span>
+            <h2 class="view-heading" id="library-heading">라이브러리</h2>
+          </div>
+          <p class="view-lead">보유 중인 PC 게임 48종의 실행, 업데이트, 분류를 한 화면에서 다룹니다.</p>
+        </div>
+
+        <article class="library-hero" id="library-hero" aria-label="주목할 게임">
+          <!-- JS에서 초기 1회 채우고 선택 게임 강조만 갱신 -->
+        </article>
+
+        <div class="library-toolbar" role="search" aria-label="라이브러리 검색 및 필터">
+          <label class="search-field" for="search-input">
+            <span class="search-label">검색</span>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="게임명, 코드, 장르, 태그 검색 (/)"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="검색어 지우기" hidden>지우기</button>
+          </label>
+
+          <div class="toolbar-controls">
+            <label class="select-field" for="genre-select">
+              <span class="field-label">장르</span>
+              <select id="genre-select" class="select-input">
+                <option value="all">전체 장르</option>
+              </select>
+            </label>
+
+            <label class="select-field" for="sort-select">
+              <span class="field-label">정렬</span>
+              <select id="sort-select" class="select-input">
+                <option value="index">번호순</option>
+                <option value="title">이름순</option>
+                <option value="playtime">플레이 타임순</option>
+                <option value="rating">평점순</option>
+                <option value="size">용량순</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="filter-chips" role="group" aria-label="상태 필터">
+            <button type="button" class="chip-btn is-active" data-status-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="chip-btn" data-status-filter="installed" aria-pressed="false">설치됨</button>
+            <button type="button" class="chip-btn" data-status-filter="update" aria-pressed="false">업데이트</button>
+            <button type="button" class="chip-btn" data-status-filter="favorite" aria-pressed="false">즐겨찾기</button>
+            <button type="button" class="chip-btn" data-status-filter="not_installed" aria-pressed="false">미설치</button>
+          </div>
+
+          <div class="library-utility">
+            <button type="button" class="util-btn" id="toggle-empty-lib-btn" aria-pressed="false">빈 라이브러리 보기</button>
+          </div>
+        </div>
+
+        <div class="library-meta-row" aria-live="polite">
+          <span class="meta-count" id="library-count">48개 게임 표시 중</span>
+          <span class="meta-selected" id="library-selected-hint">선택됨: 빙하 관제선</span>
+        </div>
+
+        <div class="game-collection" id="game-collection" role="list" aria-label="게임 목록"></div>
+
+        <!-- 빈 라이브러리 상태 (게임이 하나도 없을 때) -->
+        <div class="empty-state empty-library" id="empty-library" role="status" hidden>
+          <div class="empty-graphic" aria-hidden="true">
+            <svg viewBox="0 0 180 120" width="180" height="120" focusable="false">
+              <rect x="18" y="20" width="42" height="62" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/>
+              <rect x="69" y="12" width="42" height="70" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="120" y="20" width="42" height="62" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/>
+              <line x1="8" y1="94" x2="172" y2="94" stroke="currentColor" stroke-width="2.5"/>
+              <circle cx="90" cy="47" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+              <line x1="84" y1="47" x2="96" y2="47" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <p class="empty-code">STATE // NO-TITLES-00</p>
+          <h3 class="empty-title">등록된 게임이 하나도 없습니다</h3>
+          <p class="empty-body">이 계정의 라이브러리가 비어 있습니다. 샘플 카탈로그 48종을 불러오면 설치, 상세 정보, 다운로드 큐 연동을 바로 확인할 수 있습니다.</p>
+          <button type="button" class="primary-btn" id="restore-library-btn">샘플 게임 48종 복원</button>
+        </div>
+
+        <!-- 검색 결과 없음 상태 -->
+        <div class="empty-state empty-search" id="empty-search" role="status" hidden>
+          <div class="empty-graphic" aria-hidden="true">
+            <svg viewBox="0 0 180 120" width="180" height="120" focusable="false">
+              <circle cx="76" cy="54" r="28" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <line x1="97" y1="74" x2="128" y2="104" stroke="currentColor" stroke-width="3"/>
+              <line x1="65" y1="43" x2="87" y2="65" stroke="currentColor" stroke-width="2"/>
+              <line x1="87" y1="43" x2="65" y2="65" stroke="currentColor" stroke-width="2"/>
+              <line x1="20" y1="24" x2="48" y2="24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="126" y1="36" x2="162" y2="36" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+            </svg>
+          </div>
+          <p class="empty-code">STATE // SEARCH-ZERO</p>
+          <h3 class="empty-title">조건에 맞는 게임이 없습니다</h3>
+          <p class="empty-body" id="empty-search-desc">입력한 검색어와 필터 조합으로 찾을 수 있는 타이틀이 없습니다.</p>
+          <button type="button" class="primary-btn" id="reset-search-btn">검색어·필터 초기화</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: GAME DETAIL ==================== -->
+      <section class="view view-detail" id="view-detail" aria-labelledby="detail-title" hidden>
+        <div class="detail-topbar">
+          <button type="button" class="back-btn" id="detail-back-btn">← 라이브러리로 돌아가기</button>
+          <div class="detail-pager">
+            <button type="button" class="pager-btn" id="detail-prev-btn" aria-label="이전 게임 보기">← 이전</button>
+            <span class="pager-index" id="detail-pager-index">01 / 48</span>
+            <button type="button" class="pager-btn" id="detail-next-btn" aria-label="다음 게임 보기">다음 →</button>
+          </div>
+        </div>
+
+        <article class="detail-layout" id="detail-layout">
+          <div class="detail-cover-col">
+            <figure class="detail-cover-frame">
+              <img id="detail-cover" class="detail-cover-img" alt="" width="300" height="400">
+              <figcaption class="detail-cover-cap" id="detail-cover-cap">BRK-04 · PLATE 01</figcaption>
+            </figure>
+            <div class="detail-action-stack">
+              <button type="button" class="primary-btn detail-main-cta" id="detail-main-cta">실행하기</button>
+              <button type="button" class="secondary-btn" id="detail-fav-btn" aria-pressed="false">☆ 즐겨찾기 추가</button>
+              <button type="button" class="secondary-btn" id="detail-notes-btn">패치 노트 보기</button>
+            </div>
+          </div>
+
+          <div class="detail-info-col">
+            <div class="detail-head">
+              <p class="detail-kicker" id="detail-kicker">01 · BRK-04 · 시뮬레이션</p>
+              <h2 class="detail-title" id="detail-title">빙하 관제선</h2>
+              <p class="detail-subtitle" id="detail-subtitle">Northbound Signal</p>
+              <p class="detail-summary" id="detail-summary"></p>
+            </div>
+
+            <dl class="detail-stats" id="detail-stats">
+              <div><dt>상태</dt><dd id="stat-status">설치됨</dd></div>
+              <div><dt>플레이 타임</dt><dd id="stat-playtime">142.5시간</dd></div>
+              <div><dt>최근 실행</dt><dd id="stat-last">오늘</dd></div>
+              <div><dt>설치 용량</dt><dd id="stat-size">28.4 GB</dd></div>
+              <div><dt>버전</dt><dd id="stat-version">v2.4.1</dd></div>
+              <div><dt>평점</dt><dd id="stat-rating">94 / 100</dd></div>
+              <div><dt>업적</dt><dd id="stat-ach">41 / 48</dd></div>
+              <div><dt>출시일</dt><dd id="stat-release">2025-11-14</dd></div>
+              <div><dt>개발사</dt><dd id="stat-dev">북극성 스튜디오</dd></div>
+              <div><dt>배급사</dt><dd id="stat-pub">오르비트 배급</dd></div>
+            </dl>
+
+            <div class="detail-tags" id="detail-tags" aria-label="게임 태그"></div>
+
+            <section class="detail-section" aria-labelledby="detail-desc-heading">
+              <h3 class="section-subtitle" id="detail-desc-heading">개요 및 특징</h3>
+              <div class="detail-prose" id="detail-desc"></div>
+            </section>
+
+            <section class="detail-section" aria-labelledby="detail-gallery-heading">
+              <h3 class="section-subtitle" id="detail-gallery-heading">현장 프레임 미리보기</h3>
+              <div class="detail-gallery" id="detail-gallery"></div>
+              <figure class="detail-stage-preview" id="detail-stage-preview" hidden>
+                <img id="detail-stage-img" alt="" width="480" height="270">
+                <figcaption id="detail-stage-cap"></figcaption>
+                <button type="button" class="stage-close-btn" id="detail-stage-close" aria-label="미리보기 닫기">닫기</button>
+              </figure>
+            </section>
+
+            <section class="detail-section" aria-labelledby="detail-req-heading">
+              <h3 class="section-subtitle" id="detail-req-heading">권장 시스템 사양</h3>
+              <table class="req-table" id="detail-req-table">
+                <tbody></tbody>
+              </table>
+            </section>
+
+            <section class="detail-section" aria-labelledby="detail-related-heading">
+              <h3 class="section-subtitle" id="detail-related-heading">연관 패치 노트</h3>
+              <div class="detail-related-notes" id="detail-related-notes"></div>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== VIEW 3: DOWNLOAD QUEUE ==================== -->
+      <section class="view view-downloads" id="view-downloads" aria-labelledby="downloads-heading" hidden>
+        <div class="view-header">
+          <div class="view-title-group">
+            <span class="view-kicker" aria-hidden="true">TRANSFER // 02</span>
+            <h2 class="view-heading" id="downloads-heading">다운로드 큐</h2>
+          </div>
+          <p class="view-lead">받는 중, 멈춤, 오류 상태의 전송 작업을 실시간으로 관리하고 복구합니다.</p>
+        </div>
+
+        <div class="dl-telemetry-panel">
+          <div class="dl-metrics">
+            <div class="dl-metric">
+              <span class="dl-metric-label">현재 전송 속도</span>
+              <strong class="dl-metric-value" id="dl-total-speed">109.6 MB/s</strong>
+            </div>
+            <div class="dl-metric">
+              <span class="dl-metric-label">받는 중</span>
+              <strong class="dl-metric-value" id="dl-count-active">2</strong>
+            </div>
+            <div class="dl-metric">
+              <span class="dl-metric-label">멈춤</span>
+              <strong class="dl-metric-value" id="dl-count-paused">2</strong>
+            </div>
+            <div class="dl-metric is-error">
+              <span class="dl-metric-label">오류</span>
+              <strong class="dl-metric-value" id="dl-count-error">2</strong>
+            </div>
+          </div>
+
+          <div class="dl-chart-box" aria-label="전송 속도 추이 그래프">
+            <svg id="dl-sparkline" viewBox="0 0 320 64" width="320" height="64" role="img" aria-label="최근 전송 속도 변화">
+              <g class="spark-grid">
+                <line x1="0" y1="16" x2="320" y2="16"></line>
+                <line x1="0" y1="32" x2="320" y2="32"></line>
+                <line x1="0" y1="48" x2="320" y2="48"></line>
+              </g>
+              <polygon id="dl-spark-area" points="0,64 320,64"></polygon>
+              <polyline id="dl-spark-line" points="0,48 320,48"></polyline>
+            </svg>
+          </div>
+
+          <div class="dl-global-actions">
+            <button type="button" class="secondary-btn" id="dl-pause-all-btn">모두 일시정지</button>
+            <button type="button" class="primary-btn" id="dl-resume-all-btn">모두 재개</button>
+          </div>
+        </div>
+
+        <div class="dl-groups">
+          <section class="dl-group dl-group-active" aria-labelledby="dl-group-active-h">
+            <h3 class="dl-group-title" id="dl-group-active-h">받는 중 <span class="dl-group-count" id="dl-badge-active">2</span></h3>
+            <div class="dl-list" id="dl-list-active"></div>
+          </section>
+
+          <section class="dl-group dl-group-paused" aria-labelledby="dl-group-paused-h">
+            <h3 class="dl-group-title" id="dl-group-paused-h">멈춤 <span class="dl-group-count" id="dl-badge-paused">2</span></h3>
+            <div class="dl-list" id="dl-list-paused"></div>
+          </section>
+
+          <section class="dl-group dl-group-error" aria-labelledby="dl-group-error-h">
+            <h3 class="dl-group-title" id="dl-group-error-h">오류 <span class="dl-group-count" id="dl-badge-error">2</span></h3>
+            <div class="dl-list" id="dl-list-error"></div>
+          </section>
+
+          <section class="dl-group dl-group-done" aria-labelledby="dl-group-done-h">
+            <h3 class="dl-group-title" id="dl-group-done-h">완료됨 <span class="dl-group-count" id="dl-badge-done">1</span></h3>
+            <div class="dl-list" id="dl-list-done"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: FRIENDS ==================== -->
+      <section class="view view-friends" id="view-friends" aria-labelledby="friends-heading" hidden>
+        <div class="view-header">
+          <div class="view-title-group">
+            <span class="view-kicker" aria-hidden="true">NETWORK // 03</span>
+            <h2 class="view-heading" id="friends-heading">친구 목록</h2>
+          </div>
+          <p class="view-lead">접속 상태, 플레이 중인 타이틀, 파티 초대와 간단한 메시지를 확인합니다.</p>
+        </div>
+
+        <div class="friends-toolbar">
+          <label class="search-field" for="friends-search-input">
+            <span class="search-label">친구 찾기</span>
+            <input type="search" id="friends-search-input" class="search-input" placeholder="닉네임, 태그, 메모 검색" autocomplete="off">
+          </label>
+          <div class="filter-chips" role="group" aria-label="친구 상태 필터">
+            <button type="button" class="chip-btn is-active" data-friend-filter="all" aria-pressed="true">전체 (12)</button>
+            <button type="button" class="chip-btn" data-friend-filter="ingame" aria-pressed="false">게임 중</button>
+            <button type="button" class="chip-btn" data-friend-filter="online" aria-pressed="false">온라인</button>
+            <button type="button" class="chip-btn" data-friend-filter="away" aria-pressed="false">자리 비움</button>
+            <button type="button" class="chip-btn" data-friend-filter="offline" aria-pressed="false">오프라인</button>
+          </div>
+        </div>
+
+        <div class="friends-layout">
+          <div class="friends-list" id="friends-list" role="list" aria-label="친구 목록"></div>
+
+          <aside class="whisper-panel" id="whisper-panel" aria-labelledby="whisper-heading">
+            <div class="whisper-head">
+              <h3 class="whisper-title" id="whisper-heading">빠른 대화 채널</h3>
+              <span class="whisper-target" id="whisper-target">북쪽바람 (@northwind_88)</span>
+            </div>
+            <div class="whisper-log" id="whisper-log" aria-live="polite"></div>
+            <form class="whisper-form" id="whisper-form">
+              <label for="whisper-input" class="sr-only">메시지 입력</label>
+              <input type="text" id="whisper-input" class="whisper-input" placeholder="메시지를 입력하고 Enter…" autocomplete="off">
+              <button type="submit" class="primary-btn">전송</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: PATCH NOTES ==================== -->
+      <section class="view view-notes" id="view-notes" aria-labelledby="notes-heading" hidden>
+        <div class="view-header">
+          <div class="view-title-group">
+            <span class="view-kicker" aria-hidden="true">DISPATCH // 04</span>
+            <h2 class="view-heading" id="notes-heading">패치 노트</h2>
+          </div>
+          <p class="view-lead">라이브러리 게임의 최신 업데이트, 밸런스 조정, 버그 수정 기록입니다.</p>
+        </div>
+
+        <div class="notes-toolbar">
+          <div class="filter-chips" role="group" aria-label="패치 분류 필터">
+            <button type="button" class="chip-btn is-active" data-note-cat="all" aria-pressed="true">전체</button>
+            <button type="button" class="chip-btn" data-note-cat="신규" aria-pressed="false">신규</button>
+            <button type="button" class="chip-btn" data-note-cat="밸런스" aria-pressed="false">밸런스</button>
+            <button type="button" class="chip-btn" data-note-cat="버그 수정" aria-pressed="false">버그 수정</button>
+            <button type="button" class="chip-btn" data-note-cat="성능" aria-pressed="false">성능</button>
+          </div>
+
+          <label class="select-field" for="note-game-select">
+            <span class="field-label">게임</span>
+            <select id="note-game-select" class="select-input">
+              <option value="all">전체 게임</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="notes-list" id="notes-list"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer" id="app-footer">
+      <div class="footer-cell footer-cell-a">
+        <span class="footer-label">문서 / 에디션</span>
+        <strong class="footer-value" id="footer-edition">LAB-94 / REV.05</strong>
+      </div>
+      <div class="footer-cell footer-cell-b">
+        <span class="footer-label">공용 구조</span>
+        <strong class="footer-value">1 HTML · 5 CSS · 5 JS</strong>
+      </div>
+      <div class="footer-cell footer-cell-c">
+        <span class="footer-label">네트워크</span>
+        <strong class="footer-value">오프라인 · 0건 요청</strong>
+      </div>
+      <div class="footer-cell footer-cell-d">
+        <span class="footer-label">단축키</span>
+        <strong class="footer-value">1–5 테마 · / 검색 · Esc 복귀</strong>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/covers.js"></script>
+  <script src="js/theme-1-instrument.js"></script>
+  <script src="js/theme-2-newspaper.js"></script>
+  <script src="js/theme-3-swiss.js"></script>
+  <script src="js/theme-4-cinema.js"></script>
+  <script src="js/theme-5-blueprint.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

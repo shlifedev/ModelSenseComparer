@@ -1,0 +1,15 @@
+fn bonus(base: Int, rate: Int) -> Int {
+  return (base * rate + 5) * (base + rate);
+}
+
+fn main() -> Int {
+  let base = 23;
+  let rate = 7;
+  let total = 0;
+  let i = 0;
+  while i < 3000000 {
+    total = total + bonus(base, rate) + i % 17;
+    i = i + 1;
+  }
+  return total;
+}

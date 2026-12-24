@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; img-src data:; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>코드숲 · 게임으로 배우는 JavaScript</title>
+<link rel="stylesheet" href="style.css">
+<script src="acorn.js" defer></script>
+<script src="art.js" defer></script>
+<script src="game.js" defer></script>
+<script src="engine.js" defer></script>
+<script src="lessons.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a href="#code" class="skip" data-behind>코드 편집기로 건너뛰기</a>
+<header class="site-head" data-behind>
+  <div class="wrap top">
+    <div class="brand"><canvas data-pixel="fox" aria-hidden="true"></canvas>코드숲</div>
+    <span class="strap">게임으로 배우는 JavaScript</span>
+    <div class="utilities">
+      <span id="saved" role="status"></span>
+      <button id="teach" class="plain" aria-label="교사용 수업안"><i data-icon="print"></i><span>수업안</span></button>
+      <button id="files" class="outline" aria-haspopup="dialog"><i data-icon="folder"></i>내 파일<i data-icon="down"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <p id="storage-warning" hidden data-behind role="alert">이 브라우저에는 자동 저장이 안 돼요. 창을 닫기 전에 ‘내 파일’에서 진도와 코드를 내보내세요.</p>
+  <section id="demo-bar" hidden data-behind aria-label="자동 시연">
+    <b>코드숲 자동 시연</b><span id="demo-step" role="status"></span><button id="pause-demo" class="plain">일시 정지</button><a href="index.html">시연 종료</a>
+  </section>
+  <section id="verify" hidden data-behind>
+    <h1>레슨 동작 검사</h1><p role="status" id="verify-status"></p>
+    <table><thead><tr><th scope="col">검사</th><th scope="col">기대</th><th scope="col">측정</th><th scope="col">판정</th></tr></thead><tbody></tbody></table>
+    <a href="index.html">교실로 돌아가기</a>
+  </section>
+  <div id="lesson">
+    <div class="title-row" data-behind>
+      <div class="heading"><span id="badge"></span><h1 tabindex="-1" id="title"></h1></div>
+      <nav aria-label="레슨 이동">
+        <button class="outline square" id="prev" aria-label="이전 레슨" title="이전 레슨"><i data-icon="left"></i></button>
+        <button class="outline list-btn" id="list" aria-haspopup="dialog"><i data-icon="list"></i>레슨 목록 <span id="number"></span></button>
+        <button class="outline square" id="next" aria-label="다음 레슨" title="다음 레슨"><i data-icon="right"></i></button>
+      </nav>
+    </div>
+    <div class="workspace">
+      <div class="left-col">
+        <section class="panel mission" data-behind>
+          <div class="row">
+            <h2><canvas data-pixel="flag" aria-hidden="true"></canvas>미션</h2>
+            <button class="hint-btn" id="hint" aria-haspopup="dialog"><canvas data-pixel="bulb" aria-hidden="true"></canvas>힌트 보기</button>
+          </div>
+          <p id="task"></p>
+          <p id="intro"></p>
+        </section>
+        <section class="editor panel" aria-label="JavaScript 편집기" data-behind>
+          <div class="row editor-top">
+            <h2><span class="js" aria-hidden="true">JS</span>game.js</h2>
+            <button class="plain" id="reset"><i data-icon="reset"></i>코드 초기화</button>
+          </div>
+          <div class="source">
+            <pre id="nums" aria-hidden="true"></pre>
+            <div class="code-area">
+              <pre id="highlight" aria-hidden="true"></pre>
+              <textarea id="code" rows="6" aria-label="JavaScript 코드" aria-describedby="edit-help" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" maxlength="16000"></textarea>
+            </div>
+          </div>
+          <span id="edit-help" class="sr">Ctrl 또는 Command 키와 Enter를 함께 누르면 실행해요. Tab 키로 편집기를 나가요.</span>
+          <div class="symbols" aria-label="코딩 기호 입력"></div>
+          <div class="row editor-bottom">
+            <span class="shortcut" aria-hidden="true"><i data-icon="keyboard"></i><kbd id="mod">Ctrl</kbd> + <kbd>Enter</kbd></span>
+            <button class="run" id="run"><i data-icon="play"></i>실행하기</button>
+          </div>
+        </section>
+      </div>
+      <section id="game" class="panel game" aria-label="게임">
+        <div class="row game-top">
+          <h2><i data-icon="game"></i>게임 화면</h2>
+          <div class="row tools">
+            <button class="plain restart" title="게임 다시 시작" aria-label="게임 다시 시작"><i data-icon="reset"></i></button>
+            <button class="plain volume" aria-pressed="false" title="소리 켜기" aria-label="소리 켜기"><i data-icon="off"></i><i data-icon="on"></i></button>
+            <button class="plain enlarge" aria-pressed="false" title="화면 확대" aria-label="화면 확대"><i data-icon="expand"></i><i data-icon="shrink"></i></button>
+          </div>
+        </div>
+        <div class="screen" tabindex="-1">
+          <canvas id="view" role="img" width="256" height="152"></canvas>
+          <div class="banner" hidden></div>
+        </div>
+        <span class="sr scene-readout" role="status" aria-live="polite"></span>
+        <div class="pad" hidden>
+          <span class="map-info"></span>
+          <button class="outline guide">길 안내</button>
+          <button class="outline" data-key="left" aria-label="왼쪽 걷기"><i data-icon="left"></i></button>
+          <button class="outline" data-key="right" aria-label="오른쪽 걷기"><i data-icon="right"></i></button>
+          <button class="outline" data-key="up" aria-label="오른쪽으로 점프"><i data-icon="up"></i>점프</button>
+        </div>
+        <div id="feedback" class="feedback">
+          <canvas data-pixel="fox" aria-hidden="true"></canvas>
+          <div class="feedback-content" role="status" aria-live="polite" aria-atomic="true"><strong id="result"></strong><p id="message"></p></div>
+          <button class="outline" hidden id="action"></button>
+        </div>
+      </section>
+    </div>
+    <details id="note" class="panel note" data-behind>
+      <summary><canvas data-pixel="book" aria-hidden="true"></canvas>개념 노트<span id="topic"></span><i data-icon="down"></i></summary>
+      <div id="reading"></div>
+    </details>
+    <footer data-behind><canvas data-pixel="sprout" aria-hidden="true"></canvas>코드숲은 누구나 무료로 배우는 비영리 코딩 학교예요.</footer>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="row modal-head"><h2 id="dialog-title"></h2><button id="close" class="plain" aria-label="닫기"><i data-icon="close"></i></button></div>
+  <div id="content"></div>
+</dialog>
+<input id="upload" type="file" accept=".json,application/json" hidden>
+<section id="print-copy" hidden></section>
+<noscript>코드숲을 열려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+</body>
+</html>

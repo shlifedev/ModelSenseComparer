@@ -1,0 +1,1 @@
+fn main() { let r = (fn(x: int) => x * x)(9); print(r) }

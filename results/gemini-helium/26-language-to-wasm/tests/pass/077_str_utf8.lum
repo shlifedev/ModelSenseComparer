@@ -1,0 +1,1 @@
+fn main() { let s = "안녕"; print(s.len()); print(s + "!"); print(s == "안녕") }

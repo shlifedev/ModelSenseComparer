@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>코드캠프 · 코드로 그리는 숲속의 밤</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+    <script src="art.js" defer></script>
+    <script src="language.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="logo"><canvas data-art="flame" aria-hidden="true"></canvas>코드캠프</div>
+        <div class="tools">
+          <button id="guide" class="plain" aria-label="코드 사전">
+            <i data-icon="book"></i><span>코드 사전</span>
+          </button>
+          <button id="library" class="plain" aria-label="내 작품">
+            <i data-icon="folder"></i><span>내 작품</span>
+          </button>
+          <span class="divider"></span>
+          <button
+            id="sound"
+            class="plain square"
+            aria-label="캠핑 소리 켜기"
+            title="캠핑 소리 켜기"
+            aria-pressed="false"
+          >
+            <i data-icon="mute"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="local-warning" hidden>
+        브라우저가 저장을 막고 있어요. 창을 닫기 전에 그림을 내려받고 코드를 복사해 두세요.
+      </p>
+      <div class="workspace">
+        <section class="scene" aria-label="캠핑장">
+          <div class="picture" id="picture">
+            <canvas id="camp" role="img" aria-label="숲속 캠핑장"></canvas>
+            <div class="scene-tools">
+              <button data-action="pause" class="glass" title="움직임 멈추기" aria-label="움직임 멈추기">
+                <i data-icon="pause"></i>
+              </button>
+              <button data-action="save" class="glass" title="장면 저장하기" aria-label="장면 저장하기">
+                <i data-icon="camera"></i>
+              </button>
+              <button id="expand" class="glass" title="크게 보기" aria-label="크게 보기">
+                <i data-icon="expand"></i>
+              </button>
+            </div>
+          </div>
+          <div class="chat">
+            <canvas data-art="cat" aria-hidden="true"></canvas>
+            <div class="message">
+              <span>모카</span>
+              <p id="speech" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+        <section class="lesson" aria-labelledby="goal">
+          <div class="lesson-head">
+            <div class="row">
+              <div id="counter"><i data-icon="flag"></i><span id="step"></span><span id="of">/ 05</span></div>
+              <button id="hint" class="outline"><i data-icon="bulb"></i><span>힌트</span></button>
+            </div>
+            <h1 id="goal"></h1>
+            <p id="instruction"></p>
+          </div>
+          <div class="editor">
+            <div class="filebar">
+              <span class="filename"><i data-icon="code"></i>camp.js</span>
+              <button id="reset" class="plain"><i data-icon="reset"></i><span>처음 코드</span></button>
+            </div>
+            <div class="edit-body">
+              <div id="numbers" aria-hidden="true"></div>
+              <div class="typebox">
+                <pre id="paint" aria-hidden="true"></pre>
+                <textarea
+                  id="code"
+                  aria-label="캠핑장 JavaScript 코드"
+                  aria-describedby="instruction"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  wrap="off"
+                  maxlength="2400"
+                ></textarea>
+              </div>
+            </div>
+            <div id="issue" role="status" hidden></div>
+          </div>
+          <div class="actions">
+            <button id="run" class="primary" aria-keyshortcuts="Control+Enter Meta+Enter">
+              <i data-icon="play"></i>실행하기
+              <span class="shortcut" aria-hidden="true"><kbd id="modifier">Ctrl</kbd><kbd>↵</kbd></span>
+            </button>
+            <button id="next" class="primary" hidden><span>다음 미션</span><i data-icon="arrow"></i></button>
+          </div>
+        </section>
+      </div>
+      <nav id="trail" aria-label="미션 선택"></nav>
+      <div id="return-wrap" hidden>
+        <button class="outline" id="return"><i data-icon="back"></i>미션으로 돌아가기</button>
+      </div>
+    </main>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="bar">
+        <h2 id="panel-title"></h2>
+        <button class="plain square" data-action="close" aria-label="닫기"><i data-icon="close"></i></button>
+      </div>
+      <div id="inside"></div>
+    </dialog>
+    <dialog id="full" aria-label="캠핑장 크게 보기">
+      <div class="scene-tools">
+        <button data-action="pause" class="glass" aria-label="움직임 멈추기">
+          <i data-icon="pause"></i>
+        </button>
+        <button data-action="save" class="glass" title="장면 저장하기" aria-label="장면 저장하기">
+          <i data-icon="camera"></i>
+        </button>
+        <button id="shrink" class="glass" title="닫기" aria-label="닫기"><i data-icon="shrink"></i></button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>캠핑장을 그리려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+  </body>
+</html>

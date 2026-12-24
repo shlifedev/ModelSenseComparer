@@ -1,0 +1,2 @@
+fn say(x: int) { if x == 0 { return }; print(x) }
+fn main() { say(0); say(3) }

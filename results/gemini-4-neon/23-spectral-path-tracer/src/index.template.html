@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectral Path Tracer (380–720nm · WebGL2)</title>
+  <style>/* __INLINE_CSS__ */</style>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <div class="hud-top-left" id="hud-top">
+    <div class="hud-title">
+      <span class="spectral-bar"></span>
+      <span id="scene-title">Spectral Path Tracer</span>
+    </div>
+    <div class="hud-subtitle" id="scene-subtitle">380–720nm Hero Wavelength · CIE 1931 · WebGL2</div>
+    <div class="hud-stats">
+      <span><i class="status-dot converging" id="status-dot"></i><strong id="stat-state">Converging</strong></span>
+      <span>SPP <strong id="stat-spp">0</strong></span>
+      <span>Tris <strong id="stat-tris">0</strong></span>
+      <span>BVH <strong id="stat-bvh">0</strong></span>
+      <span id="stat-fps">-- fps</span>
+    </div>
+  </div>
+
+  <button class="toggle-panel-btn" id="open-panel-btn" style="display:none;">Controls</button>
+
+  <aside class="inspector" id="inspector">
+    <div class="inspector-header">
+      <h2>Studio Controls</h2>
+      <button class="icon-btn" id="close-panel-btn">Hide</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Hero Material</div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Material Preset</span></div>
+        <select id="ctrl-mat-preset">
+          <option value="sf11">Schott SF11 Flint Glass (High Dispersion)</option>
+          <option value="bk7">Schott N-BK7 Crown Glass</option>
+          <option value="diamond">Diamond (Type IIa · Sellmeier)</option>
+          <option value="gold">Gold (Au · Complex IOR)</option>
+          <option value="copper">Copper (Cu · Complex IOR)</option>
+          <option value="silver">Silver (Ag · Complex IOR)</option>
+          <option value="platinum">Platinum (Pt · Complex IOR)</option>
+          <option value="soap">Thin-Film Soap Bubble (Airy)</option>
+          <option value="ceramic">Matte Ceramic (Spectral)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Roughness (Energy Conserving)</span><span class="ctrl-val" id="val-rough">0.00</span></div>
+        <input type="range" id="ctrl-rough" min="0" max="1" step="0.01" value="0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span id="label-disp-film">Dispersion Scale</span><span class="ctrl-val" id="val-disp-film">1.00</span></div>
+        <input type="range" id="ctrl-disp-film" min="0" max="2.5" step="0.05" value="1" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Spectral Light</div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Intensity</span><span class="ctrl-val" id="val-light-int">1.00×</span></div>
+        <input type="range" id="ctrl-light-int" min="0.2" max="3.0" step="0.05" value="1.0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Blackbody Temp</span><span class="ctrl-val" id="val-light-temp">5600 K</span></div>
+        <input type="range" id="ctrl-light-temp" min="2400" max="9500" step="100" value="5600" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Light / Beam Angle</span><span class="ctrl-val" id="val-light-angle">0°</span></div>
+        <input type="range" id="ctrl-light-angle" min="-25" max="25" step="1" value="0" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Camera Optics</div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Focal Distance</span><span class="ctrl-val" id="val-focal">3.30 m</span></div>
+        <input type="range" id="ctrl-focal" min="0.5" max="10.0" step="0.05" value="3.30" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Aperture (DoF)</span><span class="ctrl-val" id="val-aperture">0.012</span></div>
+        <input type="range" id="ctrl-aperture" min="0" max="0.14" step="0.002" value="0.012" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Exposure</span><span class="ctrl-val" id="val-exposure">0.00 EV</span></div>
+        <input type="range" id="ctrl-exposure" min="-2.5" max="2.5" step="0.05" value="0" />
+      </div>
+      <div class="row-btns">
+        <button class="icon-btn" id="btn-pick-focus">Pick Focus</button>
+        <button class="icon-btn" id="btn-reset-cam">Reset View (R)</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Integrator</div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Sampling Strategy</span></div>
+        <select id="ctrl-sampling">
+          <option value="0">MIS (NEE + BSDF Power Heuristic)</option>
+          <option value="1">NEE Only (Direct Light Sampling)</option>
+          <option value="2">BSDF Only (Material Sampling)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Denoiser</span></div>
+        <select id="ctrl-denoise">
+          <option value="0">Auto (Smooth Moving → Ground Truth)</option>
+          <option value="1">Always On (Temporal + A-Trous)</option>
+          <option value="2">Off (Raw Unbiased)</option>
+        </select>
+      </div>
+      <div class="row-btns">
+        <button class="icon-btn active" id="btn-caustics">Caustics: ON</button>
+        <button class="icon-btn" id="btn-hide-hud">Clean View (H)</button>
+      </div>
+      <div class="hint-line">Drag: Orbit · Right/Shift+Drag: Pan · Wheel: Zoom · Alt+Click: Focus</div>
+    </div>
+  </aside>
+
+  <nav class="scene-bar" id="scene-bar">
+    <button class="scene-btn" data-scene="1">1 · Cornell Box</button>
+    <button class="scene-btn" data-scene="2">2 · Darkroom Prism</button>
+    <button class="scene-btn" data-scene="3">3 · Bubbles &amp; Oil</button>
+    <button class="scene-btn" data-scene="4">4 · Diamond</button>
+    <button class="scene-btn" data-scene="5">5 · 131k Sculpture</button>
+    <button class="scene-btn verify-btn" id="btn-open-verify">Verify (?verify=1)</button>
+  </nav>
+
+  <div id="verify-overlay">
+    <div class="verify-container">
+      <div class="verify-header">
+        <div>
+          <h1><span class="spectral-bar"></span> Spectral Path Tracer Verification Suite</h1>
+          <div class="verify-summary" id="verify-status">Initializing GPU verification kernels...</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span class="verify-badge running" id="verify-badge">RUNNING</span>
+          <button class="icon-btn" id="btn-close-verify">Return to Scenes</button>
+        </div>
+      </div>
+
+      <table class="verify-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Verification Check</th>
+            <th>Expected (이론값)</th>
+            <th>Measured (측정값)</th>
+            <th>Error (오차)</th>
+            <th>Criterion</th>
+          </tr>
+        </thead>
+        <tbody id="verify-tbody"></tbody>
+      </table>
+
+      <div class="verify-meta-grid" id="verify-meta"></div>
+    </div>
+  </div>
+
+  <script>/* __INLINE_JS__ */</script>
+</body>
+</html>

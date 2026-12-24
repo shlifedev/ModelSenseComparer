@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARC RELAY · 아크 릴레이</title>
+<style>
+/*__INLINE_CSS__*/
+</style>
+</head>
+<body>
+  <div class="bg-nebula" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Top Instrument Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span class="brand-title">ARC RELAY</span>
+          <span class="brand-sub">아크 릴레이</span>
+        </div>
+        <span class="mode-pill hidden" id="mode-pill"></span>
+      </div>
+
+      <div class="round-progress-wrap">
+        <div class="round-meta">
+          <span class="round-chip" id="round-chip">R1 / 10</span>
+          <span class="target-label">목표 <strong id="target-display">600</strong></span>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="goal-bar" id="goal-bar" aria-label="라운드 목표 진행도">
+          <div class="goal-bar-fill" id="goal-bar-fill"></div>
+          <div class="goal-bar-ticks" id="goal-bar-ticks"></div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="pulse-bank" title="남은 임펄스">
+          <span class="bank-label">임펄스</span>
+          <div class="pulse-dots" id="pulse-dots"></div>
+        </div>
+
+        <div class="coin-pill" title="보유 코인">
+          <span class="coin-dot"></span>
+          <span id="coin-count">4</span>
+        </div>
+
+        <div class="speed-group" role="group" aria-label="재생 속도">
+          <button class="speed-btn active" data-speed="1">1×</button>
+          <button class="speed-btn" data-speed="2">2×</button>
+          <button class="speed-btn" data-speed="4">4×</button>
+          <button class="speed-btn" data-speed="instant">즉시</button>
+        </div>
+
+        <button class="icon-btn" id="btn-rewind" disabled title="직전 연쇄 되감기">
+          <span id="icon-rewind"></span>
+          <span>되감기</span>
+        </button>
+
+        <button class="icon-btn icon-only" id="btn-mute" title="소리 켜기/끄기" aria-label="음소거 토글"></button>
+        <button class="icon-btn icon-only" id="btn-restart" title="새 게임 시작" aria-label="새 게임"></button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Instrument Stage -->
+    <main class="main-stage">
+      <!-- Left Rail: Score Core & Live Chain Accumulators -->
+      <aside class="rail rail-left">
+        <section class="panel score-core" id="score-core" data-tier="0">
+          <div class="panel-head">
+            <span class="panel-label">라운드 점수</span>
+            <span class="tier-badge" id="tier-badge" data-tier="0">T0 · 기본</span>
+          </div>
+          <div class="hero-score" id="score-display" data-tier="0" data-canonical-score="0e0" data-display-full="0">
+            <span class="s-main">0</span>
+          </div>
+          <div class="tier-meter">
+            <span class="tm-item" data-t="0">10⁰</span>
+            <span class="tm-item" data-t="1">10³</span>
+            <span class="tm-item" data-t="2">10⁶</span>
+            <span class="tm-item" data-t="3">10¹²</span>
+            <span class="tm-item" data-t="4">10²¹+</span>
+          </div>
+          <div class="score-sub" id="score-sub">계산 0ms · 1클릭 연쇄 대기</div>
+        </section>
+
+        <section class="panel chain-panel">
+          <div class="panel-head">
+            <span class="panel-label">현재 연쇄</span>
+            <span class="wave-badge" id="wave-badge">대기 중</span>
+          </div>
+
+          <div class="acc-grid">
+            <div class="acc-card" data-kind="pool">
+              <span class="acc-label">풀 (POOL)</span>
+              <span class="acc-value" id="chain-pool">0</span>
+            </div>
+            <div class="acc-card" data-kind="mult">
+              <span class="acc-label">배율 (MULT)</span>
+              <span class="acc-value" id="chain-mult">×1</span>
+            </div>
+            <div class="acc-card" data-kind="exp">
+              <span class="acc-label">지수 (^EXP)</span>
+              <span class="acc-value" id="chain-exp">^1.00</span>
+            </div>
+            <div class="acc-card acc-total" data-kind="total">
+              <span class="acc-label">결집 예상</span>
+              <span class="acc-value" id="chain-total">0</span>
+            </div>
+          </div>
+
+          <div class="chain-stats-row">
+            <div><span class="cs-k">연쇄</span> <strong id="stat-steps">0</strong>단계</div>
+            <div><span class="cs-k">최대 동시</span> <strong id="stat-parallel">0</strong>개</div>
+            <div><span class="cs-k">열기</span> <strong id="stat-heat">0</strong></div>
+          </div>
+        </section>
+
+        <section class="panel queue-panel">
+          <div class="panel-head">
+            <span class="panel-label">예약 입력 · 상태</span>
+            <button class="text-btn hidden" id="btn-clear-queue">비우기</button>
+          </div>
+          <div class="queue-list" id="queue-list">
+            <span class="muted-hint">연출 중 아무 노드를 누르면 다음 수가 예약됩니다.</span>
+          </div>
+          <div class="swap-hint-row">
+            <button class="chip-btn" id="btn-swap-mode" title="노드 위치 바꾸기">
+              <span id="icon-swap"></span>
+              <span>배치 교체</span>
+            </button>
+            <button class="chip-btn hidden" id="btn-replay-skip">복귀</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Stage: 4x4 Brass-and-Obsidian Conduit Board -->
+      <section class="board-stage">
+        <div class="board-frame" id="board-frame">
+          <div class="board-grid" id="board-grid" role="grid" aria-label="아크 릴레이 4×4 보드"></div>
+          <canvas class="fx-canvas" id="fx-canvas" aria-hidden="true"></canvas>
+          <div class="hold-banner hidden" id="hold-banner">
+            <span class="hold-sub">숨 멈춤 · 결집 중</span>
+            <strong class="hold-val" id="hold-val">0</strong>
+          </div>
+          <div class="toast-banner hidden" id="toast-banner"></div>
+        </div>
+      </section>
+
+      <!-- Right Rail: Module Inspector & Live Causal Step Feed -->
+      <aside class="rail rail-right">
+        <section class="panel inspector-panel" id="inspector-panel">
+          <div class="panel-head">
+            <span class="panel-label">모듈 정보</span>
+            <span class="family-badge hidden" id="insp-family"></span>
+          </div>
+          <div class="insp-body" id="insp-body">
+            <div class="insp-empty">보드의 노드에 마우스를 올리면 효과와 전파 경로가 보입니다.</div>
+          </div>
+        </section>
+
+        <section class="panel log-panel">
+          <div class="panel-head">
+            <span class="panel-label">인과 연쇄 기록</span>
+            <span class="log-meta" id="log-meta">0건</span>
+          </div>
+          <div class="event-log" id="event-log">
+            <div class="log-empty">아직 실행된 연쇄가 없습니다.</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Strip: Wave Tempo & Parallelism Timeline -->
+    <footer class="timeline-bar">
+      <div class="tl-left">
+        <span class="tl-label">파동 템포</span>
+        <span class="tl-meta" id="tl-meta">0ms · 1× 기준</span>
+      </div>
+      <div class="tl-track" id="tl-track" title="막대를 클릭해 해당 파동 시점으로 이동할 수 있습니다 (되감기 중)">
+        <div class="tl-empty">연쇄가 시작되면 각 파동의 동시 발동 수와 가속 템포가 여기에 표시됩니다.</div>
+      </div>
+      <div class="tl-right">
+        <span class="tl-legend"><i class="lg-wave"></i>파동(높이=동시수)</span>
+        <span class="tl-legend"><i class="lg-hold"></i>숨멈춤</span>
+        <span class="tl-legend"><i class="lg-burst"></i>폭발</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Title Overlay (hidden immediately in ?demo=1 and ?verify=1) -->
+  <div class="modal-backdrop" id="title-overlay">
+    <div class="title-card">
+      <div class="tc-eyebrow">10 ROUNDS · 24 EFFECTS · 10³ → 10³⁰</div>
+      <h1 class="tc-title">ARC RELAY<br /><span>아크 릴레이</span></h1>
+      <p class="tc-desc">
+        한 번의 클릭이 수십 단계의 병렬 연쇄로 폭발합니다.<br />
+        규칙 엔진은 0ms 만에 인과 그래프를 완성하고, 연출은 템포를 타고 터집니다.
+      </p>
+      <div class="tc-actions">
+        <button class="btn-primary" id="btn-start-play">게임 시작</button>
+        <button class="btn-secondary" id="btn-start-demo">60+연쇄 데모 보기</button>
+      </div>
+      <div class="tc-families">
+        <span class="fam-pill" data-fam="ignis">점화 · 풀/열기</span>
+        <span class="fam-pill" data-fam="volt">증폭 · 배율/분기</span>
+        <span class="fam-pill" data-fam="echo">공명 · 재발화</span>
+        <span class="fam-pill" data-fam="prism">결정 · 지수상승</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Between-Round Workshop Overlay -->
+  <div class="modal-backdrop hidden" id="workshop-overlay">
+    <div class="workshop-card">
+      <div class="ws-head">
+        <div>
+          <span class="ws-eyebrow" id="ws-eyebrow">라운드 1 돌파!</span>
+          <h2 class="ws-title">공방 정비</h2>
+        </div>
+        <div class="ws-summary" id="ws-summary"></div>
+      </div>
+
+      <p class="ws-guide" id="ws-guide">아래 모듈 중 1개를 선택한 뒤 보드 칸을 눌러 배치(같은 모듈이면 Mk 융합 강화)하세요.</p>
+      <div class="ws-choices" id="ws-choices"></div>
+
+      <div class="ws-board-wrap">
+        <div class="ws-board-label">
+          <span>배치할 칸 선택 (또는 코인 5개로 기존 모듈 강화)</span>
+          <span class="ws-coin-note">보유 코인: <strong id="ws-coins">0</strong></span>
+        </div>
+        <div class="ws-board" id="ws-board"></div>
+      </div>
+
+      <div class="ws-actions">
+        <button class="btn-secondary" id="btn-ws-skip">건너뛰고 무작위 +1강 → 다음 라운드</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Overlay -->
+  <div class="modal-backdrop hidden" id="end-overlay">
+    <div class="end-card">
+      <span class="ws-eyebrow" id="end-eyebrow">결과</span>
+      <h2 class="end-title" id="end-title">시뮬레이션 완료</h2>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="tc-actions">
+        <button class="btn-primary" id="btn-end-restart">다시 플레이</button>
+        <button class="btn-secondary" id="btn-end-rewind">직전 연쇄 다시 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verification Overlay (?verify=1) -->
+  <div class="verify-overlay hidden" id="verify-overlay">
+    <div class="verify-card">
+      <div class="vf-head">
+        <div>
+          <span class="ws-eyebrow">AUTOMATED VERIFICATION SUITE</span>
+          <h2 class="vf-title">심사 검증 모드 (?verify=1)</h2>
+        </div>
+        <div class="vf-status-pill" id="vf-status-pill">검증 실행 중...</div>
+      </div>
+      <div class="vf-progress-bar">
+        <div class="vf-progress-fill" id="vf-progress-fill"></div>
+      </div>
+      <p class="vf-sub" id="vf-sub">무작위 1,000판을 4개 속도로 재생하고 DOM·예약·인과 DAG 불변성을 검사합니다.</p>
+      <div class="vf-table-wrap">
+        <table class="vf-table">
+          <thead>
+            <tr>
+              <th>검사 항목</th>
+              <th>결과</th>
+              <th>측정값</th>
+              <th>기댓값</th>
+            </tr>
+          </thead>
+          <tbody id="vf-tbody"></tbody>
+        </table>
+      </div>
+      <div class="tc-actions" style="margin-top: 16px;">
+        <button class="btn-primary" id="btn-vf-play">일반 게임으로 이동</button>
+        <button class="btn-secondary" id="btn-vf-demo">데모 보기 (?demo=1)</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*__INLINE_JS__*/
+</script>
+</body>
+</html>

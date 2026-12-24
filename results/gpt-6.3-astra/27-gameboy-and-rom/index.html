@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Lab · Luna Leap</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="i-open" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15.4h8"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.8Q6 3 8 4l12 7q1.5 1 0 2L8 20q-2 1-2-1z" fill="currentColor"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7.1M3 4v7h7"/></symbol>
+ <symbol id="i-rewind" viewBox="0 0 24 24"><path d="M11.5 5 2 12l9.5 7V5ZM22 5l-9.5 7 9.5 7V5Z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 3v6h9V3M7 21v-7h10v7"/></symbol>
+ <symbol id="i-load" viewBox="0 0 24 24"><path d="M3 19V5q0-2 2-2h5l2 3h7q2 0 2 2v2H7L3 19q0 1 2 1h14l4-10h-2"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 8a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 9l6 6m0-6-6 6"/></symbol>
+ <symbol id="i-bug" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5v14l11-7zM19 5v14"/></symbol>
+</defs>
+</svg>
+<header>
+  <div class="brand"><svg viewBox="0 0 34 30" aria-hidden="true"><path fill="#27262d" d="M3 6h4V3h6v4h8V3h6v3h4v4h3v14h-4v3h-5v-3H9v3H4v-3H0V10h3Z"/><path fill="#faf9f5" d="M6 14h3v-3h3v3h3v3h-3v3H9v-3H6Z"/><path fill="#ff5480" d="M24 12h4v4h-4zm-5 5h4v4h-4z"/></svg>Pocket Lab</div>
+  <span class="subtitle">DMG EMULATOR</span>
+  <div class="headtools">
+    <button id="controls"><svg><use href="#i-key"/></svg><span>Controls</span></button>
+    <button id="open"><svg><use href="#i-open"/></svg>Open ROM</button>
+    <input type="file" id="file" accept=".gb,.bin" hidden>
+  </div>
+</header>
+<main>
+  <section id="verify" hidden lang="ko"></section>
+  <section class="station">
+    <div class="machine">
+      <div class="shell">
+        <div class="power"><i></i><b></b><b></b><b></b><span>POWER</span></div>
+        <div class="bezel">
+          <div class="stripe"><i></i>DOT MATRIX WITH STEREO SOUND<i></i></div>
+          <div class="display"><canvas id="lcd" width="160" height="144" aria-label="DMG screen"></canvas></div>
+          <div class="badge"><b>POCKET</b><em>DMG</em></div>
+        </div>
+        <div class="pad" id="pad">
+          <div class="cross base"></div>
+          <div class="cross top">
+            <div class="dish"></div>
+            <button data-key="4" aria-label="Up"></button>
+            <button data-key="1" aria-label="Right"></button>
+            <button data-key="8" aria-label="Down"></button>
+            <button data-key="2" aria-label="Left"></button>
+          </div>
+        </div>
+        <div class="actions">
+          <div><button aria-label="B" data-key="32"></button><span>B</span></div>
+          <div><button aria-label="A" data-key="16"></button><span>A</span></div>
+        </div>
+        <div class="function-buttons">
+          <div><button aria-label="Select" data-key="64"></button><span>SELECT</span></div>
+          <div><button aria-label="Start" data-key="128"></button><span>START</span></div>
+        </div>
+        <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="seam left"></div><div class="seam right"></div>
+      </div>
+    </div>
+    <div class="toolbar" aria-label="Emulator controls">
+      <button id="play" title="Pause (Space)"><svg><use href="#i-pause"/></svg><span>Pause</span></button>
+      <button id="reset" title="Restart ROM"><svg><use href="#i-reset"/></svg><span>Reset</span></button>
+      <button id="rewind" title="Rewind 10 seconds (R)"><svg><use href="#i-rewind"/></svg><span>Rewind</span></button>
+      <i></i>
+      <button id="save" title="Save state (F2)"><svg><use href="#i-save"/></svg><span>Save</span></button>
+      <button id="load" title="Load state (F4)"><svg><use href="#i-load"/></svg><span>Load</span></button>
+      <i></i>
+      <button id="sound" title="Enable sound (M)" aria-label="Enable sound"><svg><use href="#i-mute"/></svg></button>
+      <button id="debug" title="Debugger (D)"><svg><use href="#i-bug"/></svg><span>Debugger</span></button>
+    </div>
+    <div id="demo" hidden><i></i> INPUT REPLAY <span></span> <a href="index.html">Exit demo</a></div>
+  </section>
+</main>
+<aside id="inspector" hidden>
+  <div class="row"><h2>Debugger</h2><button id="closeDebug" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div class="row actions-debug"><button id="toggleRun">Pause</button><button id="step"><svg><use href="#i-step"/></svg>Step</button><button id="frame">Frame</button></div>
+  <div class="row"><h3>CPU</h3><small id="romName"></small></div>
+  <pre id="registers"></pre>
+  <div class="row"><h3>Disassembly</h3><small>Click to break</small></div>
+  <div id="code"></div>
+  <form id="breakForm"><input id="addr" maxlength="4" placeholder="0150" aria-label="Breakpoint address in hex" required pattern="[a-fA-F0-9]{1,4}"><button>Add breakpoint</button></form>
+  <div id="breakList"></div>
+  <div class="row"><h3>Tiles</h3><small id="tileAddr">$8000–97FF</small></div>
+  <canvas id="tiles" width="192" height="128"></canvas>
+</aside>
+<dialog id="help">
+  <div class="row"><h2>Controls</h2><button id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="guide">
+    <h3>Luna Leap</h3>
+    <p>Collect all three stars, then reach the flag. Jump on the drones or dodge them. Hold B to run across wider gaps.</p>
+  </div>
+  <div class="keys">
+    <div>Move <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>
+    <div>A · Jump <kbd>Z</kbd></div>
+    <div>B · Run <kbd>X</kbd></div>
+    <div>Start · Play / pause <kbd>Enter</kbd></div>
+    <div>Select · Continue from title <kbd>Shift</kbd></div>
+    <div>Pause emulator <kbd>Space</kbd></div>
+  </div>
+  <p>Use the buttons on the console or connect a standard gamepad. Press R to rewind, M for sound, D to debug.</p>
+  <div class="links"><a href="?demo=1">Watch demo</a><a href="?verify=1">Run tests</a><a href="index.html">Default ROM</a></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="cartridges.js"></script>
+<script src="src/isa.js"></script>
+<script src="src/cpu.js"></script>
+<script src="src/ppu.js"></script>
+<script src="src/apu.js"></script>
+<script src="src/dmg.js"></script>
+<script src="src/verify.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

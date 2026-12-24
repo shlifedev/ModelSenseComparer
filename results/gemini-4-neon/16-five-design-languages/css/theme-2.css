@@ -1,0 +1,1315 @@
+/* ==========================================================================
+   THEME 2: BROADSHEET NEWSPAPER EDITORIAL TYPESETTING (유희일보 / CHRONICLE)
+   - Warm newsprint paper, heavy centered masthead with double ink rules
+   - Horizontal section index bar (no sidebar chrome), multi-column hairline rules
+   - Editorial serif typography (Playfair Display + Gowun Batang), print stillness
+   ========================================================================== */
+
+html[data-theme="2"] {
+  --t2-paper: #F4EFE4;
+  --t2-paper-alt: #EAE2D0;
+  --t2-ink: #141311;
+  --t2-ink-muted: #3F3B34;
+  --t2-rule: #24211C;
+  --t2-rule-light: #9A907F;
+  --t2-crimson: #8F1919;
+  --t2-font-display: 'Playfair Display', 'Gowun Batang', Georgia, serif;
+  --t2-font-body: 'Gowun Batang', Georgia, serif;
+  --t2-font-meta: 'IBM Plex Sans KR', 'Space Grotesk', sans-serif;
+}
+
+html[data-theme="2"] body {
+  background-color: var(--t2-paper);
+  color: var(--t2-ink);
+  font-family: var(--t2-font-body);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* Macro Broadsheet Layout: Full-width Masthead -> Nav Strip -> Lead Spotlight -> Multi-Column Main -> Colophon Footer */
+html[data-theme="2"] .app-shell {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 18px 28px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "header"
+    "nav"
+    "spotlight"
+    "main"
+    "footer";
+  gap: 0;
+}
+
+html[data-theme="2"] :focus-visible {
+  outline: 3px solid var(--t2-crimson);
+  outline-offset: 2px;
+}
+
+/* 1. GRAND BROADSHEET MASTHEAD */
+html[data-theme="2"] .shell-header {
+  grid-area: header;
+  border-top: 4px solid var(--t2-ink);
+  border-bottom: 4px double var(--t2-ink);
+  padding: 10px 0 8px;
+  display: grid;
+  gap: 8px;
+}
+
+html[data-theme="2"] .header-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+  gap: 6px;
+}
+
+html[data-theme="2"] .brand-block {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+html[data-theme="2"] .brand-edition {
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--t2-crimson);
+  border-bottom: 1px solid var(--t2-ink);
+  padding-bottom: 4px;
+}
+
+html[data-theme="2"] .brand-title {
+  font-family: var(--t2-font-display);
+  font-size: clamp(28px, 4.2vw, 46px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--t2-ink);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+
+html[data-theme="2"] .brand-en {
+  font-size: 0.44em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .brand-meta {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  color: var(--t2-ink-muted);
+  border-top: 1px solid var(--t2-rule);
+  border-bottom: 1px solid var(--t2-rule);
+  padding: 5px 0;
+  margin-top: 4px;
+}
+
+html[data-theme="2"] .t2-dateline {
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  color: var(--t2-ink-muted);
+  letter-spacing: 0.08em;
+}
+
+/* Edition Switcher (판본 선택) */
+html[data-theme="2"] .theme-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--t2-rule-light);
+}
+
+html[data-theme="2"] .switcher-label {
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .theme-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+}
+
+html[data-theme="2"] .theme-btn {
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--t2-rule);
+  padding: 4px 12px;
+  font-family: var(--t2-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t2-ink);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+html[data-theme="2"] .theme-btn:last-child {
+  border-right: 0;
+}
+
+html[data-theme="2"] .theme-num {
+  font-family: var(--t2-font-display);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .theme-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html[data-theme="2"] .theme-btn[aria-checked="true"] {
+  background: var(--t2-ink);
+  color: var(--t2-paper);
+}
+
+html[data-theme="2"] .theme-btn[aria-checked="true"] .theme-num {
+  color: #F2C97D;
+}
+
+/* Editorial Search & Index Strip */
+html[data-theme="2"] .header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+html[data-theme="2"] .search-field {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid var(--t2-ink);
+  padding: 4px 2px;
+}
+
+html[data-theme="2"] .search-label {
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--t2-ink);
+  white-space: nowrap;
+}
+
+html[data-theme="2"] .search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--t2-font-body);
+  font-size: 14px;
+  color: var(--t2-ink);
+}
+
+html[data-theme="2"] .search-input::placeholder {
+  color: #5C564C;
+  font-style: italic;
+}
+
+html[data-theme="2"] .search-input:focus {
+  outline: none;
+}
+
+html[data-theme="2"] .search-field:focus-within {
+  border-bottom-color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .search-clear {
+  background: transparent;
+  border: 1px solid var(--t2-ink);
+  padding: 1px 7px;
+  font-weight: 700;
+}
+
+html[data-theme="2"] .filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+html[data-theme="2"] .filter-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+}
+
+html[data-theme="2"] .filter-caption {
+  font-weight: 700;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .filter-select {
+  background: var(--t2-paper-alt);
+  border: 1px solid var(--t2-ink);
+  padding: 4px 8px;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  color: var(--t2-ink);
+}
+
+html[data-theme="2"] .empty-sim-btn {
+  background: transparent;
+  border: 1px solid var(--t2-ink);
+  padding: 5px 10px;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html[data-theme="2"] .empty-sim-btn[aria-pressed="true"] {
+  background: var(--t2-crimson);
+  color: #FFFFFF;
+  border-color: var(--t2-crimson);
+}
+
+/* 2. HORIZONTAL SECTION INDEX STRIP */
+html[data-theme="2"] .shell-nav {
+  grid-area: nav;
+  border-bottom: 2px solid var(--t2-ink);
+  padding: 8px 0;
+  background: var(--t2-paper);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+html[data-theme="2"] .nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+}
+
+html[data-theme="2"] .nav-item {
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--t2-rule);
+  padding: 5px 18px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--t2-font-body);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--t2-ink);
+}
+
+html[data-theme="2"] .nav-item:last-child {
+  border-right: 0;
+}
+
+html[data-theme="2"] .nav-key {
+  display: none;
+}
+
+html[data-theme="2"] .nav-count {
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .nav-item:hover .nav-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+html[data-theme="2"] .nav-item[aria-current="page"] {
+  color: var(--t2-crimson);
+  border-bottom: 3px solid var(--t2-crimson);
+}
+
+html[data-theme="2"] .nav-item[aria-current="page"] .nav-count {
+  color: var(--t2-crimson);
+}
+
+/* 3. FRONT-PAGE LEAD FEATURE BANNER (Compact Above-the-Fold Dispatch so 4-Col Newspaper Grid Shows Immediately) */
+html[data-theme="2"] .shell-spotlight {
+  grid-area: spotlight;
+  border-bottom: 3px double var(--t2-ink);
+  padding: 10px 0 12px;
+}
+
+html[data-theme="2"][data-view="detail"] .shell-spotlight {
+  display: none;
+}
+
+html[data-theme="2"] .spotlight-inner {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 6px 18px;
+  align-items: center;
+}
+
+html[data-theme="2"] .spotlight-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--t2-rule-light);
+  padding-bottom: 4px;
+}
+
+html[data-theme="2"] .spotlight-index {
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .spotlight-index::before {
+  content: "제1면 특집 · NO.";
+}
+
+html[data-theme="2"] .spotlight-status {
+  margin-left: auto;
+  border: 1px solid var(--t2-ink);
+  padding: 1px 8px;
+}
+
+html[data-theme="2"] .spotlight-cover-wrap {
+  border: 1px solid var(--t2-ink);
+  padding: 3px;
+  background: #FFFFFF;
+}
+
+html[data-theme="2"] .spotlight-cover {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  filter: grayscale(0.45) contrast(1.12) sepia(0.14);
+}
+
+html[data-theme="2"] .spotlight-body {
+  display: grid;
+  gap: 4px;
+}
+
+html[data-theme="2"] .spotlight-title {
+  font-family: var(--t2-font-display);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+html[data-theme="2"] .spotlight-en {
+  font-family: var(--t2-font-display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .spotlight-tagline {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html[data-theme="2"] .spotlight-tagline::first-letter {
+  font-family: var(--t2-font-display);
+  font-weight: 700;
+  font-size: 1.25em;
+}
+
+html[data-theme="2"] .spotlight-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  border-top: 1px solid var(--t2-rule-light);
+  border-bottom: 1px solid var(--t2-rule-light);
+  padding: 4px 0;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+}
+
+html[data-theme="2"] .spotlight-specs div {
+  display: flex;
+  gap: 6px;
+}
+
+html[data-theme="2"] .spotlight-specs dt {
+  color: var(--t2-ink-muted);
+  font-weight: 700;
+}
+
+html[data-theme="2"] .spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Editorial Ink Buttons */
+html[data-theme="2"] .btn-primary,
+html[data-theme="2"] .btn-secondary,
+html[data-theme="2"] .game-action-btn,
+html[data-theme="2"] .game-open-btn,
+html[data-theme="2"] .filter-pill,
+html[data-theme="2"] .chip-btn,
+html[data-theme="2"] .inline-link-btn {
+  font-family: var(--t2-font-meta);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border: 1px solid var(--t2-ink);
+}
+
+html[data-theme="2"] .btn-primary,
+html[data-theme="2"] .game-action-btn {
+  background: var(--t2-ink);
+  color: var(--t2-paper);
+}
+
+html[data-theme="2"] .btn-primary:hover,
+html[data-theme="2"] .game-action-btn:hover {
+  background: var(--t2-crimson);
+  border-color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .btn-secondary,
+html[data-theme="2"] .game-open-btn,
+html[data-theme="2"] .filter-pill,
+html[data-theme="2"] .chip-btn,
+html[data-theme="2"] .inline-link-btn {
+  background: transparent;
+  color: var(--t2-ink);
+}
+
+html[data-theme="2"] .btn-secondary:hover,
+html[data-theme="2"] .game-open-btn:hover,
+html[data-theme="2"] .filter-pill:hover {
+  background: var(--t2-paper-alt);
+}
+
+html[data-theme="2"] .filter-pill[aria-pressed="true"] {
+  background: var(--t2-ink);
+  color: var(--t2-paper);
+}
+
+/* 4. MAIN BROADSHEET COLUMNS */
+html[data-theme="2"] .shell-main {
+  grid-area: main;
+  padding: 12px 0 24px;
+}
+
+html[data-theme="2"] .view-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid var(--t2-ink);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+html[data-theme="2"] .view-kicker {
+  display: block;
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .view-title {
+  font-family: var(--t2-font-display);
+  font-size: 28px;
+  font-weight: 900;
+}
+
+html[data-theme="2"] .view-summary {
+  font-family: var(--t2-font-meta);
+  font-size: 12.5px;
+  color: var(--t2-ink-muted);
+}
+
+/* LIBRARY: Dense 4-Column Newspaper Classified & Review Columns with Vertical Hairline Rules */
+html[data-theme="2"] .game-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--t2-ink);
+  border-left: 1px solid var(--t2-rule-light);
+}
+
+html[data-theme="2"] .game-item {
+  border-right: 1px solid var(--t2-rule-light);
+  border-bottom: 1px solid var(--t2-ink);
+  background: var(--t2-paper);
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-theme="2"] .game-item.is-selected {
+  background: var(--t2-paper-alt);
+  box-shadow: inset 0 3px 0 var(--t2-crimson);
+}
+
+html[data-theme="2"] .game-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+}
+
+html[data-theme="2"] .game-select-btn {
+  display: grid;
+  gap: 8px;
+  padding: 14px 14px 10px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  align-content: start;
+}
+
+html[data-theme="2"] .game-idx {
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--t2-crimson);
+  border-bottom: 1px solid var(--t2-rule-light);
+  padding-bottom: 3px;
+}
+
+html[data-theme="2"] .game-idx::before {
+  content: "기사 제";
+}
+html[data-theme="2"] .game-idx::after {
+  content: "호";
+}
+
+html[data-theme="2"] .game-cover-box {
+  display: block;
+  border: 1px solid var(--t2-ink);
+  padding: 3px;
+  background: #FFFFFF;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+html[data-theme="2"] .game-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.72) contrast(1.15) sepia(0.16);
+}
+
+html[data-theme="2"] .game-item:hover .game-cover-img,
+html[data-theme="2"] .game-item:focus-within .game-cover-img,
+html[data-theme="2"] .game-item.is-selected .game-cover-img {
+  filter: grayscale(0.1) contrast(1.08);
+}
+
+html[data-theme="2"] .game-info {
+  display: grid;
+  gap: 5px;
+}
+
+html[data-theme="2"] .game-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .game-status-tag {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--t2-ink);
+  border-bottom: 1px solid var(--t2-ink);
+}
+
+html[data-theme="2"] .game-status-tag[data-status="update"] {
+  color: var(--t2-crimson);
+  border-bottom-color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .game-title {
+  font-family: var(--t2-font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--t2-ink);
+}
+
+html[data-theme="2"] .game-select-btn:hover .game-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html[data-theme="2"] .game-en-title {
+  font-family: var(--t2-font-display);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .game-tagline {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--t2-ink);
+}
+
+html[data-theme="2"] .game-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  color: var(--t2-ink-muted);
+  border-top: 1px dotted var(--t2-rule-light);
+  padding-top: 6px;
+}
+
+html[data-theme="2"] .game-quick-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
+html[data-theme="2"] .game-action-btn,
+html[data-theme="2"] .game-open-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+/* DETAIL VIEW: Broadsheet Feature Article with Drop Cap */
+html[data-theme="2"] .detail-nav-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-theme="2"] .detail-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 28px;
+}
+
+html[data-theme="2"] .detail-media {
+  border-right: 1px solid var(--t2-rule-light);
+  padding-right: 24px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+html[data-theme="2"] .detail-cover-frame {
+  border: 1px solid var(--t2-ink);
+  padding: 6px;
+  background: #FFFFFF;
+}
+
+html[data-theme="2"] .detail-cover {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: contrast(1.06) sepia(0.08);
+}
+
+html[data-theme="2"] .detail-cover-caption {
+  margin-top: 8px;
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .detail-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-theme="2"] .action-feedback {
+  border-left: 3px solid var(--t2-crimson);
+  background: var(--t2-paper-alt);
+  padding: 8px 12px;
+  font-family: var(--t2-font-meta);
+  font-size: 13px;
+}
+
+html[data-theme="2"] .detail-content {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+html[data-theme="2"] .detail-subtitle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--t2-ink);
+  padding-bottom: 6px;
+}
+
+html[data-theme="2"] .detail-en-title {
+  font-family: var(--t2-font-display);
+  font-style: italic;
+  font-size: 18px;
+}
+
+html[data-theme="2"] .status-badge {
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--t2-ink);
+  padding: 2px 8px;
+}
+
+html[data-theme="2"] .detail-lead {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+html[data-theme="2"] .detail-body {
+  font-size: 15.5px;
+  line-height: 1.85;
+  column-count: 2;
+  column-gap: 28px;
+  column-rule: 1px solid var(--t2-rule-light);
+}
+
+html[data-theme="2"] .detail-body::first-letter {
+  float: left;
+  font-family: var(--t2-font-display);
+  font-size: 3.2em;
+  line-height: 0.85;
+  font-weight: 900;
+  padding: 4px 8px 0 0;
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-theme="2"] .tag-pill {
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  border: 1px solid var(--t2-rule);
+  padding: 2px 8px;
+}
+
+html[data-theme="2"] .detail-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 2px solid var(--t2-ink);
+  border-bottom: 2px solid var(--t2-ink);
+}
+
+html[data-theme="2"] .metric-box {
+  padding: 10px 12px;
+  border-right: 1px solid var(--t2-rule-light);
+  border-bottom: 1px solid var(--t2-rule-light);
+}
+
+html[data-theme="2"] .metric-box dt {
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .metric-box dd {
+  font-family: var(--t2-font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+html[data-theme="2"] .detail-section-block {
+  border-top: 1px solid var(--t2-ink);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+html[data-theme="2"] .sub-heading {
+  font-family: var(--t2-font-meta);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .progress-track {
+  height: 10px;
+  background: var(--t2-paper-alt);
+  border: 1px solid var(--t2-ink);
+}
+
+html[data-theme="2"] .progress-fill {
+  height: 100%;
+  background: var(--t2-ink);
+}
+
+html[data-theme="2"] .specs-list {
+  display: grid;
+  gap: 6px;
+  font-family: var(--t2-font-meta);
+  font-size: 13px;
+}
+html[data-theme="2"] .specs-list dt { font-weight: 700; }
+
+html[data-theme="2"] .related-item {
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--t2-rule-light);
+  font-size: 14px;
+}
+
+/* DOWNLOADS: Shipping Dispatch / Financial Stock Table */
+html[data-theme="2"] .download-global-actions,
+html[data-theme="2"] .pill-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-theme="2"] .download-telemetry {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 3px double var(--t2-ink);
+  border-bottom: 3px double var(--t2-ink);
+  margin-bottom: 20px;
+}
+
+html[data-theme="2"] .telemetry-cell {
+  padding: 12px 14px;
+  border-right: 1px solid var(--t2-rule-light);
+  text-align: center;
+}
+html[data-theme="2"] .telemetry-cell:last-child { border-right: 0; }
+
+html[data-theme="2"] .telemetry-label {
+  display: block;
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .telemetry-value {
+  font-family: var(--t2-font-display);
+  font-size: 22px;
+  color: var(--t2-ink);
+}
+
+html[data-theme="2"] .telemetry-cell-error .telemetry-value,
+html[data-theme="2"] .telemetry-cell-error .telemetry-label {
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .download-list {
+  display: grid;
+  border-top: 2px solid var(--t2-ink);
+}
+
+html[data-theme="2"] .download-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 6px;
+  border-bottom: 1px solid var(--t2-ink);
+}
+
+html[data-theme="2"] .download-item[data-dl-state="error"] {
+  background: #EFE4DB;
+}
+
+html[data-theme="2"] .dl-thumb {
+  width: 72px;
+  height: 84px;
+  object-fit: cover;
+  border: 1px solid var(--t2-ink);
+  filter: grayscale(0.55) contrast(1.1);
+}
+
+html[data-theme="2"] .dl-main {
+  display: grid;
+  gap: 8px;
+}
+
+html[data-theme="2"] .dl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+html[data-theme="2"] .dl-state-badge {
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid var(--t2-ink);
+}
+
+html[data-theme="2"] .dl-state-badge[data-dl-state="downloading"] {
+  background: var(--t2-ink); color: var(--t2-paper);
+}
+html[data-theme="2"] .dl-state-badge[data-dl-state="paused"] {
+  background: var(--t2-paper-alt); color: var(--t2-ink);
+}
+html[data-theme="2"] .dl-state-badge[data-dl-state="error"] {
+  background: var(--t2-crimson); color: #FFFFFF; border-color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .dl-title {
+  font-family: var(--t2-font-display);
+  font-size: 18px;
+}
+
+html[data-theme="2"] .dl-pct {
+  margin-left: auto;
+  font-family: var(--t2-font-display);
+  font-weight: 700;
+  font-size: 17px;
+}
+
+html[data-theme="2"] .download-item[data-dl-state="error"] .progress-fill {
+  background: var(--t2-crimson);
+}
+
+html[data-theme="2"] .dl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .dl-error-box {
+  border-left: 4px solid var(--t2-crimson);
+  padding: 6px 10px;
+  background: #F7ECE6;
+  color: #6B1111;
+  font-family: var(--t2-font-meta);
+  font-size: 12.5px;
+}
+
+html[data-theme="2"] .dl-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* FRIENDS: Society / Correspondent Column Directory */
+html[data-theme="2"] .friends-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 2px solid var(--t2-ink);
+  border-left: 1px solid var(--t2-rule-light);
+}
+
+html[data-theme="2"] .friend-item {
+  border-right: 1px solid var(--t2-rule-light);
+  border-bottom: 1px solid var(--t2-ink);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+}
+
+html[data-theme="2"] .friend-avatar {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--t2-ink);
+  filter: grayscale(0.45);
+}
+
+html[data-theme="2"] .friend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+html[data-theme="2"] .friend-name {
+  font-family: var(--t2-font-display);
+  font-size: 16px;
+}
+
+html[data-theme="2"] .friend-handle,
+html[data-theme="2"] .friend-meta {
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  color: var(--t2-ink-muted);
+}
+
+html[data-theme="2"] .friend-status-badge {
+  margin-left: auto;
+  font-family: var(--t2-font-meta);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--t2-ink);
+  border-bottom: 1px solid var(--t2-ink);
+}
+html[data-theme="2"] .friend-status-badge[data-friend-status="in-game"] {
+  color: var(--t2-crimson);
+  border-bottom-color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .friend-activity {
+  font-size: 13.5px;
+  margin: 4px 0;
+}
+
+html[data-theme="2"] .friend-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dotted var(--t2-rule-light);
+}
+
+/* PATCH NOTES: Gazette / Errata Ledger */
+html[data-theme="2"] .patches-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 2px solid var(--t2-ink);
+  border-left: 1px solid var(--t2-rule-light);
+}
+
+html[data-theme="2"] .patch-item {
+  border-right: 1px solid var(--t2-rule-light);
+  border-bottom: 1px solid var(--t2-ink);
+  padding: 18px;
+}
+
+html[data-theme="2"] .patch-card {
+  display: grid;
+  gap: 10px;
+}
+
+html[data-theme="2"] .patch-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+  border-bottom: 1px solid var(--t2-rule-light);
+  padding-bottom: 6px;
+}
+
+html[data-theme="2"] .patch-badges,
+html[data-theme="2"] .patch-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-theme="2"] .patch-version {
+  font-weight: 700;
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .patch-category {
+  border: 1px solid var(--t2-ink);
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+html[data-theme="2"] .patch-title {
+  font-family: var(--t2-font-display);
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+html[data-theme="2"] .patch-changes {
+  padding-left: 18px;
+  list-style: disc;
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+
+/* EMPTY STATES */
+html[data-theme="2"] .empty-state {
+  border: 3px double var(--t2-ink);
+  padding: 40px 24px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  background: var(--t2-paper-alt);
+}
+
+html[data-theme="2"] .empty-glyph {
+  font-family: var(--t2-font-display);
+  font-size: 46px;
+  font-style: italic;
+  color: var(--t2-crimson);
+}
+
+html[data-theme="2"] .empty-kicker {
+  font-family: var(--t2-font-meta);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+html[data-theme="2"] .empty-title {
+  font-family: var(--t2-font-display);
+  font-size: 26px;
+}
+
+html[data-theme="2"] .empty-desc {
+  max-width: 540px;
+}
+
+html[data-theme="2"] .empty-suggestions,
+html[data-theme="2"] .empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 5. COLOPHON FOOTER */
+html[data-theme="2"] .shell-footer {
+  grid-area: footer;
+  border-top: 4px double var(--t2-ink);
+  border-bottom: 2px solid var(--t2-ink);
+  padding: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--t2-font-meta);
+  font-size: 12px;
+}
+
+html[data-theme="2"] .footer-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+html[data-theme="2"] kbd {
+  border: 1px solid var(--t2-ink);
+  padding: 1px 5px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  background: var(--t2-paper-alt);
+}
+
+/* Theme 2 Signature Transition Overlay (Printing Press Roller Wipe) */
+.t2-press-wipe {
+  position: absolute;
+  inset: 0;
+  background: #F4EFE4;
+  border-top: 8px solid #141311;
+  border-bottom: 8px solid #141311;
+  display: grid;
+  place-items: center;
+  transform-origin: top center;
+  animation: t2PressRoll 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.t2-press-stamp {
+  font-family: 'Playfair Display', 'Gowun Batang', serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: #141311;
+  border-top: 3px double #141311;
+  border-bottom: 3px double #141311;
+  padding: 10px 28px;
+  letter-spacing: 0.12em;
+}
+@keyframes t2PressRoll {
+  0% { transform: scaleY(1); opacity: 0.98; }
+  55% { transform: scaleY(1); opacity: 0.94; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+
+/* Responsive Breakpoints: 360px -> 2560px */
+@media (min-width: 1920px) {
+  html[data-theme="2"] .app-shell {
+    max-width: 1840px;
+  }
+  html[data-theme="2"] .game-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1120px) {
+  html[data-theme="2"] .game-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme="2"] .friends-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme="2"] .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme="2"] .detail-media {
+    border-right: 0;
+    border-bottom: 1px solid var(--t2-rule-light);
+    padding-right: 0;
+    padding-bottom: 18px;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-theme="2"] .app-shell {
+    padding: 12px 14px 28px;
+  }
+  html[data-theme="2"] .game-list,
+  html[data-theme="2"] .friends-list,
+  html[data-theme="2"] .patches-list,
+  html[data-theme="2"] .spotlight-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme="2"] .detail-body {
+    column-count: 1;
+  }
+  html[data-theme="2"] .detail-metrics,
+  html[data-theme="2"] .download-telemetry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme="2"] .download-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme="2"] .dl-thumb-wrap {
+    display: none;
+  }
+  html[data-theme="2"] .nav-item {
+    padding: 5px 10px;
+    font-size: 13.5px;
+  }
+}

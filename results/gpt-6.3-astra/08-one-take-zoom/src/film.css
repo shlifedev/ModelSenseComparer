@@ -1,0 +1,146 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: #f1f3ff;
+  background: #090d21;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main,
+#screen {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+main {
+  cursor: none;
+}
+nav {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 6px);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: min(450px, 90vw);
+  background: #090d21d9;
+  border: 1px solid #ffffff32;
+  border-radius: 32px;
+  padding: 6px 11px;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.awake nav,
+nav:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.awake {
+  cursor: default;
+}
+nav time {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: #f0f4ff;
+}
+button {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+button:hover {
+  color: #90ffe3;
+}
+svg {
+  width: 100%;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-width: 1.9;
+}
+input {
+  min-width: 10px;
+  flex: 1;
+  cursor: pointer;
+  accent-color: #90fbe5;
+}
+#report {
+  max-width: 1000px;
+  padding: 4vh 24px;
+  margin: auto;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  color: #99fff0;
+  font-weight: 600;
+}
+a {
+  color: #b3bcd7;
+  text-decoration: none;
+  font-size: 14px;
+}
+h1 {
+  font-size: clamp(23px, 3vw, 34px);
+  letter-spacing: -0.04em;
+}
+#plot,
+#preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: static;
+  border-radius: 8px;
+}
+#preview {
+  width: min(43vh, 100%);
+  margin: auto;
+}
+#status {
+  font-size: 14px;
+  color: #acb6d3;
+}
+#checks > div {
+  padding: 13px 0;
+  border-bottom: 1px solid #ffffff25;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+#checks small {
+  margin-left: auto;
+  color: #b9c0dc;
+  font:
+    13px ui-monospace,
+    monospace;
+}
+#checks b {
+  color: #82f5cf;
+}
+#checks .fail {
+  color: #ff9289;
+}
+
+[hidden] {
+  display: none !important;
+}

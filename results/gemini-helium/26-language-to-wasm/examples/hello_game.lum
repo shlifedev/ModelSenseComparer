@@ -1,0 +1,59 @@
+// Lumen quick-start example: game entity wave scorer
+// Demonstrates structs, enums, exhaustive match, generics, closures, arrays, and strings.
+
+struct Vec2 {
+  x: float,
+  y: float,
+}
+
+enum EnemyKind {
+  Scout,
+  Tank(int),
+  Boss(int, int),
+}
+
+struct Enemy {
+  name: str,
+  kind: EnemyKind,
+  pos: Vec2,
+}
+
+fn score_kind(kind: EnemyKind) -> int {
+  match kind {
+    EnemyKind::Scout => 100,
+    Tank(hp) => 200 + hp * 10,
+    Boss(hp, phase) => 1000 + hp * phase * 25,
+  }
+}
+
+fn map<A, B>(items: [A], f: fn(A) -> B) -> [B] {
+  let out: [B] = []
+  for item in items {
+    out.push(f(item))
+  }
+  out
+}
+
+fn sum_ints(xs: [int]) -> int {
+  let mut total = 0
+  for x in xs {
+    total += x
+  }
+  total
+}
+
+fn main() {
+  let wave_bonus = 50
+  let wave = [
+    Enemy { name: "Wing-1", kind: EnemyKind::Scout, pos: Vec2 { x: 10.0, y: 20.0 } },
+    Enemy { name: "Ironclad", kind: EnemyKind::Tank(8), pos: Vec2 { x: 40.0, y: 50.0 } },
+    Enemy { name: "Dreadnought", kind: EnemyKind::Boss(12, 2), pos: Vec2 { x: 80.0, y: 10.0 } },
+  ]
+
+  let scores = map(wave, fn(e) => score_kind(e.kind) + wave_bonus)
+  for i in 0..wave.len() {
+    let e = wave[i]
+    print(e.name + " -> " + int_to_str(scores[i]) + " pts")
+  }
+  print("Total wave score: " + int_to_str(sum_ints(scores)))
+}

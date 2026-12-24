@@ -1,0 +1,17 @@
+fn hit(base: Int, crit: Int) -> Int {
+  return base * crit + 2;
+}
+
+fn main() {
+  let power = 6;
+  let bonus = 4 * 3;
+  let unused = 100;
+  let total = 0;
+  let round = 0;
+  while round < 6 {
+    let damage = hit(power, bonus);
+    total = total + damage;
+    print(total);
+    round = round + 1;
+  }
+}

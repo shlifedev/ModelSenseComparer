@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>IRON TIDE · 루멘 협곡</title>
+    <link rel="stylesheet" href="./hud.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="루멘 협곡 전장"></canvas>
+    <header>
+      <div id="brand">
+        <svg viewBox="0 0 42 36" fill="currentColor">
+          <path d="M1 2h12l8 14 8-14h12L21 35zM0 13l8 1 8 15-9-4zm42 0-8 1-8 15 9-4z" /></svg
+        >IRON <i>TIDE</i>
+      </div>
+      <div class="mapname"><span data-icon="map"></span>루멘 협곡</div>
+      <div id="economy">
+        <div data-tip="수정 · 건설과 생산에 쓰여요"><span id="mineral"></span><b id="m">490</b></div>
+        <div data-tip="연료 · 고급 병력과 시설에 쓰여요"><span id="gas"></span><b id="g">160</b></div>
+        <div data-tip="병력과 생산 예약 / 최대 보급량"><span data-icon="army"></span><b id="n"></b></div>
+      </div>
+      <div id="tools">
+        <span class="time"><span data-icon="time"></span><b id="clock">00:00</b></span>
+        <button id="speed" data-tip="게임 속도">1×</button>
+        <button id="pause" data-tip="일시정지 · Space" data-icon="pause"></button>
+        <button id="sound" data-tip="사운드 켜기 / 끄기" data-icon="volume"></button>
+        <button id="replays" data-tip="리플레이 관리" data-icon="film"></button>
+        <button id="help" data-tip="조작법 · F1" data-icon="help"></button>
+        <button id="menu" data-tip="게임 메뉴 · Esc" data-icon="menu"></button>
+      </div>
+    </header>
+    <div id="mission"><span data-icon="target"></span><span>적 사령부 파괴</span></div>
+    <section id="metrics" hidden></section>
+    <div id="groups"></div>
+    <div id="toast"></div>
+    <div id="dock">
+      <section id="map" class="panel">
+        <div class="title">
+          <span data-icon="radar"></span>전술 지도<span class="grow"></span>
+          <button id="height" data-tip="고지대 강조 · V" data-icon="mountain"></button>
+          <button id="home" data-tip="본진으로 · Home" data-icon="home"></button>
+        </div>
+        <canvas id="mini" width="384" height="240"></canvas>
+      </section>
+      <section class="panel" id="selection">
+        <div class="title" id="selTitle"></div>
+        <div id="info"></div>
+      </section>
+      <section id="commands" class="panel">
+        <div class="title">
+          <span data-icon="cmd"></span><span id="orderName">명령</span><span class="grow"></span
+          ><small id="hint">Shift + 클릭으로 예약</small>
+        </div>
+        <div id="actions"></div>
+      </section>
+    </div>
+    <div class="panel" id="timeline" hidden>
+      <button id="play" data-icon="play"></button><b id="elapsed"></b>
+      <input id="seek" type="range" min="0" step="1" value="0" aria-label="리플레이 시간" />
+      <b id="end"></b><button id="leave">나가기</button>
+    </div>
+    <div id="dialog" hidden><div class="panel" id="box"></div></div>
+    <div id="tip" hidden></div>
+    <input type="file" accept=".json,application/json" id="file" hidden />
+    <script src="./sim.js"></script>
+    <script src="./art.js"></script>
+    <script src="./verify.js"></script>
+    <script src="./game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>월하소환 · 달빛에 띄우는 소원등</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="book" viewBox="0 0 32 32">
+          <path
+            d="M16 9Q10 5 3 6v18q7-1 13 3 6-4 13-3V6q-7-1-13 3v18M7 4q5 0 9 3 4-3 9-3M7 11l5 1m-5 3 5 1m-5 3 5 1m11-10q0 4 3 5-3 1-3 5-1-4-4-5 3-1 4-5Z"
+          />
+        </symbol>
+        <symbol id="music" viewBox="0 0 32 32">
+          <path d="M5 13h5l7-6v18l-7-6H5zM21 12q4 4 0 8m3-12q8 8 0 16" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 32 32"><path d="M4 13h5l7-6v18l-7-6H4zM21 13l6 6m0-6-6 6" /></symbol>
+        <symbol id="info" viewBox="0 0 32 32">
+          <path d="M13 14h3v10m-4 0h8" stroke-width="2" />
+          <circle fill="currentColor" cx="16" cy="8" r="1.2" />
+        </symbol>
+        <symbol id="skipmark" viewBox="0 0 32 32">
+          <path d="m4 8 10 8-10 8zm11 0 10 8-10 8zm13 0v16" stroke-width="2" />
+        </symbol>
+        <symbol id="lamp" viewBox="0 0 32 32">
+          <path
+            d="M8 7q8-4 16 0l-2 14q-6 3-12 0zM9 9q7-3 14 0m-13 10q6 3 12 0m-6 3v7m-4-7v4m8-4v4M14 5V3h4v2"
+          />
+          <path d="m16 11 2 4-2 3-2-3z" fill="currentColor" />
+        </symbol>
+        <symbol id="lamps" viewBox="0 0 36 32">
+          <path d="M10 10Q4 9 1 12l3 12 7-1M3 14l6-2M7 24l1 4M26 10q6-1 9 2l-3 12-7-1m8-9-6-2m2 12-1 4" />
+          <use href="#lamp" x="2" width="32" height="32" />
+        </symbol>
+        <symbol id="xmark" viewBox="0 0 32 32"><path d="m7 7 18 18M25 7 7 25" /></symbol>
+        <symbol id="star" viewBox="0 0 20 20">
+          <path
+            d="m10 1 2.7 5.8 6.3.8-4.7 4.5 1.2 6.4-5.5-3.2-5.5 3.2 1.2-6.4L1 7.6l6.3-.8Z"
+            stroke-width=".5"
+            fill="currentColor"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <main>
+      <section id="home">
+        <nav>
+          <button id="gallery">
+            <svg><use href="#book" /></svg>영령록
+          </button>
+          <div>
+            <button class="round" id="sound" aria-label="소리 켜기">
+              <svg><use href="#mute" /></svg></button
+            ><button class="round" id="infoBtn" aria-label="소환 안내">
+              <svg><use href="#info" /></svg>
+            </button>
+          </div>
+        </nav>
+        <div id="logo">
+          <div class="heading">
+            <h1>월하소환</h1>
+            <i aria-hidden="true"
+              ><svg viewBox="0 0 20 34">
+                <path d="M3 15Q6 11 5 3h10v12l-3-1M5 7h10M5 10h10M3 21h14M6 26l4-3 4 3-4 5zM10 18v5" /></svg
+            ></i>
+          </div>
+          <div class="filigree"><b></b></div>
+        </div>
+        <button id="lift" aria-label="소원등 띄우기"></button>
+        <div class="prompt">
+          <svg viewBox="0 0 36 28">
+            <path d="M4 22 18 12 32 22 18 16Z" fill="currentColor" opacity=".6" />
+            <path d="M2 15 18 3 34 15 18 8Z" fill="currentColor" />
+          </svg>
+          <p>소원등을 위로 밀어 올리세요</p>
+        </div>
+        <div class="actions" role="group" aria-label="소환 횟수">
+          <button id="one" aria-pressed="true">
+            <svg><use href="#lamp" /></svg>1회 소환
+          </button>
+          <button id="ten" aria-pressed="false">
+            <svg><use href="#lamps" /></svg>10회 소환
+          </button>
+        </div>
+      </section>
+      <section id="play" hidden>
+        <nav>
+          <span id="count"></span>
+          <div>
+            <button id="playSound" aria-label="소리 켜기">
+              <svg><use href="#mute" /></svg></button
+            ><button id="speed" aria-label="재생 속도">×1</button
+            ><button id="skip">
+              건너뛰기 <svg><use href="#skipmark" /></svg>
+            </button>
+          </div>
+        </nav>
+      </section>
+      <section id="caption" hidden>
+        <div id="rank"></div>
+        <p id="epithet"></p>
+        <h2 id="heroName"></h2>
+        <p id="quote"></p>
+      </section>
+      <section id="result" hidden>
+        <div id="many" hidden>
+          <h2>소환 결과</h2>
+          <div class="filigree"><b></b></div>
+          <div id="results" class="grid"></div>
+        </div>
+        <div class="actions">
+          <button id="return">돌아가기</button><button id="again" class="gold">다시 소환</button>
+        </div>
+      </section>
+      <section id="inspect" hidden>
+        <nav><button id="back">〈 목록으로</button></nav>
+        <div class="actions"><button id="replay" class="gold">등장 연출 보기</button></div>
+      </section>
+      <dialog id="sheet">
+        <button id="close" class="round" aria-label="닫기">
+          <svg><use href="#xmark" /></svg>
+        </button>
+        <h2 id="sheetTitle"></h2>
+        <div class="filigree"><b></b></div>
+        <div id="roster" class="grid"></div>
+        <article id="guide">
+          <h3>달에 띄우는 소원등</h3>
+          <p>
+            1회 또는 10회를 고른 뒤, 소원등을 달을 향해 밀어 올려요. 등을 가볍게 누르거나 Enter 키를 눌러도
+            돼요.
+          </p>
+          <h3>기본 소환 확률</h3>
+          <div class="rates">
+            <div>★★★<strong>94.3%</strong></div>
+            <div>★★★★<strong>5.1%</strong></div>
+            <div>★★★★★<strong>0.6%</strong></div>
+          </div>
+          <p>
+            같은 등급의 영령은 확률이 같아요. 74번째부터 5성 확률이 매회 6%p씩 오르고, 90번째에는 반드시
+            등장해요. 5성이 나오면 처음부터 다시 세요.
+          </p>
+          <p>
+            9회 연속 3성이 나오면 다음은 4성 이상이에요. 이때도 5성 확률은 그대로예요. 1회와 10회는 횟수를
+            공유해요.
+          </p>
+          <div id="pity"></div>
+        </article>
+      </dialog>
+      <section id="verification" hidden></section>
+    </main>
+    <script src="engine.js"></script>
+    <script src="landscape.js"></script>
+    <script src="spirits.js"></script>
+    <script src="ritual.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

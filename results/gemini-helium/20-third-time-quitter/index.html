@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>네 번째 밤 — 오늘 밤, 한 줄만 고쳐보는 코딩 책상</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161412'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23d88d51'/%3E%3Ccircle cx='19.5' cy='13.5' r='6.5' fill='%23161412'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top calm bar -->
+    <header class="topbar" aria-label="상단 탐색">
+      <div class="topbar-brand">
+        <button type="button" class="brand-button" id="brandResetBtn" title="네 번째 밤 처음으로 이동">
+          <span class="brand-moon" aria-hidden="true"></span>
+          <span class="brand-title">네 번째 밤</span>
+        </button>
+        <span class="brand-note">설치 없음 · 로그인 없음 · 내일 숙제 없음</span>
+      </div>
+
+      <nav class="step-nav" id="stepNav" aria-label="오늘 밤의 순서">
+        <!-- Populated by app.js -->
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="ghost-btn" id="glossaryBtn" aria-expanded="false" aria-controls="glossaryDrawer">
+          용어 쪽지
+        </button>
+        <button type="button" class="ghost-btn" id="themeBtn" aria-label="화면 밝기 전환" title="어두운 책상 / 밝은 종이">
+          밝은 종이
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode banner for Free Workbench -->
+    <div class="workbench-strip" id="workbenchStrip" hidden>
+      <div class="workbench-tabs" id="workbenchTabs" role="tablist" aria-label="작은 도구 고르기">
+        <!-- Populated by app.js -->
+      </div>
+      <div class="workbench-strip-actions">
+        <button type="button" class="ghost-btn small" id="workbenchDownloadBtn">내 HTML 파일로 저장</button>
+      </div>
+    </div>
+
+    <!-- Mobile view switcher -->
+    <div class="mobile-switch" role="tablist" aria-label="보기 전환">
+      <button type="button" class="mobile-tab is-active" data-mobile-view="code" role="tab" aria-selected="true">
+        안내 · 코드
+      </button>
+      <button type="button" class="mobile-tab" data-mobile-view="preview" role="tab" aria-selected="false">
+        실제 화면 <span class="mobile-dot" id="mobilePreviewDot" hidden></span>
+      </button>
+    </div>
+
+    <!-- Main Split Desk -->
+    <main class="desk" id="desk" data-mobile-view="code">
+      <!-- Left pane: gentle note + live code editor + error translator -->
+      <section class="pane pane-left" aria-label="설명과 코드 편집기">
+        <!-- Compact step card -->
+        <article class="lesson-card" id="lessonCard">
+          <div class="lesson-meta">
+            <span class="lesson-kicker" id="lessonKicker">1 / 5 · 값과 이름표</span>
+            <span class="lesson-time" id="lessonTime">약 2분</span>
+          </div>
+          <h1 class="lesson-title" id="lessonTitle">한 줄만 바꿔보기</h1>
+          <p class="lesson-body" id="lessonBody"></p>
+
+          <!-- Optional starter/suggestion chips -->
+          <div class="chip-row" id="suggestionRow" hidden></div>
+
+          <!-- Mission checks -->
+          <ul class="mission-list" id="missionList" aria-label="오늘의 작은 확인"></ul>
+
+          <!-- Gentle helper actions inside lesson -->
+          <div class="lesson-actions" id="lessonActions">
+            <button type="button" class="subtle-action" id="breakDemoBtn" hidden>일부러 한 줄 고장 내보기</button>
+            <button type="button" class="subtle-action" id="hintBtn">힌트 보기</button>
+            <button type="button" class="subtle-action" id="resetStepBtn">이 단계 처음 코드로</button>
+            <button type="button" class="subtle-action" id="prevStepBtn">이전</button>
+            <button type="button" class="primary-action" id="nextStepBtn">다음으로 →</button>
+          </div>
+
+          <div class="hint-box" id="hintBox" hidden></div>
+        </article>
+
+        <!-- Step 5 Export / Receipt Panel (only shown in step 5, right under lesson card so primary action sits above the fold) -->
+        <section class="export-card" id="exportCard" hidden>
+          <div class="export-card-head">
+            <div>
+              <h2 class="export-title">오늘 밤 만든 걸 내 컴퓨터로 가져가기</h2>
+              <p class="export-desc">
+                버튼을 누르면 지금 오른쪽에서 돌아가는 도구가 <strong>진짜 혼자 열리는 HTML 파일 한 장</strong>으로 저장돼요. 내일 이 사이트를 안 열어도 그 파일만 더블클릭하면 그대로 쓸 수 있어요.
+              </p>
+            </div>
+          </div>
+          <div class="export-buttons">
+            <button type="button" class="primary-action large" id="downloadHtmlBtn">
+              내 도구 파일(.html) 내려받기
+            </button>
+            <button type="button" class="ghost-btn" id="inspectFullCodeBtn">
+              전체 HTML 코드 열어보기
+            </button>
+          </div>
+          <div class="export-receipt" id="exportReceipt"></div>
+          <div class="export-next">
+            <p class="export-next-note">오늘은 여기까지만 닫아도 충분해요. 아직 손이 심심하다면 다른 작은 도구도 열려 있어요.</p>
+            <div class="export-next-links">
+              <button type="button" class="ghost-btn small" data-open-tool="receipt">오늘의 영수증 고쳐보기</button>
+              <button type="button" class="ghost-btn small" data-open-tool="picker">오늘 밤 뽑기판 고쳐보기</button>
+              <button type="button" class="ghost-btn small" data-open-tool="rawhtml">HTML 뼈대부터 열어보기</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Real code editor -->
+        <section class="editor-shell" aria-label="자바스크립트 코드 편집기">
+          <div class="editor-header">
+            <div class="editor-file">
+              <span class="editor-lang-badge" id="editorLangBadge">JS</span>
+              <span class="editor-filename" id="editorFilename">my-counter.js</span>
+              <span class="editor-status" id="editorStatus" aria-live="polite">잘 돌아가고 있어요</span>
+            </div>
+            <div class="editor-controls">
+              <button type="button" class="editor-btn" id="undoGoodBtn" title="에러가 없던 직전 코드로 되돌립니다" hidden>
+                잘 되던 코드로
+              </button>
+              <button type="button" class="editor-btn" id="runBtn" title="실행 (Ctrl+Enter 또는 Cmd+Enter)">
+                실행 <kbd>⌘↵</kbd>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-surface" id="editorSurface">
+            <div class="editor-gutter" id="editorGutter" aria-hidden="true"></div>
+            <div class="editor-input-wrap">
+              <div class="editor-active-line" id="editorActiveLine" aria-hidden="true"></div>
+              <div class="editor-error-line" id="editorErrorLine" aria-hidden="true" hidden></div>
+              <textarea
+                id="codeEditor"
+                class="code-textarea"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+                wrap="off"
+                aria-label="편집 가능한 코드"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Active line live explanation -->
+          <div class="line-inspector" id="lineInspector" aria-live="polite">
+            <span class="line-inspector-num" id="lineInspectorNum">1번 줄</span>
+            <span class="line-inspector-text" id="lineInspectorText">줄을 눌러 보면 화면의 어디를 바꾸는지 알려드려요.</span>
+          </div>
+
+          <!-- Kind Korean error translator -->
+          <div class="error-card" id="errorCard" role="alert" hidden>
+            <div class="error-card-top">
+              <span class="error-badge" id="errorLineBadge">오류</span>
+              <strong class="error-title" id="errorTitle">잠깐 멈췄어요</strong>
+              <button type="button" class="error-recover-btn" id="errorRecoverBtn">잘 되던 코드로 되돌리기</button>
+            </div>
+            <p class="error-explanation" id="errorExplanation"></p>
+            <p class="error-hint" id="errorHint"></p>
+            <details class="error-raw-details">
+              <summary>원래 영문 에러 문장 보기</summary>
+              <code class="error-raw-code" id="errorRawCode"></code>
+            </details>
+          </div>
+        </section>
+      </section>
+
+      <!-- Right pane: live preview + live trace + console -->
+      <section class="pane pane-right" aria-label="실제 실행 화면">
+        <div class="preview-header">
+          <div class="preview-title-wrap">
+            <span class="preview-dot" id="previewStatusDot" aria-hidden="true"></span>
+            <span class="preview-label" id="previewLabel">실제 실행 화면</span>
+            <span class="preview-paused-tag" id="previewPausedTag" hidden>직전 화면 유지 중</span>
+          </div>
+          <div class="preview-actions">
+            <button type="button" class="ghost-btn small" id="previewReloadBtn" title="미리보기 처음 상태로">처음부터</button>
+            <button type="button" class="ghost-btn small" id="consoleToggleBtn" aria-expanded="false" aria-controls="consolePanel">
+              쪽지장 <span class="console-count" id="consoleCount" hidden>0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <iframe
+            id="previewFrameA"
+            class="preview-frame is-active"
+            sandbox="allow-scripts"
+            title="코드 실행 결과 미리보기"
+          ></iframe>
+          <iframe
+            id="previewFrameB"
+            class="preview-frame is-staging"
+            sandbox="allow-scripts"
+            title="코드 실행 준비 중"
+            aria-hidden="true"
+            tabindex="-1"
+          ></iframe>
+        </div>
+
+        <!-- Real execution trace (Step 3 & 4 & Counter/Receipt) -->
+        <section class="trace-panel" id="tracePanel" aria-live="polite" hidden>
+          <div class="trace-head">
+            <span class="trace-title" id="traceTitle">지금 코드가 판단한 기록</span>
+            <span class="trace-sub" id="traceSub"></span>
+          </div>
+          <div class="trace-body" id="traceBody"></div>
+        </section>
+
+        <!-- Collapsible real console log panel -->
+        <section class="console-panel" id="consolePanel" hidden aria-label="console.log 출력">
+          <div class="console-head">
+            <span>쪽지장 (<code>console.log</code>)</span>
+            <button type="button" class="ghost-btn tiny" id="consoleClearBtn">비우기</button>
+          </div>
+          <ul class="console-list" id="consoleList">
+            <li class="console-empty">아직 적은 쪽지가 없어요. 코드에 <code>console.log("안녕")</code>을 써 보면 여기에 보여요.</li>
+          </ul>
+        </section>
+
+        <!-- Quiet bottom footnote on right side -->
+        <footer class="desk-footnote">
+          <span>코드가 틀려도 이 화면은 고장 나지 않고, 밖으로 아무 데이터도 보내지 않아요.</span>
+          <button type="button" class="link-btn" id="clearProgressBtn">내 기록 초기화</button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Glossary Drawer (only the terms that appear in this workspace) -->
+  <aside class="drawer" id="glossaryDrawer" aria-label="용어 쪽지" hidden>
+    <div class="drawer-backdrop" data-close-drawer="glossaryDrawer"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+      <div class="drawer-head">
+        <div>
+          <h2 id="glossaryTitle">용어 쪽지</h2>
+          <p class="drawer-sub">오늘 화면에 나오는 말만 아주 짧게 모았어요.</p>
+        </div>
+        <button type="button" class="ghost-btn small" data-close-drawer="glossaryDrawer">닫기</button>
+      </div>
+      <div class="drawer-body" id="glossaryBody"></div>
+    </div>
+  </aside>
+
+  <!-- Full HTML Inspector Modal -->
+  <aside class="drawer drawer-wide" id="fullCodeDrawer" aria-label="전체 HTML 코드 보기" hidden>
+    <div class="drawer-backdrop" data-close-drawer="fullCodeDrawer"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="fullCodeTitle">
+      <div class="drawer-head">
+        <div>
+          <h2 id="fullCodeTitle">혼자 돌아가는 전체 HTML 파일</h2>
+          <p class="drawer-sub">아까 바꾼 한글 이름과 문장들이 진짜 웹 페이지 안에 이렇게 들어가 있어요.</p>
+        </div>
+        <div class="drawer-head-actions">
+          <button type="button" class="ghost-btn small" id="copyFullCodeBtn">복사하기</button>
+          <button type="button" class="primary-action small" id="drawerDownloadBtn">.html 저장</button>
+          <button type="button" class="ghost-btn small" data-close-drawer="fullCodeDrawer">닫기</button>
+        </div>
+      </div>
+      <div class="fullcode-legend">
+        <span class="legend-chip legend-html">HTML 뼈대</span>
+        <span class="legend-chip legend-css">CSS 모양</span>
+        <span class="legend-chip legend-js">내가 고친 JS 규칙</span>
+      </div>
+      <div class="drawer-body fullcode-body">
+        <pre class="fullcode-pre" id="fullCodePre"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Classic scripts so file:// works with zero CORS restrictions -->
+  <script src="./analyzer.js"></script>
+  <script src="./curriculum.js"></script>
+  <script src="./preview-builder.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

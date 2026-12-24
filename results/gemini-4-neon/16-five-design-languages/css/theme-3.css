@@ -1,0 +1,1170 @@
+/* ==========================================================================
+   THEME 3: ARCHITECTURAL BLUEPRINT DRAFTING SHEET (DWG-03 // CYANOTYPE 1:50)
+   - Deep Prussian cyanotype indigo + hairline coordinate grid + perimeter rulers
+   - Open spatial orthographic drafting plates with corner registration marks
+   - Right-column engineering Specification Sheet & boxed Title Block (표제란)
+   ========================================================================== */
+
+html[data-theme="3"] {
+  --t3-bg: #0A213D;
+  --t3-surface: #0E2B4E;
+  --t3-surface-hi: #143966;
+  --t3-ink: #F0F7FF;
+  --t3-ink-muted: #B9D7F5;
+  --t3-line: rgba(214, 236, 255, 0.55);
+  --t3-line-soft: rgba(214, 236, 255, 0.24);
+  --t3-accent: #FFE07D;
+  --t3-danger-bg: #3D101B;
+  --t3-danger-fg: #FFB8BF;
+  --t3-font-display: 'Space Grotesk', 'IBM Plex Sans KR', sans-serif;
+  --t3-font-body: 'IBM Plex Sans KR', 'Space Grotesk', sans-serif;
+  --t3-font-mono: 'IBM Plex Mono', monospace;
+}
+
+html[data-theme="3"] body {
+  background-color: var(--t3-bg);
+  background-image:
+    linear-gradient(to right, rgba(214, 236, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 236, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(214, 236, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 236, 255, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+  color: var(--t3-ink);
+  font-family: var(--t3-font-body);
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Perimeter Architectural Coordinate Rulers (populated by theme-3-decor.js) */
+html[data-theme="3"] .t3-ruler-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: rgba(8, 25, 48, 0.94);
+  border-bottom: 1px solid var(--t3-line);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  font-family: var(--t3-font-mono);
+  font-size: 10px;
+  color: var(--t3-ink-muted);
+  z-index: 40;
+}
+
+html[data-theme="3"] .t3-ruler-top span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--t3-line-soft);
+}
+
+html[data-theme="3"] .t3-ruler-left {
+  position: fixed;
+  top: 22px;
+  left: 0;
+  bottom: 0;
+  width: 24px;
+  background: rgba(8, 25, 48, 0.94);
+  border-right: 1px solid var(--t3-line);
+  display: grid;
+  grid-template-rows: repeat(10, 1fr);
+  font-family: var(--t3-font-mono);
+  font-size: 10px;
+  color: var(--t3-ink-muted);
+  z-index: 40;
+}
+
+html[data-theme="3"] .t3-ruler-left span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--t3-line-soft);
+}
+
+html[data-theme="3"] .t3-crosshair-x {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 224, 125, 0.24);
+  pointer-events: none;
+}
+
+html[data-theme="3"] .t3-crosshair-y {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 224, 125, 0.24);
+  pointer-events: none;
+}
+
+/* Macro Architectural Sheet Grid: Wide Open Drafting Canvas on Left, Spec + Engineering Title Block on Right */
+html[data-theme="3"] .app-shell {
+  max-width: 2040px;
+  margin: 0 auto;
+  padding: 36px 24px 28px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas:
+    "header header"
+    "main nav"
+    "main spotlight"
+    "footer footer";
+  gap: 20px;
+}
+
+html[data-theme="3"] :focus-visible {
+  outline: 2px solid var(--t3-accent);
+  outline-offset: 3px;
+}
+
+/* 1. DRAFTING SHEET HEADER BAR */
+html[data-theme="3"] .shell-header {
+  grid-area: header;
+  border: 2px solid var(--t3-ink);
+  background: rgba(10, 33, 61, 0.92);
+  padding: 16px 20px;
+  display: grid;
+  gap: 14px;
+  position: relative;
+}
+
+html[data-theme="3"] .shell-header::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--t3-line-soft);
+  pointer-events: none;
+}
+
+html[data-theme="3"] .header-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html[data-theme="3"] .brand-block {
+  display: grid;
+  gap: 4px;
+}
+
+html[data-theme="3"] .brand-edition {
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-accent);
+  letter-spacing: 0.16em;
+}
+
+html[data-theme="3"] .brand-title {
+  font-family: var(--t3-font-display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+html[data-theme="3"] .brand-en {
+  font-family: var(--t3-font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--t3-ink-muted);
+  letter-spacing: 0.2em;
+}
+
+html[data-theme="3"] .brand-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--t3-font-mono);
+  font-size: 11.5px;
+  color: var(--t3-ink-muted);
+}
+
+html[data-theme="3"] .t3-coord-badge {
+  border: 1px solid var(--t3-line);
+  padding: 6px 12px;
+  font-family: var(--t3-font-mono);
+  font-size: 11.5px;
+  color: var(--t3-accent);
+  background: var(--t3-surface);
+}
+
+/* Blueprint Layer Switcher */
+html[data-theme="3"] .theme-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--t3-line-soft);
+  border-bottom: 1px solid var(--t3-line-soft);
+  padding: 10px 0;
+}
+
+html[data-theme="3"] .switcher-label {
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--t3-ink-muted);
+}
+
+html[data-theme="3"] .theme-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-theme="3"] .theme-btn {
+  background: transparent;
+  border: 1px solid var(--t3-line);
+  color: var(--t3-ink);
+  padding: 6px 12px;
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color 220ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 220ms ease;
+}
+
+html[data-theme="3"] .theme-btn:hover {
+  background: var(--t3-surface-hi);
+  border-color: var(--t3-ink);
+}
+
+html[data-theme="3"] .theme-btn[aria-checked="true"] {
+  background: var(--t3-ink);
+  color: var(--t3-bg);
+  border-color: var(--t3-ink);
+  font-weight: 700;
+}
+
+html[data-theme="3"] .theme-num {
+  color: var(--t3-accent);
+}
+html[data-theme="3"] .theme-btn[aria-checked="true"] .theme-num {
+  color: var(--t3-bg);
+}
+
+/* Search & Drafting Filters */
+html[data-theme="3"] .header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+html[data-theme="3"] .search-field {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--t3-ink);
+  background: var(--t3-surface);
+  padding: 5px 10px;
+}
+
+html[data-theme="3"] .search-label {
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-accent);
+  white-space: nowrap;
+}
+
+html[data-theme="3"] .search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--t3-ink);
+  font-family: var(--t3-font-mono);
+  font-size: 13px;
+}
+
+html[data-theme="3"] .search-input::placeholder {
+  color: #9CC0E6;
+}
+
+html[data-theme="3"] .search-input:focus {
+  outline: none;
+}
+
+html[data-theme="3"] .search-clear {
+  background: transparent;
+  border: 1px solid var(--t3-line);
+  color: var(--t3-ink);
+  padding: 1px 7px;
+}
+
+html[data-theme="3"] .filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-theme="3"] .filter-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--t3-line-soft);
+  padding: 3px 8px;
+  font-family: var(--t3-font-mono);
+  font-size: 11.5px;
+}
+
+html[data-theme="3"] .filter-caption {
+  color: var(--t3-ink-muted);
+}
+
+html[data-theme="3"] .filter-select {
+  background: var(--t3-bg);
+  color: var(--t3-ink);
+  border: 1px solid var(--t3-line);
+  padding: 3px 6px;
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+}
+
+html[data-theme="3"] .empty-sim-btn {
+  background: transparent;
+  border: 1px dashed var(--t3-accent);
+  color: var(--t3-accent);
+  padding: 6px 11px;
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+}
+
+html[data-theme="3"] .empty-sim-btn[aria-pressed="true"] {
+  background: var(--t3-accent);
+  color: var(--t3-bg);
+  font-weight: 700;
+}
+
+/* 2. RIGHT ENGINEERING TITLE BLOCK (표제란) NAVIGATION */
+html[data-theme="3"] .shell-nav {
+  grid-area: nav;
+  border: 2px solid var(--t3-ink);
+  background: rgba(14, 43, 78, 0.94);
+  align-self: start;
+  display: grid;
+}
+
+html[data-theme="3"] .shell-nav::before {
+  content: "TITLE BLOCK // SHEET INDEX (표제란)";
+  display: block;
+  padding: 8px 12px;
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: var(--t3-ink);
+  color: var(--t3-bg);
+}
+
+html[data-theme="3"] .nav-list {
+  display: grid;
+}
+
+html[data-theme="3"] .nav-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  text-align: left;
+  background: transparent;
+  color: var(--t3-ink);
+  border: 0;
+  border-bottom: 1px solid var(--t3-line-soft);
+  font-family: var(--t3-font-mono);
+  font-size: 12.5px;
+  transition: background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1), padding-left 200ms ease;
+}
+
+html[data-theme="3"] .nav-item:hover {
+  background: var(--t3-surface-hi);
+  padding-left: 16px;
+}
+
+html[data-theme="3"] .nav-item[aria-current="page"] {
+  background: var(--t3-surface-hi);
+  color: var(--t3-accent);
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--t3-accent);
+}
+
+html[data-theme="3"] .nav-key {
+  font-size: 11px;
+  color: var(--t3-ink-muted);
+  border-right: 1px solid var(--t3-line-soft);
+}
+
+html[data-theme="3"] .nav-count {
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--t3-line);
+}
+
+html[data-theme="3"] .t3-title-block-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 2px solid var(--t3-ink);
+  font-family: var(--t3-font-mono);
+  font-size: 10.5px;
+}
+
+html[data-theme="3"] .t3-title-block-meta div {
+  padding: 7px 10px;
+  border-right: 1px solid var(--t3-line-soft);
+  border-bottom: 1px solid var(--t3-line-soft);
+}
+
+html[data-theme="3"] .t3-title-block-meta span {
+  display: block;
+  color: var(--t3-ink-muted);
+  font-size: 9.5px;
+}
+
+/* 3. RIGHT ORTHOGRAPHIC ELEVATION SPOTLIGHT */
+html[data-theme="3"] .shell-spotlight {
+  grid-area: spotlight;
+  border: 1px solid var(--t3-ink);
+  background: rgba(14, 43, 78, 0.92);
+  padding: 14px;
+  align-self: start;
+}
+
+html[data-theme="3"] .spotlight-inner {
+  display: grid;
+  gap: 10px;
+}
+
+html[data-theme="3"] .spotlight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--t3-line);
+  padding-bottom: 6px;
+  font-family: var(--t3-font-mono);
+  font-size: 11.5px;
+}
+
+html[data-theme="3"] .spotlight-index {
+  color: var(--t3-accent);
+  font-weight: 700;
+}
+html[data-theme="3"] .spotlight-index::before {
+  content: "FIG. ";
+}
+
+html[data-theme="3"] .spotlight-status {
+  border: 1px solid var(--t3-line);
+  padding: 1px 6px;
+  font-size: 10.5px;
+}
+
+html[data-theme="3"] .spotlight-cover-wrap {
+  border: 1px solid var(--t3-ink);
+  padding: 6px;
+  background: var(--t3-bg);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  position: relative;
+}
+
+html[data-theme="3"] .spotlight-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.25) contrast(1.15) brightness(0.95);
+}
+
+html[data-theme="3"] .spotlight-title {
+  font-family: var(--t3-font-display);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+html[data-theme="3"] .spotlight-en {
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-accent);
+  letter-spacing: 0.1em;
+}
+
+html[data-theme="3"] .spotlight-tagline {
+  font-size: 12.5px;
+  color: var(--t3-ink-muted);
+}
+
+html[data-theme="3"] .spotlight-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--t3-line-soft);
+  border-left: 1px solid var(--t3-line-soft);
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+}
+
+html[data-theme="3"] .spotlight-specs div {
+  padding: 6px 8px;
+  border-right: 1px solid var(--t3-line-soft);
+  border-bottom: 1px solid var(--t3-line-soft);
+}
+
+html[data-theme="3"] .spotlight-specs dt {
+  color: var(--t3-ink-muted);
+  font-size: 10px;
+}
+
+html[data-theme="3"] .spotlight-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Blueprint Technical Buttons */
+html[data-theme="3"] .btn-primary,
+html[data-theme="3"] .btn-secondary,
+html[data-theme="3"] .game-action-btn,
+html[data-theme="3"] .game-open-btn,
+html[data-theme="3"] .filter-pill,
+html[data-theme="3"] .chip-btn,
+html[data-theme="3"] .inline-link-btn {
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+  padding: 7px 12px;
+  border: 1px solid var(--t3-ink);
+  transition: background-color 200ms cubic-bezier(0.2, 0.8, 0.2, 1), color 200ms ease;
+}
+
+html[data-theme="3"] .btn-primary,
+html[data-theme="3"] .game-action-btn {
+  background: var(--t3-ink);
+  color: var(--t3-bg);
+  font-weight: 700;
+}
+
+html[data-theme="3"] .btn-primary:hover,
+html[data-theme="3"] .game-action-btn:hover {
+  background: var(--t3-accent);
+  border-color: var(--t3-accent);
+  color: var(--t3-bg);
+}
+
+html[data-theme="3"] .btn-secondary,
+html[data-theme="3"] .game-open-btn,
+html[data-theme="3"] .filter-pill,
+html[data-theme="3"] .chip-btn,
+html[data-theme="3"] .inline-link-btn {
+  background: transparent;
+  color: var(--t3-ink);
+}
+
+html[data-theme="3"] .btn-secondary:hover,
+html[data-theme="3"] .game-open-btn:hover,
+html[data-theme="3"] .filter-pill:hover {
+  background: var(--t3-surface-hi);
+}
+
+html[data-theme="3"] .filter-pill[aria-pressed="true"] {
+  background: var(--t3-accent);
+  color: var(--t3-bg);
+  border-color: var(--t3-accent);
+  font-weight: 700;
+}
+
+/* 4. MAIN DRAFTING SHEET WORKSPACE */
+html[data-theme="3"] .shell-main {
+  grid-area: main;
+  border: 2px solid var(--t3-ink);
+  background: rgba(10, 33, 61, 0.84);
+  padding: 24px;
+  min-width: 0;
+}
+
+html[data-theme="3"] .view-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--t3-ink);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+
+html[data-theme="3"] .view-kicker {
+  display: block;
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-accent);
+  letter-spacing: 0.16em;
+}
+
+html[data-theme="3"] .view-title {
+  font-family: var(--t3-font-display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+html[data-theme="3"] .view-summary {
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+  color: var(--t3-ink-muted);
+  border: 1px dashed var(--t3-line);
+  padding: 4px 10px;
+}
+
+/* LIBRARY: Airy 3-Column Orthographic Schematic Plates with Crop-Mark Brackets & Dimension Callouts */
+html[data-theme="3"] .game-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+html[data-theme="3"] .game-item {
+  border: 1px dashed var(--t3-line);
+  background: rgba(14, 43, 78, 0.78);
+  position: relative;
+  transition: border-color 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 220ms ease;
+}
+
+/* Corner Engineering Registration Marks */
+html[data-theme="3"] .game-item::before,
+html[data-theme="3"] .game-item::after {
+  content: "+";
+  position: absolute;
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--t3-accent);
+  pointer-events: none;
+}
+html[data-theme="3"] .game-item::before { top: -7px; left: -5px; }
+html[data-theme="3"] .game-item::after { bottom: -7px; right: -5px; }
+
+html[data-theme="3"] .game-item:hover,
+html[data-theme="3"] .game-item.is-selected {
+  border-style: solid;
+  border-color: var(--t3-accent);
+  background: var(--t3-surface-hi);
+}
+
+html[data-theme="3"] .game-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+}
+
+html[data-theme="3"] .game-select-btn {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  align-content: start;
+}
+
+html[data-theme="3"] .game-idx {
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-accent);
+  letter-spacing: 0.14em;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--t3-line-soft);
+  padding-bottom: 4px;
+}
+
+html[data-theme="3"] .game-idx::before {
+  content: "DWG PLATE // ";
+}
+
+html[data-theme="3"] .game-cover-box {
+  display: block;
+  border: 1px solid var(--t3-line);
+  padding: 6px;
+  background: var(--t3-bg);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+html[data-theme="3"] .game-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.75) sepia(0.35) hue-rotate(175deg) saturate(1.4) contrast(1.1);
+  transition: filter 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="3"] .game-item:hover .game-cover-img,
+html[data-theme="3"] .game-item.is-selected .game-cover-img {
+  filter: saturate(0.85) contrast(1.06);
+}
+
+html[data-theme="3"] .game-info {
+  display: grid;
+  gap: 5px;
+}
+
+html[data-theme="3"] .game-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-ink-muted);
+}
+
+html[data-theme="3"] .game-status-tag {
+  margin-left: auto;
+  border: 1px solid var(--t3-line);
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+html[data-theme="3"] .game-title {
+  font-family: var(--t3-font-display);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--t3-ink);
+}
+
+html[data-theme="3"] .game-en-title {
+  font-family: var(--t3-font-mono);
+  font-size: 10.5px;
+  color: var(--t3-ink-muted);
+  letter-spacing: 0.08em;
+}
+
+html[data-theme="3"] .game-tagline {
+  display: none;
+}
+
+html[data-theme="3"] .game-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-ink-muted);
+  border-top: 1px dashed var(--t3-line-soft);
+  padding-top: 6px;
+}
+
+html[data-theme="3"] .game-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+/* DETAIL VIEW: Orthographic Elevation Blueprint */
+html[data-theme="3"] .detail-nav-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-theme="3"] .detail-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+}
+
+html[data-theme="3"] .detail-media {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+html[data-theme="3"] .detail-cover-frame {
+  border: 1px solid var(--t3-ink);
+  padding: 10px;
+  background: var(--t3-surface);
+}
+
+html[data-theme="3"] .detail-cover {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--t3-line);
+}
+
+html[data-theme="3"] .detail-cover-caption {
+  margin-top: 8px;
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  color: var(--t3-accent);
+}
+
+html[data-theme="3"] .detail-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+html[data-theme="3"] .action-feedback {
+  border: 1px solid var(--t3-accent);
+  background: var(--t3-surface);
+  color: var(--t3-accent);
+  padding: 8px 12px;
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+}
+
+html[data-theme="3"] .detail-content {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+html[data-theme="3"] .detail-subtitle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+html[data-theme="3"] .detail-en-title {
+  font-family: var(--t3-font-mono);
+  font-size: 14px;
+  color: var(--t3-accent);
+  letter-spacing: 0.14em;
+}
+
+html[data-theme="3"] .status-badge {
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  border: 1px solid var(--t3-ink);
+  padding: 2px 8px;
+}
+
+html[data-theme="3"] .detail-lead {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+html[data-theme="3"] .detail-body {
+  color: var(--t3-ink-muted);
+  line-height: 1.75;
+}
+
+html[data-theme="3"] .detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-theme="3"] .tag-pill {
+  font-family: var(--t3-font-mono);
+  font-size: 11.5px;
+  border: 1px dashed var(--t3-line);
+  padding: 3px 9px;
+}
+
+html[data-theme="3"] .detail-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--t3-ink);
+  border-left: 1px solid var(--t3-ink);
+}
+
+html[data-theme="3"] .metric-box {
+  padding: 10px 12px;
+  border-right: 1px solid var(--t3-line);
+  border-bottom: 1px solid var(--t3-line);
+  font-family: var(--t3-font-mono);
+}
+
+html[data-theme="3"] .metric-box dt {
+  font-size: 10px;
+  color: var(--t3-ink-muted);
+}
+
+html[data-theme="3"] .metric-box dd {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+html[data-theme="3"] .detail-section-block {
+  border: 1px dashed var(--t3-line);
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+html[data-theme="3"] .sub-heading {
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+  color: var(--t3-accent);
+  letter-spacing: 0.12em;
+}
+
+html[data-theme="3"] .progress-track {
+  height: 12px;
+  border: 1px solid var(--t3-ink);
+  background: var(--t3-bg);
+}
+
+html[data-theme="3"] .progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--t3-ink) 0 6px,
+    rgba(240, 247, 255, 0.35) 6px 10px
+  );
+}
+
+html[data-theme="3"] .specs-list,
+html[data-theme="3"] .metric-note,
+html[data-theme="3"] .related-list {
+  font-family: var(--t3-font-mono);
+  font-size: 12px;
+  color: var(--t3-ink-muted);
+}
+html[data-theme="3"] .specs-list { display: grid; gap: 6px; }
+html[data-theme="3"] .specs-list dt { color: var(--t3-ink); font-weight: 700; }
+html[data-theme="3"] .related-item { padding: 6px 0; border-bottom: 1px dashed var(--t3-line-soft); }
+
+/* DOWNLOADS: Engineering Spec Transfer Schedule */
+html[data-theme="3"] .download-global-actions,
+html[data-theme="3"] .pill-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-theme="3"] .download-telemetry {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--t3-ink);
+  margin-bottom: 20px;
+}
+
+html[data-theme="3"] .telemetry-cell {
+  padding: 12px;
+  border-right: 1px solid var(--t3-line-soft);
+  font-family: var(--t3-font-mono);
+}
+html[data-theme="3"] .telemetry-cell:last-child { border-right: 0; }
+html[data-theme="3"] .telemetry-cell-error { background: var(--t3-danger-bg); }
+html[data-theme="3"] .telemetry-label { display: block; font-size: 10.5px; color: var(--t3-ink-muted); }
+html[data-theme="3"] .telemetry-value { font-size: 18px; color: var(--t3-ink); }
+html[data-theme="3"] .telemetry-cell-error .telemetry-value,
+html[data-theme="3"] .telemetry-cell-error .telemetry-label { color: var(--t3-danger-fg); }
+
+html[data-theme="3"] .download-list {
+  display: grid;
+  gap: 14px;
+}
+
+html[data-theme="3"] .download-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid var(--t3-line);
+  background: var(--t3-surface);
+  padding: 14px;
+}
+
+html[data-theme="3"] .download-item[data-dl-state="error"] {
+  background: var(--t3-danger-bg);
+  border-color: var(--t3-danger-fg);
+}
+
+html[data-theme="3"] .dl-thumb {
+  width: 64px;
+  height: 76px;
+  object-fit: cover;
+  border: 1px solid var(--t3-line);
+  filter: grayscale(0.55) contrast(1.1);
+}
+
+html[data-theme="3"] .dl-main { display: grid; gap: 8px; }
+html[data-theme="3"] .dl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+html[data-theme="3"] .dl-state-badge {
+  font-family: var(--t3-font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--t3-ink);
+}
+html[data-theme="3"] .dl-state-badge[data-dl-state="downloading"] { background: var(--t3-ink); color: var(--t3-bg); font-weight: 700; }
+html[data-theme="3"] .dl-state-badge[data-dl-state="paused"] { border-color: var(--t3-accent); color: var(--t3-accent); }
+html[data-theme="3"] .dl-state-badge[data-dl-state="error"] { border-color: var(--t3-danger-fg); color: var(--t3-danger-fg); }
+
+html[data-theme="3"] .dl-pct { margin-left: auto; font-family: var(--t3-font-mono); font-weight: 700; color: var(--t3-accent); }
+html[data-theme="3"] .dl-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--t3-font-mono); font-size: 11.5px; color: var(--t3-ink-muted); }
+html[data-theme="3"] .dl-error-box { border: 1px dashed var(--t3-danger-fg); color: var(--t3-danger-fg); padding: 6px 10px; font-family: var(--t3-font-mono); font-size: 12px; }
+html[data-theme="3"] .dl-actions { display: grid; gap: 6px; }
+
+/* FRIENDS & PATCHES */
+html[data-theme="3"] .friends-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+html[data-theme="3"] .friend-item {
+  border: 1px dashed var(--t3-line);
+  background: var(--t3-surface);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 12px;
+}
+
+html[data-theme="3"] .friend-avatar { width: 46px; height: 46px; border: 1px solid var(--t3-ink); }
+html[data-theme="3"] .friend-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+html[data-theme="3"] .friend-handle,
+html[data-theme="3"] .friend-meta { font-family: var(--t3-font-mono); font-size: 11px; color: var(--t3-ink-muted); }
+html[data-theme="3"] .friend-status-badge { margin-left: auto; font-family: var(--t3-font-mono); font-size: 10.5px; border: 1px solid var(--t3-line); padding: 1px 6px; }
+html[data-theme="3"] .friend-status-badge[data-friend-status="in-game"] { border-color: var(--t3-accent); color: var(--t3-accent); }
+html[data-theme="3"] .friend-activity { font-size: 13px; margin: 4px 0; }
+html[data-theme="3"] .friend-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--t3-line-soft); }
+
+html[data-theme="3"] .patches-list { display: grid; gap: 16px; }
+html[data-theme="3"] .patch-card { border: 1px solid var(--t3-line); background: var(--t3-surface); padding: 16px; display: grid; gap: 10px; }
+html[data-theme="3"] .patch-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--t3-line-soft); padding-bottom: 8px; font-family: var(--t3-font-mono); font-size: 12px; }
+html[data-theme="3"] .patch-badges, html[data-theme="3"] .patch-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+html[data-theme="3"] .patch-version { background: var(--t3-ink); color: var(--t3-bg); padding: 1px 7px; font-weight: 700; }
+html[data-theme="3"] .patch-category { border: 1px solid var(--t3-accent); color: var(--t3-accent); padding: 1px 7px; }
+html[data-theme="3"] .patch-meta { color: var(--t3-ink-muted); }
+html[data-theme="3"] .patch-title { font-family: var(--t3-font-display); font-size: 19px; font-weight: 500; }
+html[data-theme="3"] .patch-summary { color: var(--t3-ink-muted); }
+html[data-theme="3"] .patch-changes { padding-left: 18px; list-style: circle; display: grid; gap: 5px; }
+
+/* EMPTY STATES */
+html[data-theme="3"] .empty-state {
+  border: 2px dashed var(--t3-ink);
+  padding: 44px 24px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  background: var(--t3-surface);
+}
+html[data-theme="3"] .empty-glyph { font-family: var(--t3-font-mono); font-size: 40px; color: var(--t3-accent); }
+html[data-theme="3"] .empty-kicker { font-family: var(--t3-font-mono); font-size: 11.5px; color: var(--t3-ink-muted); letter-spacing: 0.16em; }
+html[data-theme="3"] .empty-title { font-family: var(--t3-font-display); font-size: 24px; font-weight: 500; }
+html[data-theme="3"] .empty-desc { max-width: 520px; color: var(--t3-ink-muted); }
+html[data-theme="3"] .empty-suggestions, html[data-theme="3"] .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* 5. FOOTER REVISION BLOCK */
+html[data-theme="3"] .shell-footer {
+  grid-area: footer;
+  border: 2px solid var(--t3-ink);
+  background: var(--t3-surface);
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--t3-font-mono);
+  font-size: 11.5px;
+}
+
+html[data-theme="3"] .footer-shortcuts { display: flex; flex-wrap: wrap; gap: 12px; color: var(--t3-ink-muted); }
+html[data-theme="3"] kbd { border: 1px solid var(--t3-ink); padding: 1px 5px; color: var(--t3-accent); font-family: var(--t3-font-mono); font-size: 11px; }
+
+/* Theme 3 Signature Transition Overlay (Cyanotype UV Exposure & Plotter Sweep) */
+.t3-plotter-sweep {
+  position: absolute;
+  inset: 0;
+  background: #0A213D;
+  background-image:
+    linear-gradient(to right, rgba(240, 247, 255, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240, 247, 255, 0.25) 1px, transparent 1px);
+  background-size: 48px 48px;
+  display: grid;
+  place-items: center;
+  animation: t3Expose 420ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.t3-plotter-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #FFE07D;
+  box-shadow: 0 0 18px #FFE07D;
+  animation: t3BarMove 400ms linear forwards;
+}
+.t3-plotter-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  color: #F0F7FF;
+  border: 2px solid #F0F7FF;
+  padding: 8px 20px;
+  background: #0A213D;
+  letter-spacing: 0.16em;
+}
+@keyframes t3BarMove {
+  0% { left: 0; }
+  100% { left: 100%; }
+}
+@keyframes t3Expose {
+  0% { opacity: 0.96; }
+  65% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* Responsive Breakpoints: 360px -> 2560px */
+@media (min-width: 1920px) {
+  html[data-theme="3"] .app-shell {
+    max-width: 2400px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  html[data-theme="3"] .game-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1200px) {
+  html[data-theme="3"] .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "nav"
+      "main"
+      "spotlight"
+      "footer";
+  }
+  html[data-theme="3"] .nav-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  html[data-theme="3"] .game-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-theme="3"] .t3-ruler-left { display: none; }
+  html[data-theme="3"] .app-shell { padding: 30px 10px 20px 10px; }
+  html[data-theme="3"] .shell-main { padding: 14px; }
+  html[data-theme="3"] .nav-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-theme="3"] .game-list,
+  html[data-theme="3"] .friends-list,
+  html[data-theme="3"] .detail-layout { grid-template-columns: minmax(0, 1fr); }
+  html[data-theme="3"] .detail-metrics,
+  html[data-theme="3"] .download-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-theme="3"] .download-item { grid-template-columns: minmax(0, 1fr); }
+  html[data-theme="3"] .dl-thumb-wrap { display: none; }
+}

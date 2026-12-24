@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>철갑 전선 · IRON FRONT RTS</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Top Bar -->
+  <header id="hud-top" class="hidden">
+    <div id="top-left"></div>
+    <div id="top-center">00:00</div>
+    <div id="top-right">
+      <span id="mode-badge">대전</span>
+      <button id="btn-fog" class="btn-hud">시야: 전체</button>
+      <button id="btn-autocam" class="btn-hud">자동카메라 ON</button>
+      <button class="btn-hud" data-speed="1">1×</button>
+      <button class="btn-hud" data-speed="2">2×</button>
+      <button class="btn-hud" data-speed="4">4×</button>
+      <button class="btn-hud" data-speed="8">8×</button>
+      <button id="btn-pause" class="btn-hud">⏸</button>
+      <button id="btn-mute" class="btn-hud">🔊</button>
+      <button id="btn-save-top" class="btn-hud">리플레이 저장</button>
+      <button id="btn-load-top" class="btn-hud">불러오기</button>
+      <button id="btn-menu" class="btn-hud">메뉴</button>
+    </div>
+  </header>
+
+  <!-- Control Groups -->
+  <div id="group-bar" class="hidden"></div>
+
+  <!-- Replay Scrubber -->
+  <div id="replay-bar" class="hidden">
+    <button id="replay-play" class="btn-hud">⏸</button>
+    <div class="slider-wrap">
+      <div id="replay-markers"></div>
+      <input id="replay-slider" type="range" min="0" max="100" value="0" />
+    </div>
+    <span id="replay-time">00:00 / 00:00</span>
+    <button id="btn-replay-export" class="btn-hud">내보내기</button>
+    <button id="btn-replay-close" class="btn-hud">닫기</button>
+  </div>
+
+  <!-- Bottom Command Deck -->
+  <footer id="hud-bottom" class="hidden">
+    <div id="minimap-frame">
+      <canvas id="minimap-canvas" width="132" height="132"></canvas>
+    </div>
+    <div id="selection-panel"></div>
+    <div id="command-card"></div>
+  </footer>
+
+  <!-- Stress Telemetry HUD -->
+  <aside id="stress-hud" class="hidden">
+    <button id="btn-stress-restart" class="btn-mini">재시작</button>
+  </aside>
+
+  <!-- Title Overlay -->
+  <section id="title-overlay">
+    <div class="title-card">
+      <div class="title-kicker">DETERMINISTIC 20HZ RTS</div>
+      <h1>철갑 전선</h1>
+      <p class="title-sub">1,000기 실시간 전투 · 고정소수점 결정성 시뮬레이션<br/>자원 2종 · 건물 6종 · 유닛 6종 · 비치팅 적응형 AI</p>
+      <div class="title-opts">
+        <label>시드
+          <input id="seed-input" type="number" value="20261224" />
+        </label>
+        <label>AI 난이도
+          <select id="diff-select">
+            <option value="normal">표준</option>
+            <option value="aggressive">공격적</option>
+          </select>
+        </label>
+      </div>
+      <div class="title-actions">
+        <button id="btn-start-play" class="btn-primary">게임 시작 (vs AI)</button>
+        <div class="title-grid">
+          <button id="btn-start-demo" class="btn-sec">AI 관전 (?demo=1)</button>
+          <button id="btn-start-stress" class="btn-sec">1000기 테스트</button>
+          <button id="btn-start-verify" class="btn-sec">무결성 검증</button>
+          <button id="btn-load-title" class="btn-sec">리플레이 불러오기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verify Suite Overlay -->
+  <section id="verify-overlay" class="hidden">
+    <div class="verify-card">
+      <h2>시뮬레이션 무결성 검증 (?verify=1)</h2>
+      <div id="verify-progress" class="verify-status">대기 중...</div>
+      <table class="verify-table">
+        <thead>
+          <tr>
+            <th style="width:76px;">결과</th>
+            <th style="width:260px;">검사 항목</th>
+            <th>측정값</th>
+            <th style="width:170px;">기대 기준</th>
+          </tr>
+        </thead>
+        <tbody id="verify-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Victory Overlay -->
+  <section id="victory-overlay" class="hidden">
+    <div class="victory-card">
+      <h2 id="victory-title">승리</h2>
+      <p id="victory-sub"></p>
+      <div class="victory-actions">
+        <button id="btn-victory-replay" class="btn-sec">리플레이 보기</button>
+        <button id="btn-victory-save" class="btn-sec">리플레이 저장</button>
+        <button id="btn-victory-menu" class="btn-primary" style="padding:0 18px;height:34px;">메뉴로</button>
+      </div>
+    </div>
+  </section>
+
+  <input id="replay-file-input" type="file" accept=".json,application/json" class="hidden" />
+  <script src="./game.js"></script>
+</body>
+</html>

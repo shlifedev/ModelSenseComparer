@@ -1,0 +1,1 @@
+fn main() { let a = [1, 2, 3, 4]; let r = a.swap_remove(1); print(r); print(a.len()); print(a[1]) }

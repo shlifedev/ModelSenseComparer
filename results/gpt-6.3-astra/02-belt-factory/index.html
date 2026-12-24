@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>Beltforge · 벨트 위의 공장</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="stage" aria-label="공장 건설 지도"></canvas>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 32" width="39" height="36" fill="currentColor">
+          <path d="M1 29V11l11 6v-6l11 6V3h8l3 26H1Z" />
+          <path fill="#171e28" d="M6 21h5v4H6zm9 0h5v4h-5zm9 0h5v4h-5z" />
+          <path d="M22 1h10v3H22z" />
+        </svg>
+        <div>BELT<span>FORGE</span></div>
+      </div>
+      <button id="resources" data-tip="재고 보기 · 벨트와 설비, 창고에 남은 수량"></button>
+      <button id="power" data-tip="전력망 보기">
+        <i data-icon="bolt"></i>
+        <div>
+          <div id="watts"></div>
+          <div class="bar"><div id="usage"></div></div>
+        </div>
+      </button>
+      <div class="controls">
+        <button id="pause" data-tip="일시 정지 · Space"></button
+        ><button id="speed" data-tip="배속 변경">1×</button>
+      </div>
+      <button class="icon" id="sound" data-icon="mute" data-tip="효과음 켜기"></button>
+      <button class="icon" id="help" data-icon="help" data-tip="조작법 · H"></button>
+      <button class="icon" id="menu" data-icon="menu" data-tip="메뉴 · 저장 / 불러오기"></button>
+    </header>
+    <section id="mission" class="panel">
+      <button id="objective">
+        <span data-icon="target"></span><b>현재 목표</b><small id="level"></small><i class="spacer"></i
+        ><i data-icon="chevron"></i>
+      </button>
+      <div id="task"></div>
+    </section>
+    <aside id="overview">
+      <div class="panel" id="map">
+        <canvas id="mini" width="420" height="252"></canvas
+        ><button data-tip="시작 지점 · Home" id="home" data-icon="focus"></button>
+      </div>
+      <button id="overlay" class="panel" data-tip="멈춘 설비와 정체 구간 강조 · B">
+        <i data-icon="pulse"></i>병목 보기<kbd>B</kbd>
+      </button>
+      <div id="legend" class="panel" hidden></div>
+    </aside>
+    <div id="inspector" class="panel" hidden></div>
+    <div id="pauseBadge" class="panel" hidden>일시 정지</div>
+    <div id="stats"></div>
+    <footer>
+      <div id="edit">
+        <div class="panel set">
+          <button id="undo" data-icon="undo" data-tip="실행 취소 · Ctrl Z"></button
+          ><button id="redo" data-icon="redo" data-tip="다시 실행 · Ctrl Y"></button>
+        </div>
+        <div class="panel set">
+          <button id="copy" data-icon="copy" data-tip="영역 복사 · Ctrl C"></button
+          ><button id="paste" data-icon="paste" data-tip="블루프린트 붙여넣기 · Ctrl V"></button>
+        </div>
+      </div>
+      <div id="dock" class="panel"></div>
+      <div id="view" class="panel set">
+        <button id="minus" data-icon="minus" data-tip="축소"></button
+        ><button id="zoom" data-tip="기본 확대율">100%</button
+        ><button id="plus" data-icon="plus" data-tip="확대"></button>
+      </div>
+    </footer>
+    <div id="guide"></div>
+    <div id="toast" class="panel" hidden></div>
+    <div id="tooltip" class="panel" hidden></div>
+    <div id="shade" hidden><section id="modal" class="panel"></section></div>
+    <script src="sim.js"></script>
+    <script src="factory.js"></script>
+    <script src="art.js"></script>
+    <script src="render.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

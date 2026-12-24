@@ -1,0 +1,5152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>빛이 새는 던전 — Radiance Cascades 2D GI</title>
+  <style>:root {
+  --bg: #07080b;
+  --panel: rgba(11, 13, 19, 0.82);
+  --panel-solid: #0f1219;
+  --border: rgba(255, 224, 178, 0.14);
+  --border-strong: rgba(255, 200, 128, 0.34);
+  --text: #ece6dc;
+  --muted: #9b958b;
+  --accent: #f4a74b;
+  --accent-dim: rgba(244, 167, 75, 0.18);
+  --good: #5de0a0;
+  --bad: #ff6b6b;
+  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #0e1017 0%, #050608 100%);
+}
+
+#canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#gl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100vw;
+  max-height: 100vh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+  cursor: crosshair;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+}
+
+#overlay-canvas {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  margin: auto;
+}
+
+/* Title screen */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 42%, rgba(28, 18, 9, 0.56) 0%, rgba(5, 6, 9, 0.88) 72%);
+  backdrop-filter: blur(4px);
+  z-index: 40;
+  transition: opacity 0.35s ease;
+}
+
+.title-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title-card {
+  width: min(560px, 92vw);
+  padding: 40px 36px 32px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background: rgba(10, 11, 16, 0.82);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 224, 178, 0.12);
+  text-align: center;
+}
+
+.title-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+  font-family: var(--mono);
+}
+
+.title-card h1 {
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #fff4df 0%, #f4a74b 92%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 12px;
+}
+
+.title-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.title-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 224, 178, 0.3);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #f7b863 0%, #df8a28 100%);
+  color: #161006;
+  border-color: rgba(255, 232, 180, 0.6);
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: #ffd89b;
+}
+
+.btn.danger {
+  border-color: rgba(255, 107, 107, 0.35);
+  color: #ff9c9c;
+}
+
+.btn.small {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+/* HUD top bar */
+.hud-top {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 20;
+  flex-wrap: wrap;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 8px;
+  backdrop-filter: blur(8px);
+}
+
+.room-badge {
+  font-weight: 700;
+  font-size: 13px;
+  color: #ffe2b3;
+  padding: 0 6px;
+}
+
+.room-goal {
+  font-size: 12px;
+  color: var(--muted);
+  padding-right: 6px;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #cfc8bc;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.stat-pill strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Bottom bar / hints & sensors */
+.hud-bottom {
+  position: fixed;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hud-hint {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #d6cfc3;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.hud-hint kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  margin: 0 2px;
+}
+
+/* Sandbox panel */
+.side-panel {
+  position: fixed;
+  top: 56px;
+  left: 12px;
+  width: 224px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  backdrop-filter: blur(10px);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-size: 12px;
+}
+
+.side-panel.right {
+  left: auto;
+  right: 12px;
+  width: 272px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 5px;
+}
+
+.panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.panel-label {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.swatch:hover {
+  transform: scale(1.1);
+}
+
+.swatch.active {
+  border-color: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* Metrics readout */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.metric-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+
+.metric-box .k {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.metric-box .v {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff3da;
+  margin-top: 2px;
+}
+
+.compare-labels {
+  position: fixed;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 24px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid var(--border);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-family: var(--mono);
+  z-index: 22;
+  pointer-events: none;
+}
+
+/* Verify modal table */
+.verify-panel {
+  position: fixed;
+  top: 56px;
+  right: 12px;
+  width: min(500px, calc(100vw - 24px));
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  background: rgba(9, 11, 16, 0.92);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 16px 18px;
+  backdrop-filter: blur(12px);
+  z-index: 35;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+}
+
+.verify-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.verify-header h2 {
+  font-size: 15px;
+  color: #ffe3b0;
+}
+
+.verify-status {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.verify-status.pass {
+  background: rgba(93, 224, 160, 0.16);
+  color: var(--good);
+  border: 1px solid rgba(93, 224, 160, 0.4);
+}
+
+.verify-status.fail {
+  background: rgba(255, 107, 107, 0.16);
+  color: var(--bad);
+  border: 1px solid rgba(255, 107, 107, 0.4);
+}
+
+.verify-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.verify-table th, .verify-table td {
+  text-align: left;
+  padding: 7px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: top;
+}
+
+.verify-table th {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.verify-table td.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.badge-pass {
+  color: var(--good);
+  font-weight: 700;
+  font-family: var(--mono);
+}
+
+.badge-fail {
+  color: var(--bad);
+  font-weight: 700;
+  font-family: var(--mono);
+}
+
+.verify-scenes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.victory-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 7, 11, 0.72);
+  backdrop-filter: blur(5px);
+  z-index: 45;
+}
+
+.room-banner {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 12, 18, 0.85);
+  border: 1px solid var(--border-strong);
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffe3b3;
+  letter-spacing: 0.02em;
+  z-index: 24;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.room-banner.show {
+  opacity: 1;
+}
+
+.held-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.held-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.bot-badge {
+  background: rgba(110, 181, 255, 0.18);
+  border: 1px solid rgba(110, 181, 255, 0.5);
+  color: #9ed0ff;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.error-box {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0b0e;
+  color: #ff9f9f;
+  padding: 24px;
+  text-align: center;
+  z-index: 99;
+}
+</style>
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-wrap">
+      <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+    </div>
+
+    <div class="hud-top">
+      <div class="hud-group" id="hud-left">
+        <span class="room-badge" id="room-badge">방 1 / 5</span>
+        <span class="bot-badge hidden" id="bot-badge">BOT DEMO</span>
+        <span class="room-goal" id="room-goal">붉은 화로를 문 앞 수정에 가까이 놓아 문을 여세요</span>
+        <span class="held-indicator hidden" id="held-indicator">
+          <span class="held-dot" id="held-dot"></span>
+          <span id="held-text">등불</span>
+        </span>
+      </div>
+      <div class="hud-group" id="hud-right">
+        <span class="stat-pill"><strong id="stat-fps">--</strong> FPS</span>
+        <span class="stat-pill"><strong id="stat-ms">--</strong> ms</span>
+        <span class="stat-pill">광원 <strong id="stat-lights">0</strong></span>
+        <button class="btn small" id="btn-mode-game">게임</button>
+        <button class="btn small" id="btn-mode-sandbox">샌드박스</button>
+        <button class="btn small" id="btn-mode-demo">봇 데모</button>
+        <button class="btn small" id="btn-compare">정답 비교</button>
+        <button class="btn small" id="btn-debug">캐스케이드</button>
+        <button class="btn small" id="btn-verify">검증</button>
+        <button class="btn small" id="btn-mute">🔊</button>
+      </div>
+    </div>
+
+    <div class="room-banner" id="room-banner"></div>
+
+    <!-- Sandbox controls -->
+    <aside class="side-panel hidden" id="sandbox-panel">
+      <div class="panel-title">예시 장면</div>
+      <div class="panel-row" id="preset-buttons"></div>
+
+      <div class="panel-title">그리기 도구</div>
+      <div class="panel-row">
+        <button class="btn small active" data-tool="wall">벽 (반사색)</button>
+        <button class="btn small" data-tool="light">광원</button>
+        <button class="btn small" data-tool="erase">지우기</button>
+      </div>
+
+      <div class="panel-label"><span>벽 반사색 / 광원 색</span><span id="color-label">#f06850</span></div>
+      <div class="panel-row" id="color-swatches"></div>
+
+      <div class="panel-label"><span>굵기 / 반지름</span><span id="brush-size-val">14</span></div>
+      <input type="range" id="brush-size" min="3" max="36" value="14" />
+
+      <div class="panel-label"><span>광원 세기 (HDR)</span><span id="light-power-val">4.0</span></div>
+      <input type="range" id="light-power" min="0.8" max="10.0" step="0.2" value="4.0" />
+
+      <div class="panel-title">반사광 &amp; 스트레스 테스트</div>
+      <div class="panel-label"><span>벽 반사 강도</span><span id="bounce-val">0.78</span></div>
+      <input type="range" id="bounce-slider" min="0.0" max="0.95" step="0.02" value="0.78" />
+
+      <div class="panel-row">
+        <button class="btn small" id="btn-stress-1">광원 1개</button>
+        <button class="btn small" id="btn-stress-1000">광원 1,000개</button>
+        <button class="btn small danger" id="btn-clear-scene">비우기</button>
+      </div>
+    </aside>
+
+    <!-- Compare & Cascade debug controls -->
+    <aside class="side-panel right hidden" id="inspector-panel">
+      <div class="panel-title">보기 모드</div>
+      <div class="panel-row">
+        <button class="btn small active" data-view="final">최종</button>
+        <button class="btn small" data-view="split">나란히</button>
+        <button class="btn small" data-view="diff">차이 ×4</button>
+        <button class="btn small" data-view="reference">기준(GT)</button>
+        <button class="btn small" data-view="cascade">캐스케이드</button>
+      </div>
+
+      <div id="compare-section">
+        <div class="panel-label"><span>기준 광선 수</span><span id="ref-rays-val">256</span></div>
+        <input type="range" id="ref-rays-slider" min="64" max="512" step="64" value="256" />
+        <div class="panel-row" style="margin-top:4px;">
+          <button class="btn small" id="btn-recompute-gt">기준 화면 재계산</button>
+        </div>
+        <div class="metrics-grid" style="margin-top:8px;">
+          <div class="metric-box"><div class="k">MAE</div><div class="v" id="m-mae">--</div></div>
+          <div class="metric-box"><div class="k">RMSE</div><div class="v" id="m-rmse">--</div></div>
+          <div class="metric-box"><div class="k">PSNR</div><div class="v" id="m-psnr">--</div></div>
+          <div class="metric-box"><div class="k">최대 오차</div><div class="v" id="m-max">--</div></div>
+        </div>
+      </div>
+
+      <div id="cascade-section" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="panel-label"><span>캐스케이드 단계</span><span id="cascade-info">L0</span></div>
+        <div class="panel-row" id="cascade-buttons"></div>
+        <div class="panel-row">
+          <button class="btn small active" data-cmode="0">통합 조도</button>
+          <button class="btn small" data-cmode="1">방향 타일</button>
+          <button class="btn small" data-cmode="2">거리장 SDF</button>
+          <button class="btn small" data-cmode="3">벽/반사색</button>
+          <button class="btn small" data-cmode="4">발광 입력</button>
+        </div>
+        <div class="panel-label" id="cascade-detail" style="font-family:var(--mono);font-size:10px;line-height:1.45;"></div>
+      </div>
+    </aside>
+
+    <div class="compare-labels hidden" id="compare-labels">
+      <span id="compare-left-label">Radiance Cascades</span>
+      <span>|</span>
+      <span id="compare-right-label">기준 화면 (256 rays)</span>
+    </div>
+
+    <!-- Verify results panel -->
+    <section class="verify-panel hidden" id="verify-panel">
+      <div class="verify-header">
+        <h2>자동 검증 (?verify=1)</h2>
+        <span class="verify-status" id="verify-overall">측정 중...</span>
+      </div>
+      <div id="verify-summary" style="font-size:12px;color:var(--muted);">정해진 장면 3개와 밀실, 1 vs 1,000 광원, 판정 일관성을 검사하는 중입니다...</div>
+      <table class="verify-table">
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>결과</th>
+            <th>측정값</th>
+            <th>기준</th>
+          </tr>
+        </thead>
+        <tbody id="verify-tbody"></tbody>
+      </table>
+      <div class="verify-scenes" id="verify-scene-btns"></div>
+      <div class="panel-row" style="margin-top:10px;justify-content:flex-end;">
+        <button class="btn small" id="btn-rerun-verify">다시 실행</button>
+        <button class="btn small" id="btn-close-verify">닫기</button>
+      </div>
+    </section>
+
+    <div class="hud-bottom">
+      <div class="hud-hint" id="hud-hint">
+        <kbd>WASD</kbd>/<kbd>화살표</kbd> 이동 · <kbd>E</kbd>/<kbd>Space</kbd> 등불 들기/놓기 · <kbd>R</kbd> 방 재시작 · <kbd>M</kbd> 소리
+      </div>
+      <div class="hud-hint hidden" id="sensor-readout" style="font-family:var(--mono);font-size:11px;"></div>
+    </div>
+
+    <!-- Title screen -->
+    <div class="title-screen" id="title-screen">
+      <div class="title-card">
+        <div class="title-eyebrow">WebGL2 · Radiance Cascades 2D GI</div>
+        <h1>빛이 새는 던전</h1>
+        <p>
+          매 프레임 GPU 거리장(JFA)과 라디언스 캐스케이드(Bilinear Fix + 벽 색 반사광)로<br />
+          노이즈 없는 간접광과 부드러운 그림자를 그립니다.<br />
+          그 빛이 곧 규칙이 되는 5개의 던전 방을 통과하세요.
+        </p>
+        <div class="title-actions">
+          <button class="btn primary" id="btn-start-game">던전 시작</button>
+          <button class="btn" id="btn-start-sandbox">놀이터 (?sandbox=1)</button>
+          <button class="btn" id="btn-start-demo">봇 데모 (?demo=1)</button>
+          <button class="btn" id="btn-start-verify">검증 (?verify=1)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory screen -->
+    <div class="victory-overlay hidden" id="victory-overlay">
+      <div class="title-card">
+        <div class="title-eyebrow">Dungeon Cleared</div>
+        <h1>빛의 제단 해방</h1>
+        <p id="victory-stats">5개 방을 모두 통과했습니다.</p>
+        <div class="title-actions">
+          <button class="btn primary" id="btn-replay">다시 플레이</button>
+          <button class="btn" id="btn-victory-sandbox">샌드박스 열기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-box hidden" id="webgl-error"></div>
+  </div>
+  <script>(function(){
+'use strict';
+// === shaders.js ===
+// All WebGL2 GLSL 300 es shaders for Radiance Cascades 2D GI,
+// JFA SDF, multi-bounce color bleeding, brute-force reference,
+// cascade debug viewer, composite tonemap, and zero-stall sensor readback.
+
+const Shaders = (() => {
+  const FULLSCREEN_VS = `#version 300 es
+precision highp float;
+out vec2 vUv;
+void main() {
+  vec2 pos = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  vUv = pos;
+  gl_Position = vec4(pos * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+  // Instanced primitive rasterizer for walls and emissive lights/strokes.
+  // Instance attributes:
+  //   aP0   (vec2): start point (or center for circle) in RC/world coords
+  //   aP1   (vec2): end point (or (radius, 0) for circle; half-size for box)
+  //   aColor(vec4): rgb color (albedo or HDR radiance), a = shape type:
+  //                 0 = capsule/segment, 1 = disk/circle, 2 = rounded/AA box (center p0, half-size p1)
+  //   aMeta (vec2): x = radius/thickness (capsule) or softness/edge, y = extra (glow falloff power or 0=flat)
+  const SHAPE_VS = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aCorner; // [-1, 1] quad
+layout(location = 1) in vec4 aGeom;   // p0.xy, p1.xy
+layout(location = 2) in vec4 aColor;  // rgb, shapeType
+layout(location = 3) in vec2 aMeta;   // radius, softness
+
+uniform vec2 uWorldSize;
+
+out vec2 vWorldPos;
+flat out vec4 vGeom;
+flat out vec4 vColor;
+flat out vec2 vMeta;
+
+void main() {
+  vec2 p0 = aGeom.xy;
+  vec2 p1 = aGeom.zw;
+  float shape = aColor.a;
+  float pad = aMeta.x + 2.0;
+  vec2 bmin, bmax;
+  if (shape < 0.5) {
+    // Capsule segment from p0 to p1 with radius aMeta.x
+    bmin = min(p0, p1) - pad;
+    bmax = max(p0, p1) + pad;
+  } else if (shape < 1.5) {
+    // Disk centered at p0 with radius aMeta.x (aGeom.z optional ry)
+    float r = aMeta.x + 2.0;
+    bmin = p0 - r;
+    bmax = p0 + r;
+  } else {
+    // Axis-aligned box centered at p0 with half-size p1
+    bmin = p0 - p1 - 2.0;
+    bmax = p0 + p1 + 2.0;
+  }
+  vec2 wp = mix(bmin, bmax, aCorner * 0.5 + 0.5);
+  vWorldPos = wp;
+  vGeom = aGeom;
+  vColor = aColor;
+  vMeta = aMeta;
+  vec2 ndc = (wp / uWorldSize) * 2.0 - 1.0;
+  gl_Position = vec4(ndc, 0.0, 1.0);
+}`;
+
+  const SHAPE_FS = `#version 300 es
+precision highp float;
+in vec2 vWorldPos;
+flat in vec4 vGeom;
+flat in vec4 vColor;
+flat in vec2 vMeta;
+
+uniform int uIsEmitter;
+uniform float uAaWidth;
+out vec4 fragColor;
+
+float sdSegment(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+float sdBox(vec2 p, vec2 c, vec2 b) {
+  vec2 q = abs(p - c) - b;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+}
+
+void main() {
+  float shape = vColor.a;
+  float d;
+  if (shape < 0.5) {
+    d = sdSegment(vWorldPos, vGeom.xy, vGeom.zw) - vMeta.x;
+  } else if (shape < 1.5) {
+    d = length(vWorldPos - vGeom.xy) - vMeta.x;
+  } else {
+    d = sdBox(vWorldPos, vGeom.xy, vGeom.zw);
+  }
+
+  if (uIsEmitter == 1) {
+    // Hard-edged uniform emitter disk/capsule matching brute-force exactly
+    // Optional gentle core shading if vMeta.y > 0.5
+    if (d > 0.35) discard;
+    float cov = 1.0 - smoothstep(-uAaWidth, uAaWidth, d);
+    if (cov <= 0.01) discard;
+    float radial = 1.0;
+    if (vMeta.y > 0.0 && shape > 0.5 && shape < 1.5) {
+      float rn = clamp(length(vWorldPos - vGeom.xy) / max(vMeta.x, 1.0), 0.0, 1.0);
+      radial = mix(1.0, 0.72, rn * rn * vMeta.y);
+    }
+    fragColor = vec4(vColor.rgb * cov * radial, cov);
+  } else {
+    // Solid wall with crisp coverage (no gaps in thin walls)
+    if (d > 0.45) discard;
+    // Slight procedural stone micro-variation in albedo so bounce light feels organic
+    float h = sin(vWorldPos.x * 0.19) * cos(vWorldPos.y * 0.23) * 0.04;
+    vec3 albedo = clamp(vColor.rgb * (1.0 + h), vec3(0.0), vec3(0.88));
+    // Clamp alpha hard to 1.0 inside walls so JFA/raymarch never leaks
+    float cov = d <= 0.2 ? 1.0 : (1.0 - smoothstep(0.2, 0.45, d));
+    if (cov < 0.5) discard;
+    fragColor = vec4(albedo, 1.0);
+  }
+}`;
+
+  // Seed JFA texture with integer pixel coords of every wall and emitter pixel (RG16UI).
+  // Empty pixels get (65535, 65535). Exact integer coords + half bandwidth vs RG32F!
+  const JFA_SEED_FS = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uWallTex;
+uniform sampler2D uEmitTex;
+uniform ivec2 uSize;
+out uvec2 fragColor;
+
+void main() {
+  ivec2 px = ivec2(gl_FragCoord.xy);
+  float w = texelFetch(uWallTex, px, 0).a;
+  float e = texelFetch(uEmitTex, px, 0).a;
+  if (w > 0.5 || e > 0.15) {
+    fragColor = uvec2(px);
+  } else {
+    fragColor = uvec2(65535u, 65535u);
+  }
+}`;
+
+  // Jump Flooding step (RG16UI integer coordinates)
+  const JFA_STEP_FS = `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp usampler2D uJfaTex;
+uniform ivec2 uSize;
+uniform int uStep;
+out uvec2 fragColor;
+
+void main() {
+  ivec2 px = ivec2(gl_FragCoord.xy);
+  ivec2 bestSeed = ivec2(texelFetch(uJfaTex, px, 0).xy);
+  int bestDistSq = 2000000000;
+  if (bestSeed.x != 65535) {
+    ivec2 diff = px - bestSeed;
+    bestDistSq = diff.x * diff.x + diff.y * diff.y;
+  }
+
+  for (int dy = -1; dy <= 1; dy++) {
+    for (int dx = -1; dx <= 1; dx++) {
+      if (dx == 0 && dy == 0) continue;
+      ivec2 np = px + ivec2(dx, dy) * uStep;
+      if (np.x < 0 || np.y < 0 || np.x >= uSize.x || np.y >= uSize.y) continue;
+      ivec2 seed = ivec2(texelFetch(uJfaTex, np, 0).xy);
+      if (seed.x != 65535) {
+        ivec2 diff = px - seed;
+        int dSq = diff.x * diff.x + diff.y * diff.y;
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq;
+          bestSeed = seed;
+        }
+      }
+    }
+  }
+  fragColor = uvec2(bestSeed);
+}`;
+
+  // Convert nearest integer seed coordinate to Euclidean SDF distance + packed flags:
+  //   r = Euclidean distance to nearest wall or emitter
+  //   g = wall mask (1.0 if solid wall, else 0.0)
+  //   b = emitter mask (1.0 if emitter, else 0.0)
+  // Packing all 3 cuts raymarch texture fetches by 3x inside traceSegment!
+  const SDF_FS = `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp usampler2D uJfaTex;
+uniform sampler2D uWallTex;
+uniform sampler2D uEmitTex;
+out vec4 fragColor;
+
+void main() {
+  ivec2 px = ivec2(gl_FragCoord.xy);
+  uvec2 seed = texelFetch(uJfaTex, px, 0).xy;
+  float dist = 4096.0;
+  if (seed.x != 65535u) {
+    vec2 diff = vec2(px) - vec2(seed);
+    dist = length(diff);
+  }
+  float wm = texelFetch(uWallTex, px, 0).a > 0.5 ? 1.0 : 0.0;
+  float em = texelFetch(uEmitTex, px, 0).a > 0.15 ? 1.0 : 0.0;
+  fragColor = vec4(dist, wm, em, 1.0);
+}`;
+
+  // Common SDF raymarching helper shared between Radiance Cascades and Brute-Force Reference.
+  // Conservative stepping guarantees rays never tunnel through 1px-2px walls or miss small emitters.
+  const RAYMARCH_COMMON = `
+const float PI = 3.14159265359;
+const float TWO_PI = 6.28318530718;
+
+uniform sampler2D uWallTex;
+uniform sampler2D uEmitTex;
+uniform sampler2D uSdfTex;
+uniform sampler2D uPrevIrrTex;
+uniform vec2 uRcSize;
+uniform float uBounceStrength;
+
+vec3 evalWallBounce(vec2 hitPos, vec2 airPos, vec3 albedo) {
+  if (uBounceStrength <= 0.001) return vec3(0.0);
+  // Sample strictly on the air side facing the incoming ray so thin walls never transmit bounce light.
+  vec2 samplePos = clamp(airPos, vec2(0.5), uRcSize - vec2(0.5));
+  ivec2 sp = clamp(ivec2(samplePos), ivec2(0), ivec2(uRcSize) - 1);
+  // Double-check sample pixel is not inside a wall
+  if (texelFetch(uWallTex, sp, 0).a > 0.5) {
+    return vec3(0.0);
+  }
+  vec3 prev = texelFetch(uPrevIrrTex, sp, 0).rgb;
+  // Soft HDR clamp for rock-solid geometric convergence
+  prev = min(max(prev, vec3(0.0)), vec3(6.0));
+  return albedo * prev * uBounceStrength;
+}
+
+// Trace segment from start to end in RC pixel coordinates.
+// Uses packed sdfTex (r=dist, g=wallMask, b=emitMask) -> 1 fetch per step (3x faster!).
+// Returns vec4(radiance.rgb, missFlag): missFlag = 1.0 if clear, 0.0 if hit wall/emitter/bounds/budget.
+vec4 traceSegment(vec2 start, vec2 end, int maxSteps) {
+  vec2 delta = end - start;
+  float maxDist = length(delta);
+  ivec2 maxPx = ivec2(uRcSize) - 1;
+  if (maxDist < 0.001) {
+    if (start.x < 0.0 || start.y < 0.0 || start.x >= uRcSize.x || start.y >= uRcSize.y) {
+      return vec4(0.0, 0.0, 0.0, 0.0);
+    }
+    ivec2 px = ivec2(start);
+    vec3 sd = texelFetch(uSdfTex, px, 0).rgb;
+    if (sd.g > 0.5) return vec4(0.0, 0.0, 0.0, 0.0);
+    if (sd.b > 0.5) return vec4(texelFetch(uEmitTex, px, 0).rgb, 0.0);
+    return vec4(0.0, 0.0, 0.0, 1.0);
+  }
+
+  vec2 dir = delta / maxDist;
+  vec2 lastAir = start;
+  float t = 0.0;
+
+  for (int i = 0; i < 64; i++) {
+    if (i >= maxSteps) break;
+    vec2 p = start + dir * t;
+    if (p.x < 0.0 || p.y < 0.0 || p.x >= uRcSize.x || p.y >= uRcSize.y) {
+      return vec4(0.0, 0.0, 0.0, 0.0);
+    }
+    ivec2 ip = clamp(ivec2(p), ivec2(0), maxPx);
+    vec3 sd = texelFetch(uSdfTex, ip, 0).rgb;
+    if (sd.g > 0.5) {
+      vec2 airPos = lastAir;
+      ivec2 ap = clamp(ivec2(airPos), ivec2(0), maxPx);
+      if (texelFetch(uSdfTex, ap, 0).g > 0.5) {
+        return vec4(0.0, 0.0, 0.0, 0.0);
+      }
+      if (length(p - airPos) > 1.75) {
+        vec2 cand = p - dir * 1.5;
+        ivec2 cp = clamp(ivec2(cand), ivec2(0), maxPx);
+        if (texelFetch(uSdfTex, cp, 0).g < 0.5) airPos = cand;
+      }
+      vec3 wallAlbedo = texelFetch(uWallTex, ip, 0).rgb;
+      return vec4(evalWallBounce(p, airPos, wallAlbedo), 0.0);
+    }
+    if (sd.b > 0.5) {
+      return vec4(texelFetch(uEmitTex, ip, 0).rgb, 0.0);
+    }
+
+    lastAir = p;
+    float d = sd.r;
+    if (t >= maxDist) {
+      return vec4(0.0, 0.0, 0.0, 1.0);
+    }
+    // Slightly faster stepLen (0.55px min) avoids grazing crawl around dense emitters while remaining strictly conservative for walls (>=2px)
+    float stepLen = clamp(d - 0.35, 0.55, max(0.55, maxDist - t));
+    if (t + stepLen >= maxDist) {
+      vec2 ep = end;
+      if (ep.x < 0.0 || ep.y < 0.0 || ep.x >= uRcSize.x || ep.y >= uRcSize.y) {
+        return vec4(0.0, 0.0, 0.0, 0.0);
+      }
+      ivec2 eip = clamp(ivec2(ep), ivec2(0), maxPx);
+      vec3 esd = texelFetch(uSdfTex, eip, 0).rgb;
+      if (esd.g > 0.5) {
+        vec3 walb = texelFetch(uWallTex, eip, 0).rgb;
+        return vec4(evalWallBounce(ep, lastAir, walb), 0.0);
+      }
+      if (esd.b > 0.5) {
+        return vec4(texelFetch(uEmitTex, eip, 0).rgb, 0.0);
+      }
+      return vec4(0.0, 0.0, 0.0, 1.0);
+    }
+    t += stepLen;
+  }
+
+  // If ray exhausted step budget while grazing closely along geometry, treat as occluded (never leak!).
+  return vec4(0.0, 0.0, 0.0, 0.0);
+}
+`;
+
+  // Radiance Cascade level shader (top-down merge with Exact Bilinear Fix).
+  // Direction-grouped atlas layout: tex size = (probesX * dirSide, probesY * dirSide).
+  // Every cascade has the exact same texture resolution (RC_W * 2, RC_H * 2).
+  const RC_CASCADE_FS = `#version 300 es
+precision highp float;
+${RAYMARCH_COMMON}
+
+uniform sampler2D uParentTex;
+uniform int uLevel;
+uniform int uNumLevels;
+uniform ivec2 uProbes;       // probe grid dims for current cascade k
+uniform int uDirSide;        // sqrt(numDirs) for current cascade k
+uniform int uSpacing;        // 1 << k
+uniform float uTStart;
+uniform float uTEnd;
+uniform int uUseBilinearFix; // 1 = Bilinear Fix (eliminates ringing & thin-wall leaks), 0 = naive comparison
+
+out vec4 fragColor;
+
+vec3 fetchParentDir(ivec2 p1, int dirIdx, ivec2 probesNext, int dirSideNext) {
+  int tx = dirIdx % dirSideNext;
+  int ty = dirIdx / dirSideNext;
+  ivec2 coord = ivec2(tx * probesNext.x + p1.x, ty * probesNext.y + p1.y);
+  return texelFetch(uParentTex, coord, 0).rgb;
+}
+
+void main() {
+  ivec2 texCoord = ivec2(gl_FragCoord.xy);
+  int tileX = texCoord.x / uProbes.x;
+  int tileY = texCoord.y / uProbes.y;
+  int px = texCoord.x - tileX * uProbes.x;
+  int py = texCoord.y - tileY * uProbes.y;
+
+  int dirIdx = tileY * uDirSide + tileX;
+  int numDirs = uDirSide * uDirSide;
+
+  vec2 probePos = (vec2(px, py) + 0.5) * float(uSpacing);
+  float angle = (float(dirIdx) + 0.5) * (TWO_PI / float(numDirs));
+  vec2 dir = vec2(cos(angle), sin(angle));
+
+  vec2 start = probePos + dir * uTStart;
+
+  // Top-most cascade: trace straight ray to uTEnd (no parent cascade to merge)
+  int maxSteps = uLevel <= 1 ? 16 : (uLevel == 2 ? 28 : 44);
+  if (uLevel >= uNumLevels - 1) {
+    vec2 end = probePos + dir * uTEnd;
+    vec4 hit = traceSegment(start, end, 64);
+    fragColor = hit;
+    return;
+  }
+
+  ivec2 probesNext = max(ivec2(1), uProbes / 2);
+  int dirSideNext = uDirSide * 2;
+  float spacingNext = float(uSpacing * 2);
+
+  vec2 p1f = probePos / spacingNext - 0.5;
+  ivec2 p1Base = ivec2(floor(p1f));
+  vec2 frac = clamp(p1f - vec2(p1Base), 0.0, 1.0);
+  int baseChild = dirIdx * 4;
+
+  if (uUseBilinearFix == 0) {
+    // Naive RC (for comparison/documentation only): single ray + blind bilinear merge
+    vec2 end = probePos + dir * uTEnd;
+    vec4 seg = traceSegment(start, end, maxSteps);
+    if (seg.a < 0.5) {
+      fragColor = vec4(seg.rgb, 0.0);
+      return;
+    }
+    vec3 parentAccum = vec3(0.0);
+    for (int oy = 0; oy < 2; oy++) {
+      for (int ox = 0; ox < 2; ox++) {
+        ivec2 p1 = clamp(p1Base + ivec2(ox, oy), ivec2(0), probesNext - 1);
+        float wx = ox == 0 ? (1.0 - frac.x) : frac.x;
+        float wy = oy == 0 ? (1.0 - frac.y) : frac.y;
+        vec3 pr = vec3(0.0);
+        for (int j = 0; j < 4; j++) {
+          pr += fetchParentDir(p1, baseChild + j, probesNext, dirSideNext);
+        }
+        parentAccum += (pr * 0.25) * (wx * wy);
+      }
+    }
+    fragColor = vec4(seg.rgb + parentAccum, 1.0);
+    return;
+  }
+
+  // Exact Bilinear Fix:
+  // For each of the 4 bilinear parent probes p1, trace the connecting bridge segment
+  // from (probePos + dir * tStart(k)) to (pos1 + dir * tEnd(k)).
+  // Wait: tEnd(k) == tStart(k+1), so the segment lands EXACTLY on the start of parent p1's ray!
+  // This simultaneously eliminates parallax ringing AND prevents light leaking across thin walls.
+  vec3 accum = vec3(0.0);
+  float visAccum = 0.0;
+  for (int oy = 0; oy < 2; oy++) {
+    for (int ox = 0; ox < 2; ox++) {
+      ivec2 p1 = clamp(p1Base + ivec2(ox, oy), ivec2(0), probesNext - 1);
+      float wx = ox == 0 ? (1.0 - frac.x) : frac.x;
+      float wy = oy == 0 ? (1.0 - frac.y) : frac.y;
+      float w = wx * wy;
+      if (w <= 0.0001) continue;
+
+      vec2 pos1 = (vec2(p1) + 0.5) * spacingNext;
+      vec2 end = pos1 + dir * uTEnd;
+      vec4 seg = traceSegment(start, end, maxSteps);
+
+      vec3 contrib = seg.rgb;
+      if (seg.a > 0.5) {
+        vec3 pr = vec3(0.0);
+        for (int j = 0; j < 4; j++) {
+          pr += fetchParentDir(p1, baseChild + j, probesNext, dirSideNext);
+        }
+        contrib += pr * 0.25;
+      }
+      accum += contrib * w;
+      visAccum += seg.a * w;
+    }
+  }
+
+  fragColor = vec4(accum, visAccum);
+}`;
+
+  // Resolve cascade 0 (baseSpacing=1 or 2) into a clean 1024x576 linear HDR irradiance texture.
+  // When uBaseSpacing > 1, performs a wall-masked bilinear blend over the 4 nearest L0 probes
+  // WITH a tiny visibility check so ZERO light ever leaks across a wall during resolve!
+  const RC_RESOLVE_FS = `#version 300 es
+precision highp float;
+${RAYMARCH_COMMON}
+uniform sampler2D uCascade0;
+uniform int uDirSide0;     // 2 (4 directions)
+uniform int uBaseSpacing;  // 1 or 2
+uniform ivec2 uProbes0;    // probe grid dims of cascade 0
+out vec4 fragColor;
+
+vec3 fetchL0Avg(ivec2 p0) {
+  vec3 sum = vec3(0.0);
+  for (int ty = 0; ty < uDirSide0; ty++) {
+    for (int tx = 0; tx < uDirSide0; tx++) {
+      ivec2 coord = ivec2(tx * uProbes0.x + p0.x, ty * uProbes0.y + p0.y);
+      sum += texelFetch(uCascade0, coord, 0).rgb;
+    }
+  }
+  return sum / float(uDirSide0 * uDirSide0);
+}
+
+void main() {
+  ivec2 px = ivec2(gl_FragCoord.xy);
+  vec4 wall = texelFetch(uWallTex, px, 0);
+  if (wall.a > 0.5) {
+    fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+    return;
+  }
+  vec4 em = texelFetch(uEmitTex, px, 0);
+  if (em.a > 0.15) {
+    fragColor = vec4(em.rgb, 1.0);
+    return;
+  }
+
+  if (uBaseSpacing == 1) {
+    fragColor = vec4(max(fetchL0Avg(px), vec3(0.0)), 1.0);
+    return;
+  }
+
+  vec2 pos = vec2(px) + 0.5;
+  vec2 p0f = pos / float(uBaseSpacing) - 0.5;
+  ivec2 p0Base = ivec2(floor(p0f));
+  vec2 f = clamp(p0f - vec2(p0Base), 0.0, 1.0);
+  // Distance from pixel to any of its 4 baseSpacing=2 probes is at most sqrt(1.5^2+1.5^2) = 2.12 px.
+  // If SDF > 2.6, zero walls or emitters can possibly occlude any of the 4 short bridges!
+  bool allClear = texelFetch(uSdfTex, px, 0).r > 2.6;
+  ivec2 maxPx = ivec2(uRcSize) - 1;
+
+  vec3 sum = vec3(0.0);
+  float wSum = 0.0;
+  for (int oy = 0; oy < 2; oy++) {
+    for (int ox = 0; ox < 2; ox++) {
+      ivec2 p0 = clamp(p0Base + ivec2(ox, oy), ivec2(0), uProbes0 - 1);
+      float wx = ox == 0 ? (1.0 - f.x) : f.x;
+      float wy = oy == 0 ? (1.0 - f.y) : f.y;
+      float w = wx * wy;
+      if (allClear) {
+        sum += fetchL0Avg(p0) * w;
+        wSum += w;
+        continue;
+      }
+      // Fast zero-loop 4-tap visibility check across the <=2.12px bridge segment!
+      vec2 probePos = (vec2(p0) + 0.5) * float(uBaseSpacing);
+      vec2 lastAir = pos;
+      bool hit = false;
+      vec3 hitRad = vec3(0.0);
+      for (int s = 1; s <= 4; s++) {
+        vec2 sp = mix(pos, probePos, float(s) * 0.25);
+        ivec2 ip = clamp(ivec2(sp), ivec2(0), maxPx);
+        vec4 sw = texelFetch(uWallTex, ip, 0);
+        if (sw.a > 0.5) {
+          hitRad = evalWallBounce(sp, lastAir, sw.rgb);
+          hit = true;
+          break;
+        }
+        vec4 se = texelFetch(uEmitTex, ip, 0);
+        if (se.a > 0.15) {
+          hitRad = se.rgb;
+          hit = true;
+          break;
+        }
+        lastAir = sp;
+      }
+      sum += (hit ? hitRad : fetchL0Avg(p0)) * w;
+      wSum += w;
+    }
+  }
+  fragColor = vec4(max(wSum > 0.0001 ? sum / wSum : vec3(0.0), vec3(0.0)), 1.0);
+}`;
+
+  // Brute-force Ground Truth raytracer (exact same scene, SDF, and bounce equation!)
+  // Runs N uniformly stratified rays per pixel on demand for reference comparison & ?verify=1.
+  const BRUTE_FORCE_FS = `#version 300 es
+precision highp float;
+${RAYMARCH_COMMON}
+
+uniform int uNumRays;
+uniform float uMaxDist;
+uniform float uPhaseOffset;
+out vec4 fragColor;
+
+void main() {
+  ivec2 px = ivec2(gl_FragCoord.xy);
+  vec4 wall = texelFetch(uWallTex, px, 0);
+  if (wall.a > 0.5) {
+    fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+    return;
+  }
+  vec4 em = texelFetch(uEmitTex, px, 0);
+  if (em.a > 0.15) {
+    fragColor = vec4(em.rgb, 1.0);
+    return;
+  }
+
+  vec2 pos = vec2(px) + 0.5;
+  vec3 sum = vec3(0.0);
+  float invN = 1.0 / float(uNumRays);
+  for (int i = 0; i < 512; i++) {
+    if (i >= uNumRays) break;
+    float angle = (float(i) + 0.5 + uPhaseOffset) * TWO_PI * invN;
+    vec2 dir = vec2(cos(angle), sin(angle));
+    vec2 end = pos + dir * uMaxDist;
+    // Use extended march for brute force (up to 160 steps across entire canvas)
+    vec2 delta = end - pos;
+    float maxLen = length(delta);
+    vec2 lastAir = pos;
+    float t = 0.0;
+    ivec2 maxPx = ivec2(uRcSize) - 1;
+    vec3 rayRad = vec3(0.0);
+    for (int s = 0; s < 160; s++) {
+      vec2 p = pos + dir * t;
+      if (p.x < 0.0 || p.y < 0.0 || p.x >= uRcSize.x || p.y >= uRcSize.y) break;
+      ivec2 ip = clamp(ivec2(p), ivec2(0), maxPx);
+      vec4 w = texelFetch(uWallTex, ip, 0);
+      if (w.a > 0.5) {
+        vec2 airPos = lastAir;
+        if (length(p - airPos) > 1.75) {
+          vec2 cand = p - dir * 1.5;
+          ivec2 cp = clamp(ivec2(cand), ivec2(0), maxPx);
+          if (texelFetch(uWallTex, cp, 0).a < 0.5) airPos = cand;
+        }
+        rayRad = evalWallBounce(p, airPos, w.rgb);
+        break;
+      }
+      vec4 e = texelFetch(uEmitTex, ip, 0);
+      if (e.a > 0.15) {
+        rayRad = e.rgb;
+        break;
+      }
+      lastAir = p;
+      float d = texelFetch(uSdfTex, ip, 0).r;
+      float stepLen = clamp(d - 0.45, 0.45, max(0.45, maxLen - t));
+      if (t + stepLen >= maxLen) break;
+      t += stepLen;
+    }
+    sum += rayRad;
+  }
+  fragColor = vec4(max(sum * invN, vec3(0.0)), 1.0);
+}`;
+
+  // Final Display Composite (runs at full canvas resolution, e.g. 1920x1080).
+  // Features:
+  // - Edge-aware (wall-masked) bilinear upsampling so light NEVER bleeds across walls when upscaled!
+  // - Procedural subtle stone floor grain & wall bevel shading (no external textures!)
+  // - Clean predictable tonemapping (shared verbatim with sensor readback & verification!)
+  // - Views: final, split compare (RC | GT), diff heatmap (x4), reference (GT), cascade debug
+  const COMPOSITE_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uIrrTex;
+uniform sampler2D uRefTex;
+uniform sampler2D uWallTex;
+uniform sampler2D uEmitTex;
+uniform sampler2D uSdfTex;
+uniform sampler2D uDebugTex;
+uniform sampler2D uOverlayTex; // crisp 1920x1080 dynamic game graphics (player, stalkers, crystals, UI rings)
+
+uniform vec2 uRcSize;
+uniform int uViewMode;     // 0=final, 1=split, 2=diff*4, 3=reference, 4=cascade debug
+uniform float uSplitX;     // [0,1] split divider
+uniform float uExposure;
+uniform int uIsGame;
+uniform int uHasOverlay;
+uniform int uDebugSubMode; // 0=integrated irradiance, 1=direction tiles, 2=SDF, 3=wall albedo, 4=emitters
+uniform ivec2 uDebugProbes;
+uniform int uDebugDirSide;
+uniform float uTime;
+
+// Shared tonemap curve: linear HDR irradiance -> display sRGB [0,1].
+// Kept smooth, monotonic, and color-preserving for exact visual-logic parity.
+vec3 tonemapLinearToDisplay(vec3 hdr) {
+  vec3 c = max(hdr * uExposure, vec3(0.0));
+  // Soft shoulder Reinhard with subtle highlight lift
+  c = c / (vec3(1.0) + c * 0.65);
+  return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+}
+
+// Wall-masked bilinear upsample prevents any 1px bilinear halo leaking into dark rooms.
+vec3 sampleIrrMasked(sampler2D tex, vec2 uv) {
+  vec2 pos = uv * uRcSize - 0.5;
+  ivec2 base = ivec2(floor(pos));
+  vec2 f = clamp(pos - vec2(base), 0.0, 1.0);
+  ivec2 maxPx = ivec2(uRcSize) - 1;
+
+  // Determine if center nearest texel is wall
+  ivec2 center = clamp(ivec2(uv * uRcSize), ivec2(0), maxPx);
+  if (texelFetch(uWallTex, center, 0).a > 0.5) {
+    return vec3(0.0);
+  }
+
+  vec3 sum = vec3(0.0);
+  float wSum = 0.0;
+  for (int oy = 0; oy < 2; oy++) {
+    for (int ox = 0; ox < 2; ox++) {
+      ivec2 p = clamp(base + ivec2(ox, oy), ivec2(0), maxPx);
+      float wx = ox == 0 ? (1.0 - f.x) : f.x;
+      float wy = oy == 0 ? (1.0 - f.y) : f.y;
+      float w = wx * wy;
+      // Exclude solid wall texels from blending into air pixels
+      float isWall = texelFetch(uWallTex, p, 0).a > 0.5 ? 1.0 : 0.0;
+      if (isWall < 0.5) {
+        sum += texelFetch(tex, p, 0).rgb * w;
+        wSum += w;
+      }
+    }
+  }
+  return wSum > 0.0001 ? (sum / wSum) : texelFetch(tex, center, 0).rgb;
+}
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+// Subtle procedural dungeon stone tile modulation (strictly multiplies actual GPU light!)
+vec3 floorPattern(vec2 worldPos) {
+  vec2 tile = worldPos / 48.0;
+  vec2 tid = floor(tile);
+  vec2 tf = fract(tile);
+  float grout = smoothstep(0.0, 0.05, tf.x) * smoothstep(0.0, 0.05, tf.y)
+              * smoothstep(0.0, 0.05, 1.0 - tf.x) * smoothstep(0.0, 0.05, 1.0 - tf.y);
+  float grain = (hash21(floor(worldPos * 0.5)) - 0.5) * 0.06;
+  float tone = 0.88 + (hash21(tid) - 0.5) * 0.14 + grain;
+  return vec3(tone * mix(0.76, 1.0, grout));
+}
+
+vec3 shadePixel(sampler2D irrTex, vec2 uv) {
+  vec2 wp = uv * uRcSize;
+  ivec2 px = clamp(ivec2(wp), ivec2(0), ivec2(uRcSize) - 1);
+  vec4 wall = texelFetch(uWallTex, px, 0);
+  vec4 em = texelFetch(uEmitTex, px, 0);
+
+  if (wall.a > 0.5) {
+    // Crisp bounce-lit rim sampled strictly from nearby air pixels (radius 1..2 px),
+    // keeping deep wall interiors dark and sealed vaults 100% black.
+    vec3 rimColor = vec3(0.0);
+    float airCount = 0.0;
+    for (int dy = -2; dy <= 2; dy++) {
+      for (int dx = -2; dx <= 2; dx++) {
+        if (dx == 0 && dy == 0) continue;
+        float dist = length(vec2(float(dx), float(dy)));
+        if (dist > 2.3) continue;
+        ivec2 np = clamp(px + ivec2(dx, dy), ivec2(0), ivec2(uRcSize) - 1);
+        if (texelFetch(uWallTex, np, 0).a < 0.5) {
+          float w = 1.0 / dist;
+          rimColor += texelFetch(irrTex, np, 0).rgb * w;
+          airCount += w;
+        }
+      }
+    }
+    if (airCount <= 0.001) {
+      return vec3(0.0);
+    }
+    rimColor = (rimColor / airCount) * wall.rgb * 1.35;
+    float litAmt = max(max(rimColor.r, rimColor.g), rimColor.b);
+    if (litAmt < 0.001) {
+      return vec3(0.0);
+    }
+    vec2 stoneCell = fract(wp / 32.0);
+    float mortar = smoothstep(0.0, 0.06, stoneCell.x) * smoothstep(0.0, 0.06, stoneCell.y)
+                 * smoothstep(0.0, 0.06, 1.0 - stoneCell.x) * smoothstep(0.0, 0.06, 1.0 - stoneCell.y);
+    float wallTexNoise = 0.90 + (hash21(floor(wp * 0.4)) - 0.5) * 0.14;
+    vec3 finalWall = (rimColor * 0.95 + wall.rgb * min(litAmt, 0.10) * 0.45) * wallTexNoise * mix(0.75, 1.0, mortar);
+    return tonemapLinearToDisplay(finalWall);
+  }
+
+  vec3 irr = sampleIrrMasked(irrTex, uv);
+  if (em.a > 0.15) {
+    // Crisp glowing emitter core
+    return tonemapLinearToDisplay(max(irr, em.rgb));
+  }
+
+  if (uIsGame == 1) {
+    // Floor tile modulation strictly multiplies actual irradiance so dark stays dark!
+    irr *= floorPattern(wp);
+  }
+  return tonemapLinearToDisplay(irr);
+}
+
+vec3 turboColormap(float t) {
+  t = clamp(t, 0.0, 1.0);
+  const vec3 c0 = vec3(0.11, 0.06, 0.28);
+  const vec3 c1 = vec3(0.12, 0.55, 0.92);
+  const vec3 c2 = vec3(0.24, 0.92, 0.48);
+  const vec3 c3 = vec3(0.99, 0.79, 0.16);
+  const vec3 c4 = vec3(0.95, 0.18, 0.16);
+  if (t < 0.25) return mix(c0, c1, t * 4.0);
+  if (t < 0.50) return mix(c1, c2, (t - 0.25) * 4.0);
+  if (t < 0.75) return mix(c2, c3, (t - 0.50) * 4.0);
+  return mix(c3, c4, (t - 0.75) * 4.0);
+}
+
+void main() {
+  vec2 uv = vUv;
+  vec3 col = vec3(0.0);
+
+  if (uViewMode == 0) {
+    col = shadePixel(uIrrTex, uv);
+  } else if (uViewMode == 1) {
+    // Side-by-side split wipe: Left = Radiance Cascades, Right = Ground Truth
+    if (uv.x < uSplitX) {
+      col = shadePixel(uIrrTex, uv);
+    } else {
+      col = shadePixel(uRefTex, uv);
+    }
+    if (abs(uv.x - uSplitX) < 0.0018) {
+      col = vec3(1.0, 0.85, 0.45);
+    }
+  } else if (uViewMode == 2) {
+    // Amplified difference heatmap (|RC - GT| * 4 in display space)
+    vec3 a = shadePixel(uIrrTex, uv);
+    vec3 b = shadePixel(uRefTex, uv);
+    float diff = length(a - b) * 4.0 / sqrt(3.0);
+    col = turboColormap(diff);
+    // Faint dark wall outline for orientation
+    ivec2 px = clamp(ivec2(uv * uRcSize), ivec2(0), ivec2(uRcSize) - 1);
+    if (texelFetch(uWallTex, px, 0).a > 0.5) col *= 0.25;
+  } else if (uViewMode == 3) {
+    col = shadePixel(uRefTex, uv);
+  } else {
+    // Cascade / buffer debug viewer
+    if (uDebugSubMode == 0) {
+      // Integrated irradiance over all directions at selected cascade k!
+      ivec2 probe = clamp(ivec2(uv * vec2(uDebugProbes)), ivec2(0), uDebugProbes - 1);
+      int numDirs = uDebugDirSide * uDebugDirSide;
+      vec3 sum = vec3(0.0);
+      // Subsample evenly if numDirs is large (>64) so fragment shader stays 60fps
+      int step = max(1, numDirs / 64);
+      int count = 0;
+      for (int i = 0; i < 96; i++) {
+        int dirIdx = i * step;
+        if (dirIdx >= numDirs) break;
+        int tx = dirIdx % uDebugDirSide;
+        int ty = dirIdx / uDebugDirSide;
+        sum += texelFetch(uDebugTex, ivec2(tx * uDebugProbes.x + probe.x, ty * uDebugProbes.y + probe.y), 0).rgb;
+        count++;
+      }
+      col = tonemapLinearToDisplay(sum / max(float(count), 1.0));
+    } else if (uDebugSubMode == 1) {
+      // Raw directional atlas texture view (normalized tiles)
+      vec3 raw = texture(uDebugTex, uv).rgb;
+      col = tonemapLinearToDisplay(raw);
+    } else if (uDebugSubMode == 2) {
+      // Distance field (SDF) visualization with crisp contour bands
+      float d = texture(uSdfTex, uv).r;
+      float norm = clamp(d / 280.0, 0.0, 1.0);
+      float band = 0.85 + 0.15 * sin(d * 0.45);
+      col = mix(vec3(1.0, 0.72, 0.25), vec3(0.08, 0.18, 0.36), sqrt(norm)) * band;
+      if (d < 0.8) col = vec3(1.0, 0.95, 0.85);
+    } else if (uDebugSubMode == 3) {
+      // Wall diffuse albedo map
+      vec4 w = texture(uWallTex, uv);
+      col = w.a > 0.5 ? w.rgb : vec3(0.03);
+    } else {
+      // Emissive HDR input texture
+      vec4 e = texture(uEmitTex, uv);
+      col = tonemapLinearToDisplay(e.rgb);
+    }
+  }
+
+  // Blend crisp 1920x1080 2D overlay (player, stalkers, crystal rings, UI cues)
+  if (uHasOverlay == 1 && uViewMode != 4 && uViewMode != 2) {
+    // Flip Y because Canvas2D y=0 is top while WebGL UV y=0 is bottom
+    vec4 ov = texture(uOverlayTex, vec2(uv.x, 1.0 - uv.y));
+    col = col * (1.0 - ov.a) + ov.rgb;
+  }
+
+  fragColor = vec4(col, 1.0);
+}`;
+
+  // Sensor readback shader: samples a tiny (SENSOR_COUNT x 1) RGBA32F strip
+  // directly from the exact irradiance texture displayed on screen.
+  // Each sensor averages a small 5-tap disk matching the visual receptor/enemy radius.
+  const SENSOR_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uIrrTex;
+uniform sampler2D uWallTex;
+uniform vec2 uRcSize;
+uniform vec2 uSensorPos[64];
+uniform float uSensorRadius[64];
+uniform int uSensorCount;
+out vec4 fragColor;
+
+vec3 sampleIrrPoint(vec2 wp) {
+  ivec2 p = clamp(ivec2(wp), ivec2(0), ivec2(uRcSize) - 1);
+  if (texelFetch(uWallTex, p, 0).a > 0.5) return vec3(0.0);
+  return texelFetch(uIrrTex, p, 0).rgb;
+}
+
+void main() {
+  int idx = int(gl_FragCoord.x);
+  if (idx >= uSensorCount) {
+    fragColor = vec4(0.0);
+    return;
+  }
+  vec2 pos = uSensorPos[idx];
+  float r = uSensorRadius[idx];
+  if (r <= 0.1) {
+    vec3 c = sampleIrrPoint(pos);
+    fragColor = vec4(c, dot(c, vec3(0.2126, 0.7152, 0.0722)));
+    return;
+  }
+  // 5-tap cross sample around receptor / enemy matching what the eye sees
+  vec3 c0 = sampleIrrPoint(pos);
+  vec3 c1 = sampleIrrPoint(pos + vec2(r, 0.0));
+  vec3 c2 = sampleIrrPoint(pos + vec2(-r, 0.0));
+  vec3 c3 = sampleIrrPoint(pos + vec2(0.0, r));
+  vec3 c4 = sampleIrrPoint(pos + vec2(0.0, -r));
+  vec3 avg = (c0 * 2.0 + c1 + c2 + c3 + c4) / 6.0;
+  float lum = dot(avg, vec3(0.2126, 0.7152, 0.0722));
+  fragColor = vec4(avg, lum);
+}`;
+
+  // Downsampled error computation / display-independent irradiance difference helper
+  // Computes exact tonemapped display RGB from RC and GT on a 256x144 grid for fast verification stats.
+  const METRIC_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uIrrTex;
+uniform sampler2D uRefTex;
+uniform sampler2D uWallTex;
+uniform float uExposure;
+out vec4 fragColor;
+
+vec3 tm(vec3 hdr) {
+  vec3 c = max(hdr * uExposure, vec3(0.0));
+  c = c / (vec3(1.0) + c * 0.65);
+  return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+}
+
+void main() {
+  if (texture(uWallTex, vUv).a > 0.5) {
+    // Store sentinel alpha = 0 for solid walls so metrics measure visible air/floor lighting
+    fragColor = vec4(0.0, 0.0, 0.0, 0.0);
+    return;
+  }
+  vec3 a = tm(texture(uIrrTex, vUv).rgb);
+  vec3 b = tm(texture(uRefTex, vUv).rgb);
+  vec3 diff = abs(a - b);
+  float mse = dot(diff, diff) / 3.0;
+  float mae = (diff.r + diff.g + diff.b) / 3.0;
+  float maxd = max(diff.r, max(diff.g, diff.b));
+  fragColor = vec4(mae, mse, maxd, 1.0);
+}`;
+
+  return {
+    FULLSCREEN_VS,
+    SHAPE_VS,
+    SHAPE_FS,
+    JFA_SEED_FS,
+    JFA_STEP_FS,
+    SDF_FS,
+    RC_CASCADE_FS,
+    RC_RESOLVE_FS,
+    BRUTE_FORCE_FS,
+    COMPOSITE_FS,
+    SENSOR_FS,
+    METRIC_FS,
+  };
+})();
+
+
+// === levels.js ===
+// Canonical world coordinate system: 1024 x 576 (exact 16:9, matches RC lighting grid).
+// Defines:
+//  - 5 Dungeon Rooms (progressive light mechanics: color door, shadow stalkers, RGB mixing)
+//  - 4 Sandbox Presets (color bounce, CMY shadows, 1000 fireflies, sealed vault & pinhole)
+//  - 3 Verification Scenes (used by ?verify=1 and GT comparison)
+
+const WORLD_W = 1024;
+const WORLD_H = 576;
+
+const Levels = (() => {
+  // Helper constructors
+  const box = (x, y, w, h, rgb = [0.52, 0.50, 0.48]) => ({
+    type: 'box',
+    cx: x + w * 0.5,
+    cy: y + h * 0.5,
+    hw: w * 0.5,
+    hh: h * 0.5,
+    color: rgb,
+  });
+
+  const seg = (x0, y0, x1, y1, r, rgb = [0.52, 0.50, 0.48]) => ({
+    type: 'seg',
+    x0, y0, x1, y1, r,
+    color: rgb,
+  });
+
+  const disk = (x, y, r, rgb, soft = 0.0) => ({
+    type: 'disk',
+    x, y, r,
+    color: rgb,
+    soft,
+  });
+
+  // Outer perimeter walls (18px thick) for dungeon rooms
+  const outerWalls = (tint = [0.46, 0.44, 0.44]) => [
+    box(0, 0, WORLD_W, 18, tint),
+    box(0, WORLD_H - 18, WORLD_W, 18, tint),
+    box(0, 0, 18, WORLD_H, tint),
+    box(WORLD_W - 18, 0, 18, WORLD_H, tint),
+  ];
+
+  // Preset wall colors
+  const STONE_WARM = [0.58, 0.50, 0.44];
+  const STONE_COOL = [0.42, 0.46, 0.54];
+  const STONE_DARK = [0.34, 0.34, 0.38];
+  const WALL_RED   = [0.84, 0.16, 0.12];
+  const WALL_GREEN = [0.16, 0.80, 0.28];
+  const WALL_BLUE  = [0.16, 0.36, 0.86];
+  const WALL_WHITE = [0.82, 0.81, 0.78];
+  const WALL_GOLD  = [0.84, 0.64, 0.20];
+  const WALL_PLUM  = [0.68, 0.24, 0.72];
+
+  // ---------------------------------------------------------------------------
+  // 5 DUNGEON ROOMS
+  // Each room has:
+  //   name, goal, spawn, exit, walls, staticLights, lanterns, doors, enemies, botScript
+  // ---------------------------------------------------------------------------
+  const ROOMS = [
+    // Room 1: Warm torch + bringing Red Brazier to Red Sealed Gate, vivid terracotta wall bounce
+    {
+      id: 1,
+      name: '1. 첫 불빛',
+      goal: '붉은 등불을 들고(E) 문 앞 수정에 놓아 붉은 빛으로 문을 여세요',
+      spawn: { x: 112, y: 288 },
+      exit: { x: 960, y: 288, r: 34 },
+      walls: [
+        ...outerWalls(STONE_WARM),
+        // Decorative terracotta bounce alcove
+        box(280, 18, 22, 190, WALL_RED),
+        box(280, 368, 22, 190, WALL_RED),
+        // Central stone divider with generous passages
+        box(560, 18, 26, 150, WALL_WHITE),
+        box(560, 408, 26, 150, WALL_WHITE),
+        box(560, 232, 26, 112, WALL_RED),
+        // Exit doorway frame (top/bottom walls flanking the sliding door)
+        box(874, 18, 28, 210, STONE_WARM),
+        box(874, 348, 28, 210, STONE_WARM),
+      ],
+      staticLights: [
+        // Subtle entry brazier so start room glows atmospherically
+        { x: 92, y: 116, r: 10, color: [3.2, 1.5, 0.45] },
+        { x: 92, y: 460, r: 10, color: [3.2, 1.5, 0.45] },
+        // Small warm beacon just inside the exit hallway
+        { x: 968, y: 288, r: 9, color: [2.2, 2.0, 1.4] },
+      ],
+      lanterns: [
+        { id: 'r1_red', label: '붉은 등불', x: 405, y: 170, r: 13, color: [6.0, 0.42, 0.28], uiColor: '#ff4b3a' },
+      ],
+      doors: [
+        {
+          id: 'd1_exit',
+          x: 888, y: 288, w: 24, h: 120,
+          sensorX: 832, sensorY: 288, sensorR: 16,
+          req: { r: 0.34, g: 0.0, b: 0.0, label: 'R', color: '#ff4b3a', mode: 'red' },
+          wallColor: [0.68, 0.22, 0.18],
+        },
+      ],
+      enemies: [],
+      botPlan: [
+        { action: 'goto', x: 260, y: 288 },
+        { action: 'goto', x: 340, y: 170 },
+        { action: 'goto', x: 405, y: 170 },
+        { action: 'pickup', id: 'r1_red' },
+        { action: 'goto', x: 573, y: 198 },
+        { action: 'goto', x: 760, y: 210 },
+        { action: 'goto', x: 798, y: 288 },
+        { action: 'drop' },
+        { action: 'waitDoor', id: 'd1_exit' },
+        { action: 'goto', x: 962, y: 288 },
+      ],
+    },
+
+    // Room 2: Shadow Stalkers (only move in darkness!) + Blue Door
+    {
+      id: 2,
+      name: '2. 어둠의 추격자',
+      goal: '빛을 비추면 적은 멈춥니다 · 푸른 등불로 봉인 문을 여세요',
+      spawn: { x: 100, y: 288 },
+      exit: { x: 960, y: 288, r: 34 },
+      walls: [
+        ...outerWalls(STONE_COOL),
+        // Pillars casting sweeping dramatic shadows across the hall
+        box(320, 120, 34, 110, WALL_BLUE),
+        box(320, 346, 34, 110, WALL_BLUE),
+        box(580, 210, 34, 156, WALL_WHITE),
+        // Exit doorway frame
+        box(874, 18, 28, 210, STONE_COOL),
+        box(874, 348, 28, 210, STONE_COOL),
+      ],
+      staticLights: [
+        { x: 104, y: 160, r: 10, color: [2.8, 1.9, 0.85] },
+        { x: 104, y: 416, r: 10, color: [2.8, 1.9, 0.85] },
+        { x: 968, y: 288, r: 9, color: [1.4, 2.0, 2.8] },
+      ],
+      lanterns: [
+        { id: 'r2_blue', label: '푸른 등불', x: 460, y: 430, r: 13, color: [0.35, 1.45, 6.4], uiColor: '#3ea0ff' },
+      ],
+      doors: [
+        {
+          id: 'd2_exit',
+          x: 888, y: 288, w: 24, h: 120,
+          sensorX: 832, sensorY: 288, sensorR: 16,
+          req: { r: 0.0, g: 0.0, b: 0.34, label: 'B', color: '#3ea0ff', mode: 'blue' },
+          wallColor: [0.18, 0.38, 0.72],
+        },
+      ],
+      enemies: [
+        { id: 'e2_1', x: 510, y: 130, r: 14, speed: 68 },
+        { id: 'e2_2', x: 700, y: 430, r: 14, speed: 68 },
+      ],
+      botPlan: [
+        { action: 'goto', x: 250, y: 496 },
+        { action: 'goto', x: 360, y: 496 },
+        { action: 'goto', x: 460, y: 430 },
+        { action: 'pickup', id: 'r2_blue' },
+        { action: 'goto', x: 597, y: 420 },
+        { action: 'goto', x: 760, y: 310 },
+        { action: 'goto', x: 798, y: 288 },
+        { action: 'drop' },
+        { action: 'waitDoor', id: 'd2_exit' },
+        { action: 'goto', x: 962, y: 288 },
+      ],
+    },
+
+    // Room 3: Light Mixing #1 — Magenta (Red + Blue)
+    {
+      id: 3,
+      name: '3. 색의 교차 (자주빛)',
+      goal: '붉은 등불과 푸른 등불을 문 앞 수정에 함께 비춰 자주빛(R+B)으로 여세요',
+      spawn: { x: 100, y: 288 },
+      exit: { x: 960, y: 288, r: 34 },
+      walls: [
+        ...outerWalls(STONE_DARK),
+        // Upper red wing wall, lower blue wing wall (gorgeous colored bounce!)
+        box(250, 18, 22, 165, WALL_RED),
+        box(250, 393, 22, 165, WALL_BLUE),
+        // Central prism pillar
+        box(520, 232, 30, 112, WALL_WHITE),
+        box(650, 18, 22, 110, WALL_PLUM),
+        box(650, 448, 22, 110, WALL_PLUM),
+        // Exit doorway frame
+        box(874, 18, 28, 210, STONE_DARK),
+        box(874, 348, 28, 210, STONE_DARK),
+      ],
+      staticLights: [
+        { x: 90, y: 288, r: 10, color: [2.6, 1.8, 0.9] },
+        { x: 968, y: 288, r: 9, color: [2.6, 0.8, 2.8] },
+      ],
+      lanterns: [
+        { id: 'r3_red', label: '붉은 등불', x: 350, y: 120, r: 13, color: [6.4, 0.30, 0.25], uiColor: '#ff4238' },
+        { id: 'r3_blue', label: '푸른 등불', x: 350, y: 456, r: 13, color: [0.25, 0.55, 6.8], uiColor: '#4888ff' },
+      ],
+      doors: [
+        {
+          id: 'd3_exit',
+          x: 888, y: 288, w: 24, h: 120,
+          sensorX: 830, sensorY: 288, sensorR: 17,
+          req: { r: 0.28, g: 0.0, b: 0.28, label: 'R+B', color: '#e45cff', mode: 'magenta' },
+          wallColor: [0.58, 0.20, 0.68],
+        },
+      ],
+      enemies: [
+        { id: 'e3_1', x: 640, y: 288, r: 14, speed: 62 },
+      ],
+      botPlan: [
+        { action: 'goto', x: 260, y: 260 },
+        { action: 'goto', x: 350, y: 120 },
+        { action: 'pickup', id: 'r3_red' },
+        { action: 'goto', x: 470, y: 165 },
+        { action: 'goto', x: 660, y: 190 },
+        { action: 'goto', x: 794, y: 256 },
+        { action: 'drop' },
+        { action: 'goto', x: 660, y: 390 },
+        { action: 'goto', x: 450, y: 420 },
+        { action: 'goto', x: 350, y: 456 },
+        { action: 'pickup', id: 'r3_blue' },
+        { action: 'goto', x: 450, y: 410 },
+        { action: 'goto', x: 660, y: 385 },
+        { action: 'goto', x: 794, y: 320 },
+        { action: 'drop' },
+        { action: 'waitDoor', id: 'd3_exit' },
+        { action: 'goto', x: 962, y: 288 },
+      ],
+    },
+
+    // Room 4: Two-step puzzle — Green inner gate + Cyan (G+B) exit + colored bounce + 2 stalkers
+    {
+      id: 4,
+      name: '4. 초록 회랑과 청록 문',
+      goal: '초록 등불로 내문을 열고 두 등불을 섞어 청록빛(G+B) 출구를 여세요',
+      spawn: { x: 92, y: 288 },
+      exit: { x: 960, y: 288, r: 34 },
+      walls: [
+        ...outerWalls(STONE_DARK),
+        // Mid-divider with inner Green gate at y=288
+        box(492, 18, 26, 206, WALL_GREEN),
+        box(492, 352, 26, 206, WALL_GREEN),
+        // Colored bounce pillars
+        box(270, 210, 28, 156, WALL_WHITE),
+        box(670, 120, 26, 100, WALL_BLUE),
+        box(670, 356, 26, 100, WALL_GREEN),
+        // Exit doorway frame
+        box(874, 18, 28, 210, STONE_DARK),
+        box(874, 348, 28, 210, STONE_DARK),
+      ],
+      staticLights: [
+        { x: 84, y: 120, r: 10, color: [2.5, 1.8, 0.9] },
+        { x: 968, y: 288, r: 9, color: [0.8, 2.8, 2.8] },
+      ],
+      lanterns: [
+        { id: 'r4_green', label: '초록 등불', x: 185, y: 455, r: 13, color: [0.25, 6.8, 0.45], uiColor: '#3cff74' },
+        { id: 'r4_blue', label: '푸른 등불', x: 350, y: 112, r: 13, color: [0.25, 0.72, 6.8], uiColor: '#3ea4ff' },
+      ],
+      doors: [
+        {
+          id: 'd4_inner',
+          x: 505, y: 288, w: 22, h: 128,
+          sensorX: 446, sensorY: 288, sensorR: 16,
+          req: { r: 0.0, g: 0.34, b: 0.0, label: 'G', color: '#3cff74', mode: 'green' },
+          wallColor: [0.16, 0.65, 0.30],
+        },
+        {
+          id: 'd4_exit',
+          x: 888, y: 288, w: 24, h: 120,
+          sensorX: 830, sensorY: 288, sensorR: 17,
+          req: { r: 0.0, g: 0.28, b: 0.28, label: 'G+B', color: '#45f4ff', mode: 'cyan' },
+          wallColor: [0.16, 0.58, 0.68],
+        },
+      ],
+      enemies: [
+        { id: 'e4_1', x: 390, y: 450, r: 14, speed: 58 },
+        { id: 'e4_2', x: 750, y: 288, r: 14, speed: 60 },
+      ],
+      botPlan: [
+        { action: 'goto', x: 185, y: 455 },
+        { action: 'pickup', id: 'r4_green' },
+        { action: 'goto', x: 360, y: 450 },
+        { action: 'goto', x: 422, y: 288 },
+        { action: 'drop' },
+        { action: 'waitDoor', id: 'd4_inner' },
+        { action: 'pickup', id: 'r4_green' },
+        { action: 'goto', x: 610, y: 288 },
+        { action: 'goto', x: 794, y: 256 },
+        { action: 'drop' },
+        { action: 'goto', x: 580, y: 288 },
+        { action: 'goto', x: 450, y: 288 },
+        { action: 'goto', x: 390, y: 150 },
+        { action: 'goto', x: 350, y: 112 },
+        { action: 'pickup', id: 'r4_blue' },
+        { action: 'goto', x: 430, y: 288 },
+        { action: 'goto', x: 580, y: 288 },
+        { action: 'goto', x: 794, y: 320 },
+        { action: 'drop' },
+        { action: 'waitDoor', id: 'd4_exit' },
+        { action: 'goto', x: 962, y: 288 },
+      ],
+    },
+
+    // Room 5: Final Altar — White light (Red + Green + Blue) + CMY triple shadows + 3 stalkers!
+    {
+      id: 5,
+      name: '5. 삼색의 제단',
+      goal: '빨강 · 초록 · 파랑 등불을 모두 모아 순백의 빛(R+G+B)으로 마지막 문을 여세요',
+      spawn: { x: 90, y: 288 },
+      exit: { x: 960, y: 288, r: 36 },
+      walls: [
+        ...outerWalls(WALL_WHITE.map((c) => c * 0.65)),
+        // Three alcoves / pillars producing vivid CMY shadows on white floor
+        box(280, 18, 22, 130, WALL_RED),
+        box(280, 428, 22, 130, WALL_BLUE),
+        box(510, 140, 26, 70, WALL_WHITE),
+        box(510, 366, 26, 70, WALL_WHITE),
+        box(640, 256, 24, 64, WALL_GREEN),
+        // Exit doorway frame
+        box(874, 18, 28, 210, STONE_WARM),
+        box(874, 348, 28, 210, STONE_WARM),
+      ],
+      staticLights: [
+        { x: 84, y: 288, r: 10, color: [2.6, 1.8, 0.9] },
+        { x: 968, y: 288, r: 11, color: [3.2, 3.0, 2.8] },
+      ],
+      lanterns: [
+        { id: 'r5_red',   label: '붉은 등불', x: 185, y: 100, r: 13, color: [6.5, 0.25, 0.25], uiColor: '#ff4238' },
+        { id: 'r5_green', label: '초록 등불', x: 400, y: 288, r: 13, color: [0.25, 6.5, 0.35], uiColor: '#3cff74' },
+        { id: 'r5_blue',  label: '푸른 등불', x: 185, y: 476, r: 13, color: [0.25, 0.45, 6.8], uiColor: '#4888ff' },
+      ],
+      doors: [
+        {
+          id: 'd5_exit',
+          x: 888, y: 288, w: 24, h: 120,
+          sensorX: 830, sensorY: 288, sensorR: 18,
+          req: { r: 0.24, g: 0.24, b: 0.24, label: 'R+G+B', color: '#fff8e6', mode: 'white' },
+          wallColor: [0.76, 0.72, 0.65],
+        },
+      ],
+      enemies: [
+        { id: 'e5_1', x: 440, y: 90, r: 14, speed: 55 },
+        { id: 'e5_2', x: 440, y: 486, r: 14, speed: 55 },
+        { id: 'e5_3', x: 740, y: 170, r: 14, speed: 55 },
+      ],
+      botPlan: [
+        { action: 'goto', x: 185, y: 100 },
+        { action: 'pickup', id: 'r5_red' },
+        { action: 'goto', x: 240, y: 200 },
+        { action: 'goto', x: 390, y: 165 },
+        { action: 'goto', x: 600, y: 225 },
+        { action: 'goto', x: 788, y: 246 },
+        { action: 'drop' },
+        { action: 'goto', x: 580, y: 240 },
+        { action: 'goto', x: 400, y: 288 },
+        { action: 'pickup', id: 'r5_green' },
+        { action: 'goto', x: 575, y: 220 },
+        { action: 'goto', x: 710, y: 220 },
+        { action: 'goto', x: 774, y: 288 },
+        { action: 'drop' },
+        { action: 'goto', x: 720, y: 380 },
+        { action: 'goto', x: 650, y: 476 },
+        { action: 'goto', x: 420, y: 476 },
+        { action: 'goto', x: 380, y: 360 },
+        { action: 'goto', x: 240, y: 360 },
+        { action: 'goto', x: 185, y: 476 },
+        { action: 'pickup', id: 'r5_blue' },
+        { action: 'goto', x: 240, y: 360 },
+        { action: 'goto', x: 380, y: 360 },
+        { action: 'goto', x: 420, y: 476 },
+        { action: 'goto', x: 650, y: 476 },
+        { action: 'goto', x: 720, y: 380 },
+        { action: 'goto', x: 788, y: 330 },
+        { action: 'drop' },
+        { action: 'waitDoor', id: 'd5_exit' },
+        { action: 'goto', x: 962, y: 288 },
+      ],
+    },
+  ];
+
+  // ---------------------------------------------------------------------------
+  // 4 SANDBOX PRESET SCENES
+  // ---------------------------------------------------------------------------
+  const SANDBOX_PRESETS = [
+    {
+      id: 'cornell',
+      name: '색이 번지는 회랑',
+      walls: [
+        box(180, 70, 664, 24, WALL_WHITE),
+        box(180, 482, 664, 24, WALL_WHITE),
+        box(180, 70, 24, 436, WALL_RED),
+        box(820, 70, 24, 436, WALL_GREEN),
+        // Two white pillars catching red & green bounce light on their shaded sides!
+        box(340, 210, 86, 156, WALL_WHITE),
+        box(598, 210, 86, 156, WALL_WHITE),
+        // Small baffle blocking direct top light onto center floor
+        box(462, 165, 100, 18, WALL_WHITE),
+      ],
+      lights: [
+        disk(512, 128, 24, [7.2, 6.2, 4.8]),
+        disk(260, 288, 12, [4.8, 0.9, 0.6]),
+        disk(764, 288, 12, [0.8, 4.6, 1.4]),
+      ],
+    },
+    {
+      id: 'cmy',
+      name: '삼색 그림자 극장',
+      walls: [
+        ...outerWalls(WALL_WHITE.map((c) => c * 0.72)),
+        // Angled & vertical stone pillars casting vivid Cyan/Magenta/Yellow overlapping shadows
+        box(482, 248, 60, 80, WALL_WHITE),
+        seg(310, 195, 365, 255, 12, WALL_WHITE),
+        seg(659, 255, 714, 195, 12, WALL_WHITE),
+        seg(325, 395, 395, 370, 12, WALL_GOLD),
+        seg(629, 370, 699, 395, 12, WALL_PLUM),
+      ],
+      lights: [
+        disk(210, 150, 18, [6.5, 0.35, 0.35]), // Red
+        disk(512, 105, 18, [0.35, 6.5, 0.45]), // Green
+        disk(814, 150, 18, [0.35, 0.55, 6.8]), // Blue
+      ],
+    },
+    {
+      id: 'fireflies',
+      name: '반딧불 1,000개 동굴',
+      animatedFireflies: 1000,
+      walls: [
+        ...outerWalls(STONE_COOL),
+        box(240, 120, 44, 120, WALL_BLUE),
+        box(240, 340, 44, 120, WALL_WHITE),
+        box(490, 210, 44, 156, WALL_GOLD),
+        box(740, 120, 44, 120, WALL_RED),
+        box(740, 340, 44, 120, WALL_GREEN),
+      ],
+      lights: [], // Populated procedurally with 1,000 animated colored lights
+    },
+    {
+      id: 'pinhole',
+      name: '밀실과 바늘구멍',
+      walls: [
+        ...outerWalls(WALL_WHITE),
+        // Left furnace chamber -> tiny slit into middle chamber -> completely sealed dark vault on right!
+        box(340, 18, 28, 260, WALL_WHITE),
+        box(340, 298, 28, 260, WALL_WHITE), // 20px pinhole slit at y = 278..298!
+        // Completely sealed right-hand vault (zero openings!)
+        box(680, 100, 26, 376, WALL_WHITE),
+        box(680, 100, 240, 26, WALL_WHITE),
+        box(680, 450, 240, 26, WALL_WHITE),
+        box(894, 100, 26, 376, WALL_WHITE),
+        // Colored reflector wall right across the pinhole
+        box(520, 180, 22, 216, WALL_RED),
+      ],
+      lights: [
+        disk(180, 288, 30, [8.5, 5.2, 1.8]),
+        disk(140, 140, 16, [5.5, 0.8, 0.4]),
+        disk(140, 436, 16, [0.8, 2.6, 6.0]),
+        // Bright outer halo lamps pressing against the sealed vault exterior
+        disk(640, 288, 16, [7.5, 7.5, 7.5]),
+        disk(800, 62, 14, [7.5, 1.5, 1.5]),
+        disk(800, 514, 14, [1.5, 7.5, 2.5]),
+      ],
+    },
+  ];
+
+  // ---------------------------------------------------------------------------
+  // 3 CANONICAL VERIFICATION SCENES (?verify=1)
+  // ---------------------------------------------------------------------------
+  const VERIFY_SCENES = [
+    {
+      id: 'v_cornell',
+      name: '장면 1: 색 반사 코넬 박스',
+      walls: [
+        box(120, 50, 784, 24, WALL_WHITE),
+        box(120, 502, 784, 24, WALL_WHITE),
+        box(120, 50, 24, 476, WALL_RED),
+        box(880, 50, 24, 476, WALL_GREEN),
+        box(320, 210, 90, 156, WALL_WHITE),
+        box(614, 210, 90, 156, WALL_WHITE),
+      ],
+      lights: [
+        disk(512, 130, 26, [6.5, 5.5, 4.2]),
+      ],
+      // Consistency probe points (guaranteed air pixels in varying colors/brightness)
+      probes: [
+        { x: 512, y: 240, label: '중앙 밝음' },
+        { x: 220, y: 288, label: '붉은 벽 근처' },
+        { x: 800, y: 288, label: '초록 벽 근처' },
+        { x: 512, y: 450, label: '아래 그림자' },
+        { x: 40,  y: 40,  label: '외부 어둠' },
+      ],
+    },
+    {
+      id: 'v_cmy',
+      name: '장면 2: 삼색 그림자 기둥',
+      walls: [
+        ...outerWalls(WALL_WHITE.map((c) => c * 0.72)),
+        box(470, 244, 84, 88, WALL_WHITE),
+        box(280, 190, 32, 140, WALL_WHITE),
+        box(712, 190, 32, 140, WALL_WHITE),
+      ],
+      lights: [
+        disk(180, 140, 22, [6.0, 0.35, 0.35]),
+        disk(512, 95,  22, [0.35, 6.0, 0.40]),
+        disk(844, 140, 22, [0.35, 0.55, 6.2]),
+      ],
+      probes: [
+        { x: 512, y: 180, label: '초록 조명' },
+        { x: 350, y: 400, label: '그림자 혼합' },
+        { x: 680, y: 400, label: '그림자 혼합' },
+        { x: 200, y: 380, label: '붉은 그림자' },
+      ],
+    },
+    {
+      id: 'v_sealed',
+      name: '장면 3: 좁은 슬릿 + 완전 밀실',
+      walls: [
+        ...outerWalls(WALL_WHITE),
+        // Left blazing room separated by slit wall
+        box(320, 18, 28, 252, WALL_WHITE),
+        box(320, 306, 28, 252, WALL_WHITE),
+        // Completely sealed vault on right (28px thick walls, zero openings!)
+        box(620, 100, 28, 376, WALL_WHITE),
+        box(620, 100, 280, 28, WALL_WHITE),
+        box(620, 448, 280, 28, WALL_WHITE),
+        box(872, 100, 28, 376, WALL_WHITE),
+      ],
+      lights: [
+        disk(160, 288, 34, [9.0, 6.8, 3.2]),
+        disk(575, 288, 24, [8.5, 8.5, 8.5]), // Right outside sealed vault left wall!
+        disk(760, 56,  18, [8.5, 1.5, 1.5]), // Right above sealed vault top wall!
+        disk(760, 520, 18, [1.5, 8.5, 2.0]), // Right below sealed vault bottom wall!
+        disk(955, 288, 18, [1.5, 3.0, 8.5]), // Right outside sealed vault right wall!
+      ],
+      // Sealed room interior region (strictly inside the 28px walls: x in [656, 864], y in [136, 440])
+      sealedRect: { x0: 660, y0: 140, x1: 860, y1: 436 },
+      probes: [
+        { x: 460, y: 288, label: '슬릿 빛줄기' },
+        { x: 540, y: 180, label: '외부 밝음' },
+        { x: 760, y: 288, label: '밀실 중앙' },
+        { x: 675, y: 288, label: '밀실 벽안쪽' },
+        { x: 760, y: 155, label: '밀실 상단안쪽' },
+      ],
+    },
+  ];
+
+  // Deterministic 1,000 firefly generator (positions/colors/phases)
+  function createFireflies(count, seed = 42) {
+    let s = seed >>> 0;
+    const rand = () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    const palette = [
+      [0.72, 0.14, 0.06],
+      [0.08, 0.68, 0.28],
+      [0.09, 0.26, 0.82],
+      [0.68, 0.10, 0.56],
+      [0.72, 0.52, 0.10],
+      [0.10, 0.62, 0.68],
+    ];
+    const flies = [];
+    for (let i = 0; i < count; i++) {
+      const col = palette[Math.floor(rand() * palette.length)];
+      flies.push({
+        bx: 50 + rand() * (WORLD_W - 100),
+        by: 50 + rand() * (WORLD_H - 100),
+        ax: 10 + rand() * 34,
+        ay: 10 + rand() * 28,
+        fx: 0.4 + rand() * 1.1,
+        fy: 0.4 + rand() * 1.1,
+        ph: rand() * Math.PI * 2,
+        r: 2.0 + rand() * 1.2,
+        color: col,
+      });
+    }
+    return flies;
+  }
+
+  return {
+    WORLD_W,
+    WORLD_H,
+    ROOMS,
+    SANDBOX_PRESETS,
+    VERIFY_SCENES,
+    box,
+    seg,
+    disk,
+    createFireflies,
+  };
+})();
+
+
+// === audio.js ===
+// Procedural Web Audio sound engine (zero external assets).
+const AudioFX = (() => {
+  let ctx = null;
+  let muted = false;
+  let torchGain = null;
+  let chargeOsc = null;
+  let chargeGain = null;
+  let unlocked = false;
+
+  function ensureContext() {
+    if (muted) return null;
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      try {
+        ctx = new AudioCtx();
+      } catch {
+        return null;
+      }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (!unlocked && ctx) {
+      unlocked = true;
+      setupAmbient();
+    }
+    return ctx;
+  }
+
+  function setupAmbient() {
+    if (!ctx) return;
+    // Soft low torch crackle bed (filtered noise)
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const crackle = Math.random() < 0.0007 ? (Math.random() * 2 - 1) * 0.9 : 0;
+      data[i] = (Math.random() * 2 - 1) * 0.045 + crackle;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 340;
+    filter.Q.value = 0.8;
+
+    torchGain = ctx.createGain();
+    torchGain.gain.value = muted ? 0 : 0.16;
+
+    src.connect(filter);
+    filter.connect(torchGain);
+    torchGain.connect(ctx.destination);
+    src.start();
+
+    // Subtle receptor charge hum
+    chargeOsc = ctx.createOscillator();
+    chargeOsc.type = 'triangle';
+    chargeOsc.frequency.value = 220;
+    chargeGain = ctx.createGain();
+    chargeGain.gain.value = 0;
+    chargeOsc.connect(chargeGain);
+    chargeGain.connect(ctx.destination);
+    chargeOsc.start();
+  }
+
+  function unlock() {
+    ensureContext();
+  }
+
+  function setMuted(m) {
+    muted = m;
+    if (torchGain && ctx) {
+      torchGain.gain.setTargetAtTime(muted ? 0 : 0.16, ctx.currentTime, 0.08);
+    }
+    if (chargeGain && ctx && muted) {
+      chargeGain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+    }
+    return muted;
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  function playTone(freq, dur, vol = 0.12, type = 'sine', slideTo = null) {
+    const c = ensureContext();
+    if (!c) return;
+    const t = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur);
+    }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playStep() {
+    const c = ensureContext();
+    if (!c) return;
+    const t = c.currentTime;
+    const len = Math.floor(c.sampleRate * 0.045);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+    }
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 180 + Math.random() * 60;
+    const g = c.createGain();
+    g.gain.value = 0.09;
+    src.connect(f);
+    f.connect(g);
+    g.connect(c.destination);
+    src.start(t);
+  }
+
+  function playPickup() {
+    playTone(440, 0.14, 0.10, 'sine', 660);
+    playTone(660, 0.18, 0.06, 'triangle', 880);
+  }
+
+  function playDrop() {
+    playTone(420, 0.14, 0.09, 'sine', 260);
+  }
+
+  function playDoorOpen() {
+    playTone(130, 0.45, 0.14, 'sawtooth', 85);
+    setTimeout(() => playTone(392, 0.45, 0.10, 'sine'), 80);
+    setTimeout(() => playTone(587.3, 0.65, 0.10, 'sine'), 170);
+  }
+
+  function playFreeze() {
+    playTone(1175, 0.16, 0.045, 'sine', 1568);
+  }
+
+  function playHit() {
+    playTone(165, 0.32, 0.16, 'sawtooth', 62);
+  }
+
+  function playVictory() {
+    const notes = [261.6, 329.6, 392.0, 523.25, 659.25];
+    notes.forEach((n, i) => {
+      setTimeout(() => playTone(n, 0.75, 0.10, 'triangle'), i * 110);
+    });
+  }
+
+  function playDrawTick(isLight) {
+    playTone(isLight ? 720 : 210, 0.035, 0.02, 'sine');
+  }
+
+  function setChargeLevel(level) {
+    if (!ctx || !chargeGain || !chargeOsc || muted) return;
+    const t = ctx.currentTime;
+    const clamped = Math.max(0, Math.min(1, level));
+    chargeGain.gain.setTargetAtTime(clamped * 0.04, t, 0.06);
+    chargeOsc.frequency.setTargetAtTime(220 + clamped * 260, t, 0.06);
+  }
+
+  return {
+    unlock,
+    setMuted,
+    isMuted,
+    playStep,
+    playPickup,
+    playDrop,
+    playDoorOpen,
+    playFreeze,
+    playHit,
+    playVictory,
+    playDrawTick,
+    setChargeLevel,
+  };
+})();
+
+
+// === engine.js ===
+// Direct WebGL2 Radiance Cascades 2D GI engine (zero libraries).
+// Pipeline per frame:
+//  1. Instanced shape rasterizer -> wallTex (RGBA8 albedo + mask) & emitTex (RGBA16F HDR additive)
+//  2. GPU Jump Flooding Algorithm (JFA+1) -> exact Euclidean SDF (R16F)
+//  3. Top-down Radiance Cascades (6 levels, Exact Bilinear Fix, side-aware bounce)
+//  4. Resolve cascade 0 -> irrTex (RGBA16F) & ping-pong prevIrrTex for multi-bounce color bleed
+//  5. Optional async sensor readback via PBO + fenceSync ring (ZERO GPU stall!)
+//  6. Full-resolution composite (wall-masked upsample, tonemap, crisp 1080p game overlay)
+
+class RadianceEngine {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const gl = canvas.getContext('webgl2', {
+      antialias: false,
+      depth: false,
+      stencil: false,
+      alpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true, // needed for pixel consistency verify & screenshots
+    });
+    if (!gl) {
+      throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
+    }
+    this.gl = gl;
+
+    // Detect float/half-float render target extensions
+    this.extColorBufFloat = gl.getExtension('EXT_color_buffer_float');
+    this.extColorBufHalf = gl.getExtension('EXT_color_buffer_half_float');
+    this.extFloatLinear = gl.getExtension('OES_texture_float_linear');
+    this.extTimerQuery = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    this.gpuRenderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+
+    this.hasFloatRT = !!this.extColorBufFloat;
+    this.hasHalfRT = !!this.extColorBufHalf || !!this.extColorBufFloat;
+    if (!this.hasHalfRT) {
+      throw new Error('이 환경은 부동소수점 렌더 타깃(EXT_color_buffer_float / half_float)을 지원하지 않습니다.');
+    }
+
+    // Internal lighting grid (exact 16:9, divisible by 64)
+    // Scene/SDF/Irradiance stay crisp at 1024x576; cascades start at spacing=2 (512x288 probes x 4 dirs)
+    // -> every cascade texture is 1024x576 RGBA16F (4.8x fewer texels -> solid 60-120+ FPS at 1080p!)
+    this.RC_W = 1024;
+    this.RC_H = 576;
+    this.BASE_SPACING = 2;
+    this.NUM_CASCADES = 5;  // k = 0..4 -> dirs: 4, 16, 64, 256, 1024
+    this.BASE_DIR_SIDE = 2; // 2x2 = 4 dirs at cascade 0
+    this.L0 = 3.6;          // Interval length of cascade 0 (>= max parent offset 3.0 -> zero backward rays)
+    this.TEX_W = (this.RC_W / this.BASE_SPACING) * this.BASE_DIR_SIDE; // 1024
+    this.TEX_H = (this.RC_H / this.BASE_SPACING) * this.BASE_DIR_SIDE; // 576
+
+    this.exposure = 1.35;
+    this.bounceStrength = 0.78;
+    this.useBilinearFix = true;
+
+    // Precompute cascade metadata
+    this.cascades = [];
+    for (let k = 0; k < this.NUM_CASCADES; k++) {
+      const spacing = this.BASE_SPACING << k;
+      const dirSide = this.BASE_DIR_SIDE << k;
+      const tStart = (this.L0 * (Math.pow(4, k) - 1)) / 3;
+      const tEnd = (this.L0 * (Math.pow(4, k + 1) - 1)) / 3;
+      this.cascades.push({
+        level: k,
+        spacing,
+        dirSide,
+        numDirs: dirSide * dirSide,
+        probesX: this.RC_W / spacing,
+        probesY: this.RC_H / spacing,
+        tStart,
+        tEnd,
+      });
+    }
+
+    this._initPrograms();
+    this._initBuffers();
+    this._initTargets();
+    this._initOverlay();
+    this._initAsyncReadback();
+  }
+
+  _compile(type, src) {
+    const gl = this.gl;
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh);
+      gl.deleteShader(sh);
+      throw new Error(`Shader compile error:\n${log}`);
+    }
+    return sh;
+  }
+
+  _link(vsSrc, fsSrc) {
+    const gl = this.gl;
+    const prog = gl.createProgram();
+    const vs = this._compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = this._compile(gl.FRAGMENT_SHADER, fsSrc);
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(`Program link error:\n${gl.getProgramInfoLog(prog)}`);
+    }
+    return prog;
+  }
+
+  _getUniforms(prog, names) {
+    const map = {};
+    for (const n of names) {
+      map[n] = this.gl.getUniformLocation(prog, n);
+    }
+    return map;
+  }
+
+  _initPrograms() {
+    this.pShape = this._link(Shaders.SHAPE_VS, Shaders.SHAPE_FS);
+    this.uShape = this._getUniforms(this.pShape, ['uWorldSize', 'uIsEmitter', 'uAaWidth']);
+
+    this.pJfaSeed = this._link(Shaders.FULLSCREEN_VS, Shaders.JFA_SEED_FS);
+    this.uJfaSeed = this._getUniforms(this.pJfaSeed, ['uWallTex', 'uEmitTex', 'uSize']);
+
+    this.pJfaStep = this._link(Shaders.FULLSCREEN_VS, Shaders.JFA_STEP_FS);
+    this.uJfaStep = this._getUniforms(this.pJfaStep, ['uJfaTex', 'uSize', 'uStep']);
+
+    this.pSdf = this._link(Shaders.FULLSCREEN_VS, Shaders.SDF_FS);
+    this.uSdf = this._getUniforms(this.pSdf, ['uJfaTex', 'uWallTex', 'uEmitTex']);
+
+    this.pCascade = this._link(Shaders.FULLSCREEN_VS, Shaders.RC_CASCADE_FS);
+    this.uCascade = this._getUniforms(this.pCascade, [
+      'uWallTex', 'uEmitTex', 'uSdfTex', 'uPrevIrrTex', 'uRcSize', 'uBounceStrength',
+      'uParentTex', 'uLevel', 'uNumLevels', 'uProbes', 'uDirSide', 'uSpacing',
+      'uTStart', 'uTEnd', 'uUseBilinearFix',
+    ]);
+
+    this.pResolve = this._link(Shaders.FULLSCREEN_VS, Shaders.RC_RESOLVE_FS);
+    this.uResolve = this._getUniforms(this.pResolve, [
+      'uCascade0', 'uWallTex', 'uEmitTex', 'uSdfTex', 'uPrevIrrTex',
+      'uRcSize', 'uBounceStrength', 'uDirSide0', 'uBaseSpacing', 'uProbes0',
+    ]);
+
+    this.pBrute = this._link(Shaders.FULLSCREEN_VS, Shaders.BRUTE_FORCE_FS);
+    this.uBrute = this._getUniforms(this.pBrute, [
+      'uWallTex', 'uEmitTex', 'uSdfTex', 'uPrevIrrTex', 'uRcSize', 'uBounceStrength',
+      'uNumRays', 'uMaxDist', 'uPhaseOffset',
+    ]);
+
+    this.pComposite = this._link(Shaders.FULLSCREEN_VS, Shaders.COMPOSITE_FS);
+    this.uComposite = this._getUniforms(this.pComposite, [
+      'uIrrTex', 'uRefTex', 'uWallTex', 'uEmitTex', 'uSdfTex', 'uDebugTex', 'uOverlayTex',
+      'uRcSize', 'uViewMode', 'uSplitX', 'uExposure', 'uIsGame', 'uHasOverlay',
+      'uDebugSubMode', 'uDebugProbes', 'uDebugDirSide', 'uTime',
+    ]);
+
+    this.pSensor = this._link(Shaders.FULLSCREEN_VS, Shaders.SENSOR_FS);
+    this.uSensor = this._getUniforms(this.pSensor, [
+      'uIrrTex', 'uWallTex', 'uRcSize', 'uSensorPos[0]', 'uSensorRadius[0]', 'uSensorCount',
+    ]);
+
+    this.pMetric = this._link(Shaders.FULLSCREEN_VS, Shaders.METRIC_FS);
+    this.uMetric = this._getUniforms(this.pMetric, [
+      'uIrrTex', 'uRefTex', 'uWallTex', 'uExposure',
+    ]);
+  }
+
+  _initBuffers() {
+    const gl = this.gl;
+    // Empty VAO for fullscreen triangle passes
+    this.emptyVao = gl.createVertexArray();
+
+    // Instanced shape VAO (10 floats per instance: geom4 + color4 + meta2)
+    this.MAX_INSTANCES = 4096;
+    this.INSTANCE_STRIDE = 10;
+    this.instanceData = new Float32Array(this.MAX_INSTANCES * this.INSTANCE_STRIDE);
+
+    this.shapeVao = gl.createVertexArray();
+    gl.bindVertexArray(this.shapeVao);
+
+    const quadVerts = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+    this.quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    this.instBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.instBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.instanceData.byteLength, gl.DYNAMIC_DRAW);
+
+    const bytes = this.INSTANCE_STRIDE * 4;
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, bytes, 0);
+    gl.vertexAttribDivisor(1, 1);
+
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, bytes, 16);
+    gl.vertexAttribDivisor(2, 1);
+
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 2, gl.FLOAT, false, bytes, 32);
+    gl.vertexAttribDivisor(3, 1);
+
+    gl.bindVertexArray(null);
+  }
+
+  _makeRT(w, h, internalFormat, format, type, filter = this.gl.NEAREST) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    if (status !== gl.FRAMEBUFFER_COMPLETE) {
+      throw new Error(`Framebuffer incomplete (${w}x${h}, fmt=${internalFormat}): ${status}`);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { tex, fbo, w, h };
+  }
+
+  _initTargets() {
+    const gl = this.gl;
+    const W = this.RC_W;
+    const H = this.RC_H;
+    const hf = gl.HALF_FLOAT;
+    const fl = gl.FLOAT;
+    const linearFloat = this.extFloatLinear ? gl.LINEAR : gl.NEAREST;
+
+    this.wallRT = this._makeRT(W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
+    this.emitRT = this._makeRT(W, H, gl.RGBA16F, gl.RGBA, hf, gl.NEAREST);
+
+    // JFA ping-pong (RG16UI exact integer seed coords: 4 bytes/px, half bandwidth of RG32F!)
+    this.jfaRT = [
+      this._makeRT(W, H, gl.RG16UI, gl.RG_INTEGER, gl.UNSIGNED_SHORT, gl.NEAREST),
+      this._makeRT(W, H, gl.RG16UI, gl.RG_INTEGER, gl.UNSIGNED_SHORT, gl.NEAREST),
+    ];
+
+    this.sdfRT = this._makeRT(W, H, gl.RGBA16F, gl.RGBA, hf, gl.NEAREST);
+
+    // Individual cascade textures so the debug viewer can inspect EVERY level live!
+    this.cascadeRTs = [];
+    for (let k = 0; k < this.NUM_CASCADES; k++) {
+      this.cascadeRTs.push(
+        this._makeRT(this.TEX_W, this.TEX_H, gl.RGBA16F, gl.RGBA, hf, gl.NEAREST)
+      );
+    }
+
+    // Irradiance ping-pong (current frame + previous frame for multi-bounce wall color bleeding)
+    this.irrRT = [
+      this._makeRT(W, H, gl.RGBA16F, gl.RGBA, hf, linearFloat),
+      this._makeRT(W, H, gl.RGBA16F, gl.RGBA, hf, linearFloat),
+    ];
+    this.irrIdx = 0;
+
+    // Ground truth brute-force reference buffer + accumulation helper
+    this.refRT = this._makeRT(W, H, gl.RGBA16F, gl.RGBA, hf, gl.NEAREST);
+    this.refBounceRT = this._makeRT(W, H, gl.RGBA16F, gl.RGBA, hf, gl.NEAREST);
+    this.refAccumRT = this._makeRT(W, H, gl.RGBA32F, gl.RGBA, fl, gl.NEAREST);
+    this.hasReference = false;
+
+    // Downsampled error metric buffer (256 x 144 RGBA32F -> fast CPU reduction)
+    this.MET_W = 256;
+    this.MET_H = 144;
+    this.metricRT = this._makeRT(
+      this.MET_W,
+      this.MET_H,
+      this.hasFloatRT ? gl.RGBA32F : gl.RGBA16F,
+      gl.RGBA,
+      this.hasFloatRT ? fl : hf,
+      gl.NEAREST
+    );
+    this.metricBuf = new Float32Array(this.MET_W * this.MET_H * 4);
+    this.lastMetrics = null;
+
+    // Clear irradiance buffers to pure 0
+    for (const rt of [...this.irrRT, this.refRT, this.refBounceRT]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fbo);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  _initOverlay() {
+    const gl = this.gl;
+    // Match 1024x576 world grid (3.5x faster upload than 1920x1080 while crisp on 1080p!)
+    this.overlayCanvas = document.createElement('canvas');
+    this.overlayCanvas.width = 1024;
+    this.overlayCanvas.height = 576;
+    this.overlayCtx = this.overlayCanvas.getContext('2d');
+
+    this.overlayTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.overlayTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1024, 576, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    // Async GPU timer query ring for accurate live HUD GPU ms readout
+    this.gpuTimerQueries = [];
+    this.lastGpuMs = 0;
+  }
+
+  pollGpuTimers() {
+    const tq = this.extTimerQuery;
+    if (!tq) return;
+    const gl = this.gl;
+    while (this.gpuTimerQueries.length > 0) {
+      const q = this.gpuTimerQueries[0];
+      if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+      const disjoint = gl.getParameter(tq.GPU_DISJOINT_EXT);
+      if (!disjoint) {
+        const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
+        this.lastGpuMs = this.lastGpuMs * 0.8 + (ns / 1e6) * 0.2;
+      }
+      gl.deleteQuery(q);
+      this.gpuTimerQueries.shift();
+    }
+  }
+
+  beginGpuTimer() {
+    const tq = this.extTimerQuery;
+    if (!tq || this.gpuTimerQueries.length > 3) return null;
+    const q = this.gl.createQuery();
+    this.gl.beginQuery(tq.TIME_ELAPSED_EXT, q);
+    return q;
+  }
+
+  endGpuTimer(q) {
+    if (!q || !this.extTimerQuery) return;
+    this.gl.endQuery(this.extTimerQuery.TIME_ELAPSED_EXT);
+    this.gpuTimerQueries.push(q);
+  }
+
+  _initAsyncReadback() {
+    const gl = this.gl;
+    this.SENSOR_MAX = 64;
+    this.sensorRT = this._makeRT(
+      this.SENSOR_MAX,
+      1,
+      gl.RGBA32F,
+      gl.RGBA,
+      gl.FLOAT,
+      gl.NEAREST
+    );
+
+    // 3-slot ring buffer of PBOs + fenceSync objects -> 0ms GPU pipeline stall!
+    this.PBO_SLOTS = 3;
+    this.sensorPBOs = [];
+    this.sensorFences = new Array(this.PBO_SLOTS).fill(null);
+    this.sensorWriteIdx = 0;
+    this.sensorCpuData = new Float32Array(this.SENSOR_MAX * 4);
+    this.sensorReadValid = false;
+    this.sensorPosArr = new Float32Array(this.SENSOR_MAX * 2);
+    this.sensorRadArr = new Float32Array(this.SENSOR_MAX);
+    this.lastReadbackMs = 0;
+    this.maxReadbackMs = 0;
+
+    for (let i = 0; i < this.PBO_SLOTS; i++) {
+      const pbo = gl.createBuffer();
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);
+      gl.bufferData(gl.PIXEL_PACK_BUFFER, this.SENSOR_MAX * 4 * 4, gl.STREAM_READ);
+      this.sensorPBOs.push(pbo);
+    }
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  }
+
+  getCurrentIrrRT() {
+    return this.irrRT[this.irrIdx];
+  }
+
+  resetBounceHistory() {
+    const gl = this.gl;
+    for (const rt of this.irrRT) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, rt.fbo);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  // Pack shape array into float32 instance buffer
+  _packShapes(shapes) {
+    const count = Math.min(shapes.length, this.MAX_INSTANCES);
+    const arr = this.instanceData;
+    for (let i = 0; i < count; i++) {
+      const s = shapes[i];
+      const o = i * this.INSTANCE_STRIDE;
+      if (s.type === 'box') {
+        arr[o + 0] = s.cx;
+        arr[o + 1] = s.cy;
+        arr[o + 2] = s.hw;
+        arr[o + 3] = s.hh;
+        arr[o + 4] = s.color[0];
+        arr[o + 5] = s.color[1];
+        arr[o + 6] = s.color[2];
+        arr[o + 7] = 2.0; // box
+        arr[o + 8] = 0.0;
+        arr[o + 9] = 0.0;
+      } else if (s.type === 'disk') {
+        arr[o + 0] = s.x;
+        arr[o + 1] = s.y;
+        arr[o + 2] = s.r;
+        arr[o + 3] = 0.0;
+        arr[o + 4] = s.color[0];
+        arr[o + 5] = s.color[1];
+        arr[o + 6] = s.color[2];
+        arr[o + 7] = 1.0; // disk
+        arr[o + 8] = s.r;
+        arr[o + 9] = s.soft || 0.0;
+      } else {
+        // Capsule segment
+        arr[o + 0] = s.x0;
+        arr[o + 1] = s.y0;
+        arr[o + 2] = s.x1;
+        arr[o + 3] = s.y1;
+        arr[o + 4] = s.color[0];
+        arr[o + 5] = s.color[1];
+        arr[o + 6] = s.color[2];
+        arr[o + 7] = 0.0; // segment
+        arr[o + 8] = s.r;
+        arr[o + 9] = s.soft || 0.0;
+      }
+    }
+    return count;
+  }
+
+  _drawShapeBatch(targetRT, shapes, isEmitter, aaWidth = 0.35) {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targetRT.fbo);
+    gl.viewport(0, 0, targetRT.w, targetRT.h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    if (!shapes || shapes.length === 0) return;
+
+    const count = this._packShapes(shapes);
+    gl.useProgram(this.pShape);
+    gl.uniform2f(this.uShape.uWorldSize, this.RC_W, this.RC_H);
+    gl.uniform1i(this.uShape.uIsEmitter, isEmitter ? 1 : 0);
+    gl.uniform1f(this.uShape.uAaWidth, aaWidth);
+
+    if (isEmitter) {
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.blendFunc(gl.ONE, gl.ONE);
+    } else {
+      gl.disable(gl.BLEND);
+    }
+
+    gl.bindVertexArray(this.shapeVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.instBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.instanceData.subarray(0, count * this.INSTANCE_STRIDE));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    gl.bindVertexArray(null);
+    gl.disable(gl.BLEND);
+  }
+
+  uploadOverlay() {
+    const gl = this.gl;
+    gl.bindTexture(gl.TEXTURE_2D, this.overlayTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.overlayCanvas);
+  }
+
+  // Runs scene rasterization + JFA SDF + 6-level Radiance Cascades + Resolve.
+  renderLighting(walls, emitters) {
+    const gl = this.gl;
+    const W = this.RC_W;
+    const H = this.RC_H;
+
+    // 1. Rasterize walls (albedo+mask) and emitters (additive HDR) in 1 instanced draw call each
+    this._drawShapeBatch(this.wallRT, walls, false, 0.25);
+    this._drawShapeBatch(this.emitRT, emitters, true, 0.35);
+
+    gl.bindVertexArray(this.emptyVao);
+    gl.disable(gl.BLEND);
+
+    // 2. JFA Seed
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.jfaRT[0].fbo);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(this.pJfaSeed);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uJfaSeed.uWallTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uJfaSeed.uEmitTex, 1);
+    gl.uniform2i(this.uJfaSeed.uSize, W, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 3. JFA Steps (512, 256, ..., 2, 1, plus extra 1 pass = JFA+1 for exact Euclidean SDF)
+    let readIdx = 0;
+    gl.useProgram(this.pJfaStep);
+    gl.uniform2i(this.uJfaStep.uSize, W, H);
+    const steps = [512, 256, 128, 64, 32, 16, 8, 4, 2, 1, 1];
+    for (const step of steps) {
+      const writeIdx = 1 - readIdx;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.jfaRT[writeIdx].fbo);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.jfaRT[readIdx].tex);
+      gl.uniform1i(this.uJfaStep.uJfaTex, 0);
+      gl.uniform1i(this.uJfaStep.uStep, step);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      readIdx = writeIdx;
+    }
+
+    // 4. Convert nearest seed + masks into packed RGBA16F SDF (r=dist, g=wallMask, b=emitMask)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sdfRT.fbo);
+    gl.useProgram(this.pSdf);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.jfaRT[readIdx].tex);
+    gl.uniform1i(this.uSdf.uJfaTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uSdf.uWallTex, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uSdf.uEmitTex, 2);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 5. Radiance Cascades top-down merge (k = 5 down to 0)
+    const prevIrrRT = this.irrRT[this.irrIdx];
+    const nextIrrIdx = 1 - this.irrIdx;
+    const nextIrrRT = this.irrRT[nextIrrIdx];
+
+    gl.useProgram(this.pCascade);
+    gl.viewport(0, 0, this.TEX_W, this.TEX_H);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uCascade.uWallTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uCascade.uEmitTex, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.sdfRT.tex);
+    gl.uniform1i(this.uCascade.uSdfTex, 2);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, prevIrrRT.tex);
+    gl.uniform1i(this.uCascade.uPrevIrrTex, 3);
+
+    gl.uniform2f(this.uCascade.uRcSize, W, H);
+    gl.uniform1f(this.uCascade.uBounceStrength, this.bounceStrength);
+    gl.uniform1i(this.uCascade.uNumLevels, this.NUM_CASCADES);
+    gl.uniform1i(this.uCascade.uUseBilinearFix, this.useBilinearFix ? 1 : 0);
+
+    for (let k = this.NUM_CASCADES - 1; k >= 0; k--) {
+      const c = this.cascades[k];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.cascadeRTs[k].fbo);
+      gl.activeTexture(gl.TEXTURE4);
+      const parentTex = k < this.NUM_CASCADES - 1 ? this.cascadeRTs[k + 1].tex : this.cascadeRTs[0].tex;
+      gl.bindTexture(gl.TEXTURE_2D, parentTex);
+      gl.uniform1i(this.uCascade.uParentTex, 4);
+      gl.uniform1i(this.uCascade.uLevel, k);
+      gl.uniform2i(this.uCascade.uProbes, c.probesX, c.probesY);
+      gl.uniform1i(this.uCascade.uDirSide, c.dirSide);
+      gl.uniform1i(this.uCascade.uSpacing, c.spacing);
+      gl.uniform1f(this.uCascade.uTStart, c.tStart);
+      gl.uniform1f(this.uCascade.uTEnd, c.tEnd);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // 6. Resolve cascade 0 -> nextIrrRT (wall-masked bilinear + visibility check)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nextIrrRT.fbo);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(this.pResolve);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uResolve.uWallTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uResolve.uEmitTex, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.sdfRT.tex);
+    gl.uniform1i(this.uResolve.uSdfTex, 2);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, prevIrrRT.tex);
+    gl.uniform1i(this.uResolve.uPrevIrrTex, 3);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, this.cascadeRTs[0].tex);
+    gl.uniform1i(this.uResolve.uCascade0, 4);
+    gl.uniform2f(this.uResolve.uRcSize, W, H);
+    gl.uniform1f(this.uResolve.uBounceStrength, this.bounceStrength);
+    gl.uniform1i(this.uResolve.uDirSide0, this.BASE_DIR_SIDE);
+    gl.uniform1i(this.uResolve.uBaseSpacing, this.BASE_SPACING);
+    gl.uniform2i(this.uResolve.uProbes0, this.cascades[0].probesX, this.cascades[0].probesY);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.irrIdx = nextIrrIdx;
+  }
+
+  // Run multi-bounce warmup so indirect wall color bleeding fully converges (used on scene switches / verify)
+  settleLighting(walls, emitters, iterations = 10) {
+    this.resetBounceHistory();
+    for (let i = 0; i < iterations; i++) {
+      this.renderLighting(walls, emitters);
+    }
+    this.gl.finish();
+  }
+
+  // Brute-force Ground Truth reference renderer (exact same scene & bounce equation!).
+  // Accumulates stratified sub-passes (e.g. 4 x 256 = 1024 rays/pixel) and iterates wall bounces.
+  computeGroundTruth(walls, emitters, raysPerPass = 256, subPasses = 2, bounceIters = 6) {
+    const gl = this.gl;
+    const W = this.RC_W;
+    const H = this.RC_H;
+
+    // Ensure wall/emit/SDF textures match the given scene
+    this._drawShapeBatch(this.wallRT, walls, false, 0.25);
+    this._drawShapeBatch(this.emitRT, emitters, true, 0.35);
+
+    gl.bindVertexArray(this.emptyVao);
+    gl.disable(gl.BLEND);
+
+    // Recompute JFA SDF for this exact scene
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.jfaRT[0].fbo);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(this.pJfaSeed);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uJfaSeed.uWallTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uJfaSeed.uEmitTex, 1);
+    gl.uniform2i(this.uJfaSeed.uSize, W, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    let readIdx = 0;
+    gl.useProgram(this.pJfaStep);
+    gl.uniform2i(this.uJfaStep.uSize, W, H);
+    for (const step of [512, 256, 128, 64, 32, 16, 8, 4, 2, 1, 1]) {
+      const writeIdx = 1 - readIdx;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.jfaRT[writeIdx].fbo);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.jfaRT[readIdx].tex);
+      gl.uniform1i(this.uJfaStep.uJfaTex, 0);
+      gl.uniform1i(this.uJfaStep.uStep, step);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      readIdx = writeIdx;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sdfRT.fbo);
+    gl.useProgram(this.pSdf);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.jfaRT[readIdx].tex);
+    gl.uniform1i(this.uSdf.uJfaTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uSdf.uWallTex, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uSdf.uEmitTex, 2);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Clear bounce source buffer
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.refBounceRT.fbo);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.refRT.fbo);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    gl.useProgram(this.pBrute);
+    gl.viewport(0, 0, W, H);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uBrute.uWallTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uBrute.uEmitTex, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.sdfRT.tex);
+    gl.uniform1i(this.uBrute.uSdfTex, 2);
+    gl.uniform2f(this.uBrute.uRcSize, W, H);
+    gl.uniform1f(this.uBrute.uBounceStrength, this.bounceStrength);
+    gl.uniform1f(this.uBrute.uMaxDist, Math.hypot(W, H));
+
+    // Iterative bounce convergence starting from converged RC? NO! Start from 0 (completely independent!)
+    let bRead = this.refBounceRT;
+    let bWrite = this.refRT;
+    const iters = this.bounceStrength > 0.001 ? bounceIters : 1;
+    const fastRays = Math.min(256, raysPerPass);
+
+    for (let it = 0; it < iters; it++) {
+      const isLast = it === iters - 1;
+      const numRays = isLast ? raysPerPass : Math.min(128, fastRays);
+      const passes = isLast ? subPasses : 1;
+
+      if (passes === 1) {
+        gl.disable(gl.BLEND);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bWrite.fbo);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, bRead.tex);
+        gl.uniform1i(this.uBrute.uPrevIrrTex, 3);
+        gl.uniform1i(this.uBrute.uNumRays, numRays);
+        gl.uniform1f(this.uBrute.uPhaseOffset, 0.0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else {
+        // Multi-pass additive stratified accumulation directly into bWrite with CONSTANT_ALPHA = 1/passes
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bWrite.fbo);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.blendEquation(gl.FUNC_ADD);
+        gl.blendColor(1 / passes, 1 / passes, 1 / passes, 1 / passes);
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, bRead.tex);
+        gl.uniform1i(this.uBrute.uPrevIrrTex, 3);
+        gl.uniform1i(this.uBrute.uNumRays, numRays);
+        for (let sp = 0; sp < passes; sp++) {
+          gl.uniform1f(this.uBrute.uPhaseOffset, sp / passes);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        gl.disable(gl.BLEND);
+      }
+      const tmp = bRead;
+      bRead = bWrite;
+      bWrite = tmp;
+    }
+
+    // Ensure final result lives in this.refRT
+    if (bRead !== this.refRT) {
+      // One extra 1-pass copy (rare if odd iters)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.refRT.fbo);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bRead.fbo);
+      gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    }
+
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.hasReference = true;
+    gl.finish();
+    return this.computeComparisonMetrics();
+  }
+
+  // Compute MAE, RMSE, PSNR, maxErr between current RC irrRT and refRT in tonemapped display space [0,1].
+  computeComparisonMetrics() {
+    if (!this.hasReference) return null;
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.metricRT.fbo);
+    gl.viewport(0, 0, this.MET_W, this.MET_H);
+    gl.disable(gl.BLEND);
+    gl.useProgram(this.pMetric);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.getCurrentIrrRT().tex);
+    gl.uniform1i(this.uMetric.uIrrTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.refRT.tex);
+    gl.uniform1i(this.uMetric.uRefTex, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uMetric.uWallTex, 2);
+    gl.uniform1f(this.uMetric.uExposure, this.exposure);
+
+    gl.bindVertexArray(this.emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+
+    gl.readPixels(0, 0, this.MET_W, this.MET_H, gl.RGBA, gl.FLOAT, this.metricBuf);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let maeSum = 0;
+    let mseSum = 0;
+    let maxErr = 0;
+    let count = 0;
+    const d = this.metricBuf;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 0.5) continue; // skip solid wall texels
+      maeSum += d[i + 0];
+      mseSum += d[i + 1];
+      if (d[i + 2] > maxErr) maxErr = d[i + 2];
+      count++;
+    }
+    const mae = count > 0 ? maeSum / count : 0;
+    const mse = count > 0 ? mseSum / count : 0;
+    const rmse = Math.sqrt(mse);
+    const psnr = mse > 1e-10 ? 10 * Math.log10(1.0 / mse) : 99.9;
+    this.lastMetrics = { mae, rmse, psnr, maxErr, samples: count };
+    return this.lastMetrics;
+  }
+
+  // Zero-stall asynchronous GPU sensor readback using PBO ring + fenceSync!
+  // Never calls gl.finish() or blocks with timeout > 0 during normal gameplay.
+  updateSensorsAsync(sensors) {
+    const gl = this.gl;
+    const count = Math.min(sensors.length, this.SENSOR_MAX);
+    const t0 = performance.now();
+
+    // 1. Non-blocking poll on oldest pending PBO slots
+    for (let k = 0; k < this.PBO_SLOTS; k++) {
+      const idx = (this.sensorWriteIdx + 1 + k) % this.PBO_SLOTS;
+      const fence = this.sensorFences[idx];
+      if (!fence) continue;
+      const status = gl.clientWaitSync(fence, 0, 0); // timeout = 0 -> ZERO STALL!
+      if (status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED) {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.sensorPBOs[idx]);
+        gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, this.sensorCpuData);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        gl.deleteSync(fence);
+        this.sensorFences[idx] = null;
+        this.sensorReadValid = true;
+      }
+    }
+
+    // 2. Render sensor strip directly from current displayed irrRT into sensorRT
+    if (count > 0 && !this.sensorFences[this.sensorWriteIdx]) {
+      for (let i = 0; i < count; i++) {
+        this.sensorPosArr[i * 2] = sensors[i].x;
+        // Convert world y (top-down 0=top) to WebGL texture y (bottom-up 0=bottom)
+        this.sensorPosArr[i * 2 + 1] = this.RC_H - sensors[i].y;
+        this.sensorRadArr[i] = sensors[i].r || 0;
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.sensorRT.fbo);
+      gl.viewport(0, 0, this.SENSOR_MAX, 1);
+      gl.disable(gl.BLEND);
+      gl.useProgram(this.pSensor);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.getCurrentIrrRT().tex);
+      gl.uniform1i(this.uSensor.uIrrTex, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+      gl.uniform1i(this.uSensor.uWallTex, 1);
+      gl.uniform2f(this.uSensor.uRcSize, this.RC_W, this.RC_H);
+      gl.uniform2fv(this.uSensor['uSensorPos[0]'], this.sensorPosArr);
+      gl.uniform1fv(this.uSensor['uSensorRadius[0]'], this.sensorRadArr);
+      gl.uniform1i(this.uSensor.uSensorCount, count);
+      gl.bindVertexArray(this.emptyVao);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(null);
+
+      // Enqueue async DMA read into current ring PBO slot
+      const slot = this.sensorWriteIdx;
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.sensorPBOs[slot]);
+      gl.readPixels(0, 0, this.SENSOR_MAX, 1, gl.RGBA, gl.FLOAT, 0);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      this.sensorFences[slot] = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      this.sensorWriteIdx = (slot + 1) % this.PBO_SLOTS;
+    }
+
+    const dt = performance.now() - t0;
+    this.lastReadbackMs = dt;
+    if (dt > this.maxReadbackMs) this.maxReadbackMs = dt;
+    return this.sensorCpuData;
+  }
+
+  // Synchronous sensor read used strictly by ?verify=1 automated tests (never in game loop).
+  readSensorsSync(sensors) {
+    const gl = this.gl;
+    const count = Math.min(sensors.length, this.SENSOR_MAX);
+    const out = new Float32Array(this.SENSOR_MAX * 4);
+    if (count === 0) return out;
+    for (let i = 0; i < count; i++) {
+      this.sensorPosArr[i * 2] = sensors[i].x;
+      this.sensorPosArr[i * 2 + 1] = this.RC_H - sensors[i].y;
+      this.sensorRadArr[i] = sensors[i].r || 0;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sensorRT.fbo);
+    gl.viewport(0, 0, this.SENSOR_MAX, 1);
+    gl.disable(gl.BLEND);
+    gl.useProgram(this.pSensor);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.getCurrentIrrRT().tex);
+    gl.uniform1i(this.uSensor.uIrrTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uSensor.uWallTex, 1);
+    gl.uniform2f(this.uSensor.uRcSize, this.RC_W, this.RC_H);
+    gl.uniform2fv(this.uSensor['uSensorPos[0]'], this.sensorPosArr);
+    gl.uniform1fv(this.uSensor['uSensorRadius[0]'], this.sensorRadArr);
+    gl.uniform1i(this.uSensor.uSensorCount, count);
+    gl.bindVertexArray(this.emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.readPixels(0, 0, this.SENSOR_MAX, 1, gl.RGBA, gl.FLOAT, out);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return out;
+  }
+
+  // Read full irradiance inside a world rectangle (top-down y) for ?verify=1 sealed room leak test.
+  measureRectIrradiance(x0, y0, x1, y1) {
+    const gl = this.gl;
+    const rx0 = Math.max(0, Math.floor(x0));
+    const rx1 = Math.min(this.RC_W, Math.ceil(x1));
+    const ry0 = Math.max(0, Math.floor(this.RC_H - y1)); // flip to WebGL Y
+    const ry1 = Math.min(this.RC_H, Math.ceil(this.RC_H - y0));
+    const w = Math.max(1, rx1 - rx0);
+    const h = Math.max(1, ry1 - ry0);
+    const buf = new Float32Array(w * h * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.getCurrentIrrRT().fbo);
+    gl.readPixels(rx0, ry0, w, h, gl.RGBA, gl.FLOAT, buf);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let maxCh = 0;
+    let sumLum = 0;
+    let n = w * h;
+    for (let i = 0; i < buf.length; i += 4) {
+      const r = buf[i];
+      const g = buf[i + 1];
+      const b = buf[i + 2];
+      const m = Math.max(r, g, b);
+      if (m > maxCh) maxCh = m;
+      sumLum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    return { maxChannel: maxCh, meanLum: sumLum / Math.max(1, n), pixels: n };
+  }
+
+  // Read actual rendered canvas sRGB pixel (0..1) at world coordinate (top-down y).
+  sampleCanvasPixel(wx, wy) {
+    const gl = this.gl;
+    const px = Math.max(0, Math.min(this.canvas.width - 1, Math.round((wx / this.RC_W) * this.canvas.width)));
+    const py = Math.max(0, Math.min(this.canvas.height - 1, Math.round(((this.RC_H - wy) / this.RC_H) * this.canvas.height)));
+    const buf = new Uint8Array(4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    return [buf[0] / 255, buf[1] / 255, buf[2] / 255];
+  }
+
+  // Matches COMPOSITE_FS tonemapLinearToDisplay verbatim.
+  tonemapCPU(rgb) {
+    return rgb.map((v) => {
+      let c = Math.max(v * this.exposure, 0);
+      c = c / (1 + c * 0.65);
+      return Math.pow(Math.min(1, Math.max(0, c)), 1 / 2.2);
+    });
+  }
+
+  // Convert world coordinates (top-down: y=0 at top) to WebGL shape coordinates (bottom-up: y=0 at bottom).
+  static flipShapesY(shapes) {
+    const H = WORLD_H;
+    return shapes.map((s) => {
+      if (s.type === 'box') {
+        return { ...s, cy: H - s.cy };
+      }
+      if (s.type === 'disk') {
+        return { ...s, y: H - s.y };
+      }
+      return { ...s, y0: H - s.y0, y1: H - s.y1 };
+    });
+  }
+
+  composite(opts) {
+    const gl = this.gl;
+    const {
+      viewMode = 0, // 0=final, 1=split, 2=diff*4, 3=reference, 4=cascade
+      splitX = 0.5,
+      isGame = true,
+      hasOverlay = false,
+      debugCascade = 0,
+      debugSubMode = 0,
+      time = 0,
+    } = opts;
+
+    if (hasOverlay) {
+      this.uploadOverlay();
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.disable(gl.BLEND);
+    gl.useProgram(this.pComposite);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.getCurrentIrrRT().tex);
+    gl.uniform1i(this.uComposite.uIrrTex, 0);
+
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.refRT.tex);
+    gl.uniform1i(this.uComposite.uRefTex, 1);
+
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.wallRT.tex);
+    gl.uniform1i(this.uComposite.uWallTex, 2);
+
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.emitRT.tex);
+    gl.uniform1i(this.uComposite.uEmitTex, 3);
+
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, this.sdfRT.tex);
+    gl.uniform1i(this.uComposite.uSdfTex, 4);
+
+    const cIdx = Math.max(0, Math.min(this.NUM_CASCADES - 1, debugCascade));
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.cascadeRTs[cIdx].tex);
+    gl.uniform1i(this.uComposite.uDebugTex, 5);
+
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, this.overlayTex);
+    gl.uniform1i(this.uComposite.uOverlayTex, 6);
+
+    gl.uniform2f(this.uComposite.uRcSize, this.RC_W, this.RC_H);
+    gl.uniform1i(this.uComposite.uViewMode, viewMode);
+    gl.uniform1f(this.uComposite.uSplitX, splitX);
+    gl.uniform1f(this.uComposite.uExposure, this.exposure);
+    gl.uniform1i(this.uComposite.uIsGame, isGame ? 1 : 0);
+    gl.uniform1i(this.uComposite.uHasOverlay, hasOverlay ? 1 : 0);
+    gl.uniform1i(this.uComposite.uDebugSubMode, debugSubMode);
+    gl.uniform2i(this.uComposite.uDebugProbes, this.cascades[cIdx].probesX, this.cascades[cIdx].probesY);
+    gl.uniform1i(this.uComposite.uDebugDirSide, this.cascades[cIdx].dirSide);
+    gl.uniform1f(this.uComposite.uTime, time);
+
+    gl.bindVertexArray(this.emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+  }
+}
+
+
+// === game.js ===
+// Dungeon game simulation (5 rooms) + autonomous bot (?demo=1).
+// All light rules (doors, shadow enemies, player illumination) read strictly
+// from the GPU's async sensor readback buffer so gameplay === visible pixels.
+
+// Matches visible screen brightness across Red, Green, Blue, and White light identically
+// (tonemapped max channel >= 0.38 corresponds to linear ~0.095 -> clearly lit floor in all hues!).
+const ENEMY_DARK_DISPLAY_THRESH = 0.38;
+
+function linearToDisplayMax(rgb, exposure = 1.35) {
+  let mx = 0;
+  for (let i = 0; i < 3; i++) {
+    let c = Math.max(rgb[i] * exposure, 0);
+    c = c / (1 + c * 0.65);
+    const s = Math.pow(Math.min(1, Math.max(0, c)), 1 / 2.2);
+    if (s > mx) mx = s;
+  }
+  return mx;
+}
+
+class DungeonGame {
+  constructor(callbacks = {}) {
+    this.cb = callbacks;
+    this.roomIndex = 0;
+    this.room = null;
+    this.player = null;
+    this.lanterns = [];
+    this.doors = [];
+    this.enemies = [];
+    this.particles = [];
+    this.heldLanternId = null;
+    this.keys = {};
+    this.aimAngle = 0;
+    this.elapsed = 0;
+    this.roomElapsed = 0;
+    this.stepTimer = 0;
+    this.won = false;
+    this.hits = 0;
+    this.botActive = false;
+    this.botStep = 0;
+    this.botWaitTimer = 0;
+    this.botHistory = [];
+    this.sensorList = [];
+    this.playerLight = [0, 0, 0, 0];
+    this.roomBannerTimer = 0;
+
+    this.loadRoom(0, false);
+  }
+
+  loadRoom(idx, keepTimer = true) {
+    const def = Levels.ROOMS[idx];
+    this.roomIndex = idx;
+    this.room = def;
+    if (!keepTimer) {
+      this.elapsed = 0;
+      this.hits = 0;
+      this.won = false;
+    }
+    this.roomElapsed = 0;
+    this.heldLanternId = null;
+    this.player = {
+      x: def.spawn.x,
+      y: def.spawn.y,
+      r: 12,
+      speed: 205,
+      faceX: 1,
+      faceY: 0,
+      invuln: 0.7,
+      torchPhase: 0,
+    };
+    this.lanterns = def.lanterns.map((l) => ({ ...l, bob: Math.random() * 6.28 }));
+    this.doors = def.doors.map((d) => ({
+      ...d,
+      charge: 0,
+      open: false,
+      openAnim: 0,
+      sensorRGB: [0, 0, 0],
+      sensorLum: 0,
+    }));
+    this.enemies = def.enemies.map((e) => ({
+      ...e,
+      homeX: e.x,
+      homeY: e.y,
+      frozen: false,
+      wasFrozen: false,
+      lightLum: 0,
+      lightRGB: [0, 0, 0],
+      pulse: Math.random() * 6.28,
+    }));
+    this.particles = [];
+    this.botStep = 0;
+    this.botWaitTimer = 0;
+    this.roomBannerTimer = 2.4;
+
+    if (this.cb.onRoomChange) {
+      this.cb.onRoomChange(def, idx, Levels.ROOMS.length);
+    }
+  }
+
+  setBotActive(active) {
+    this.botActive = active;
+    if (active) {
+      this.botStep = 0;
+      this.botWaitTimer = 0;
+    }
+  }
+
+  // Returns list of wall boxes (including closed/sliding doors) in world top-down coords.
+  getWalls() {
+    const walls = this.room.walls.slice();
+    for (const d of this.doors) {
+      if (d.openAnim < 0.98) {
+        const closedH = d.h * (1 - d.openAnim);
+        if (closedH > 3) {
+          walls.push({
+            type: 'box',
+            cx: d.x,
+            cy: d.y - d.h * 0.5 + closedH * 0.5,
+            hw: d.w * 0.5,
+            hh: closedH * 0.5,
+            color: d.wallColor,
+          });
+        }
+      }
+    }
+    return walls;
+  }
+
+  // Returns list of emissive disks in world top-down coords.
+  getLights(time) {
+    const lights = [];
+    const flicker = 1.0 + Math.sin(time * 9.3) * 0.05 + Math.sin(time * 15.7) * 0.03;
+
+    // Static dungeon braziers/beacons
+    for (const l of this.room.staticLights) {
+      lights.push({
+        type: 'disk',
+        x: l.x,
+        y: l.y,
+        r: l.r * (0.96 + 0.04 * flicker),
+        color: [l.color[0] * flicker, l.color[1] * flicker, l.color[2] * flicker],
+        soft: 0.3,
+      });
+    }
+
+    // Player's warm golden torch (offset slightly toward facing direction)
+    const tx = this.player.x + this.player.faceX * 15;
+    const ty = this.player.y + this.player.faceY * 15;
+    const clampedTorch = this._clampOutOfWalls(tx, ty, 6);
+    lights.push({
+      type: 'disk',
+      x: clampedTorch.x,
+      y: clampedTorch.y,
+      r: 8.5,
+      // Warm torch balanced so room feels atmospheric without trivially unlocking pure R/G/B/White doors alone
+      color: [2.75 * flicker, 1.75 * flicker, 0.72 * flicker],
+      soft: 0.35,
+    });
+
+    // Colored lanterns (carried or placed on floor)
+    for (const l of this.lanterns) {
+      const pulse = 1.0 + Math.sin(time * 3.8 + l.bob) * 0.04;
+      lights.push({
+        type: 'disk',
+        x: l.x,
+        y: l.y,
+        r: l.r,
+        color: [l.color[0] * pulse, l.color[1] * pulse, l.color[2] * pulse],
+        soft: 0.25,
+      });
+    }
+
+    // Subtle open-door glowing runes (tiny, doesn't pollute receptor readings when closed)
+    for (const d of this.doors) {
+      if (d.open) {
+        lights.push({
+          type: 'disk',
+          x: d.sensorX,
+          y: d.sensorY,
+          r: 6,
+          color: [d.wallColor[0] * 1.4, d.wallColor[1] * 1.4, d.wallColor[2] * 1.4],
+          soft: 0.2,
+        });
+      }
+    }
+
+    return lights;
+  }
+
+  // Sensor descriptor list passed verbatim to GPU async PBO readback shader.
+  getSensors() {
+    const s = [];
+    // 0: Player illumination
+    s.push({ kind: 'player', x: this.player.x, y: this.player.y, r: 8 });
+    // Door crystal receptors
+    for (const d of this.doors) {
+      s.push({ kind: 'door', id: d.id, x: d.sensorX, y: d.sensorY, r: 10 });
+    }
+    // Shadow enemies
+    for (const e of this.enemies) {
+      s.push({ kind: 'enemy', id: e.id, x: e.x, y: e.y, r: e.r * 0.85 });
+    }
+    this.sensorList = s;
+    return s;
+  }
+
+  _meetsDoorReq(rgb, req) {
+    const [r, g, b] = rgb;
+    if (req.mode === 'red') return r >= req.r && r > b * 1.25;
+    if (req.mode === 'blue') return b >= req.b && b > r * 1.25;
+    if (req.mode === 'green') return g >= req.g && g > r * 1.25 && g > b * 1.15;
+    if (req.mode === 'magenta') return r >= req.r && b >= req.b && g <= Math.max(r, b) * 0.92;
+    if (req.mode === 'cyan') return g >= req.g && b >= req.b && r <= Math.max(g, b) * 0.92;
+    if (req.mode === 'white') return r >= req.r && g >= req.g && b >= req.b;
+    return r >= req.r && g >= req.g && b >= req.b;
+  }
+
+  // Apply async GPU sensor values directly to gameplay state.
+  applySensorValues(sensorData, valid) {
+    if (!valid || !this.sensorList.length) return;
+    let idx = 0;
+    this.playerLight = [
+      sensorData[idx * 4 + 0],
+      sensorData[idx * 4 + 1],
+      sensorData[idx * 4 + 2],
+      sensorData[idx * 4 + 3],
+    ];
+    idx++;
+
+    for (const d of this.doors) {
+      d.sensorRGB = [
+        sensorData[idx * 4 + 0],
+        sensorData[idx * 4 + 1],
+        sensorData[idx * 4 + 2],
+      ];
+      d.sensorLum = sensorData[idx * 4 + 3];
+      idx++;
+    }
+
+    for (const e of this.enemies) {
+      e.lightRGB = [
+        sensorData[idx * 4 + 0],
+        sensorData[idx * 4 + 1],
+        sensorData[idx * 4 + 2],
+      ];
+      e.lightLum = sensorData[idx * 4 + 3];
+      idx++;
+    }
+  }
+
+  _pointHitsWalls(x, y, radius, walls) {
+    for (const w of walls) {
+      const dx = Math.max(0, Math.abs(x - w.cx) - w.hw);
+      const dy = Math.max(0, Math.abs(y - w.cy) - w.hh);
+      if (dx * dx + dy * dy < radius * radius) return true;
+    }
+    return false;
+  }
+
+  _clampOutOfWalls(x, y, radius) {
+    const walls = this.getWalls();
+    let nx = Math.max(radius + 2, Math.min(WORLD_W - radius - 2, x));
+    let ny = Math.max(radius + 2, Math.min(WORLD_H - radius - 2, y));
+    for (let iter = 0; iter < 3; iter++) {
+      for (const w of walls) {
+        const cx = Math.max(w.cx - w.hw, Math.min(nx, w.cx + w.hw));
+        const cy = Math.max(w.cy - w.hh, Math.min(ny, w.cy + w.hh));
+        const dx = nx - cx;
+        const dy = ny - cy;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < radius * radius) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.001) {
+            const push = radius - dist;
+            nx += (dx / dist) * push;
+            ny += (dy / dist) * push;
+          } else {
+            // Inside box: push along shallowest axis
+            const ox = w.hw + radius - Math.abs(nx - w.cx);
+            const oy = w.hh + radius - Math.abs(ny - w.cy);
+            if (ox < oy) nx += nx < w.cx ? -ox : ox;
+            else ny += ny < w.cy ? -oy : oy;
+          }
+        }
+      }
+    }
+    return { x: nx, y: ny };
+  }
+
+  toggleInteract() {
+    if (this.won) return false;
+    if (this.heldLanternId) {
+      const l = this.lanterns.find((it) => it.id === this.heldLanternId);
+      if (l) {
+        const dropPos = this._clampOutOfWalls(
+          this.player.x + this.player.faceX * 22,
+          this.player.y + this.player.faceY * 22,
+          l.r + 3
+        );
+        l.x = dropPos.x;
+        l.y = dropPos.y;
+      }
+      this.heldLanternId = null;
+      AudioFX.playDrop();
+      return true;
+    }
+
+    // Pick up nearest lantern within 52px
+    let best = null;
+    let bestD = 52;
+    for (const l of this.lanterns) {
+      const d = Math.hypot(l.x - this.player.x, l.y - this.player.y);
+      if (d < bestD) {
+        bestD = d;
+        best = l;
+      }
+    }
+    if (best) {
+      this.heldLanternId = best.id;
+      AudioFX.playPickup();
+      return true;
+    }
+    return false;
+  }
+
+  _getBotMove() {
+    const plan = this.room.botPlan || [];
+    if (this.botStep >= plan.length) return { mx: 0, my: 0 };
+    const step = plan[this.botStep];
+
+    if (step.action === 'goto') {
+      const dx = step.x - this.player.x;
+      const dy = step.y - this.player.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 10) {
+        this.botStep++;
+        return { mx: 0, my: 0 };
+      }
+      return { mx: dx / d, my: dy / d };
+    }
+
+    if (step.action === 'pickup') {
+      const l = this.lanterns.find((it) => it.id === step.id);
+      if (!l) {
+        this.botStep++;
+        return { mx: 0, my: 0 };
+      }
+      const d = Math.hypot(l.x - this.player.x, l.y - this.player.y);
+      if (this.heldLanternId === step.id) {
+        this.botStep++;
+        return { mx: 0, my: 0 };
+      }
+      if (d < 46) {
+        this.heldLanternId = step.id;
+        AudioFX.playPickup();
+        this.botStep++;
+        return { mx: 0, my: 0 };
+      }
+      return { mx: (l.x - this.player.x) / d, my: (l.y - this.player.y) / d };
+    }
+
+    if (step.action === 'drop') {
+      if (this.heldLanternId) {
+        const l = this.lanterns.find((it) => it.id === this.heldLanternId);
+        if (l) {
+          // Place directly near current bot target spot toward sensor (clamped out of walls)
+          const door = this.doors.find((dd) => !dd.open) || this.doors[0];
+          const tx = door ? this.player.x + Math.sign(door.sensorX - this.player.x) * 14 : this.player.x;
+          const pos = this._clampOutOfWalls(tx, this.player.y, l.r + 3);
+          l.x = pos.x;
+          l.y = pos.y;
+        }
+        this.heldLanternId = null;
+        AudioFX.playDrop();
+      }
+      this.botStep++;
+      return { mx: 0, my: 0 };
+    }
+
+    if (step.action === 'waitDoor') {
+      const door = this.doors.find((dd) => dd.id === step.id);
+      if (!door || door.openAnim > 0.92) {
+        this.botStep++;
+        this.botWaitTimer = 0;
+        return { mx: 0, my: 0 };
+      }
+      // Face the door so player's warm torch stays helpful too
+      this.player.faceX = 1;
+      this.player.faceY = 0;
+      this.botWaitTimer += 1 / 60;
+      return { mx: 0, my: 0 };
+    }
+
+    return { mx: 0, my: 0 };
+  }
+
+  update(dt, sensorData, sensorValid) {
+    if (this.won) return;
+    dt = Math.min(dt, 0.05);
+    this.elapsed += dt;
+    this.roomElapsed += dt;
+    if (this.roomBannerTimer > 0) this.roomBannerTimer -= dt;
+    if (this.player.invuln > 0) this.player.invuln -= dt;
+
+    this.applySensorValues(sensorData, sensorValid);
+
+    // 1. Player movement (human or ?demo=1 bot)
+    let mx = 0;
+    let my = 0;
+    if (this.botActive) {
+      const bm = this._getBotMove();
+      mx = bm.mx;
+      my = bm.my;
+    } else {
+      if (this.keys.KeyW || this.keys.ArrowUp) my -= 1;
+      if (this.keys.KeyS || this.keys.ArrowDown) my += 1;
+      if (this.keys.KeyA || this.keys.ArrowLeft) mx -= 1;
+      if (this.keys.KeyD || this.keys.ArrowRight) mx += 1;
+      const len = Math.hypot(mx, my);
+      if (len > 0) {
+        mx /= len;
+        my /= len;
+      }
+    }
+
+    const speed = this.heldLanternId ? this.player.speed * 0.86 : this.player.speed;
+    if (mx !== 0 || my !== 0) {
+      this.player.faceX = mx;
+      this.player.faceY = my;
+      const nx = this.player.x + mx * speed * dt;
+      const ny = this.player.y + my * speed * dt;
+      const moved = this._clampOutOfWalls(nx, ny, this.player.r);
+      this.player.x = moved.x;
+      this.player.y = moved.y;
+      this.stepTimer -= dt;
+      if (this.stepTimer <= 0) {
+        this.stepTimer = 0.28;
+        AudioFX.playStep();
+      }
+    }
+
+    // Carry held lantern cleanly ahead of player
+    if (this.heldLanternId) {
+      const l = this.lanterns.find((it) => it.id === this.heldLanternId);
+      if (l) {
+        const target = this._clampOutOfWalls(
+          this.player.x + this.player.faceX * 24,
+          this.player.y + this.player.faceY * 24,
+          l.r + 3
+        );
+        l.x += (target.x - l.x) * Math.min(1, dt * 16);
+        l.y += (target.y - l.y) * Math.min(1, dt * 16);
+      }
+    }
+
+    // 2. Doors: powered strictly by GPU irradiance at sensor position!
+    let maxCharge = 0;
+    for (const d of this.doors) {
+      if (d.open) {
+        d.openAnim = Math.min(1, d.openAnim + dt * 1.9);
+        continue;
+      }
+      const litOk = this._meetsDoorReq(d.sensorRGB, d.req);
+      if (litOk) {
+        d.charge = Math.min(1, d.charge + dt * 1.25);
+        if (d.charge >= 1) {
+          d.open = true;
+          AudioFX.playDoorOpen();
+          for (let i = 0; i < 18; i++) {
+            const a = (i / 18) * Math.PI * 2;
+            this.particles.push({
+              x: d.sensorX,
+              y: d.sensorY,
+              vx: Math.cos(a) * (45 + Math.random() * 65),
+              vy: Math.sin(a) * (45 + Math.random() * 65),
+              life: 0.7 + Math.random() * 0.4,
+              maxLife: 1.0,
+              color: d.req.color,
+            });
+          }
+        }
+      } else {
+        d.charge = Math.max(0, d.charge - dt * 0.55);
+      }
+      if (d.charge > maxCharge) maxCharge = d.charge;
+    }
+    AudioFX.setChargeLevel(maxCharge);
+
+    // 3. Shadow Stalkers: move ONLY when visible GPU light brightness on their body is below threshold!
+    for (const e of this.enemies) {
+      e.pulse += dt * 4.0;
+      const dispBright = linearToDisplayMax(e.lightRGB);
+      const inLight = dispBright >= ENEMY_DARK_DISPLAY_THRESH;
+      e.wasFrozen = e.frozen;
+      e.frozen = inLight;
+      if (e.frozen && !e.wasFrozen) {
+        AudioFX.playFreeze();
+      }
+      if (!e.frozen) {
+        // Creep smoothly toward player when shrouded in shadow
+        const dx = this.player.x - e.x;
+        const dy = this.player.y - e.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 4) {
+          const stepX = (dx / dist) * e.speed * dt;
+          const stepY = (dy / dist) * e.speed * dt;
+          const next = this._clampOutOfWalls(e.x + stepX, e.y + stepY, e.r);
+          e.x = next.x;
+          e.y = next.y;
+        }
+        // Check contact damage with player (ignore during brief invuln)
+        if (dist < e.r + this.player.r - 2 && this.player.invuln <= 0 && !this.botActive) {
+          this.hits++;
+          AudioFX.playHit();
+          this.loadRoom(this.roomIndex, true);
+          return;
+        }
+      }
+    }
+
+    // 4. Particles (embers / door unlock sparks)
+    if (Math.random() < 0.35) {
+      this.particles.push({
+        x: this.player.x + this.player.faceX * 15 + (Math.random() - 0.5) * 6,
+        y: this.player.y + this.player.faceY * 15 - 4,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -18 - Math.random() * 24,
+        life: 0.45 + Math.random() * 0.35,
+        maxLife: 0.8,
+        color: '#ffb454',
+      });
+    }
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
+
+    // 5. Check room exit trigger
+    const ex = this.room.exit;
+    if (Math.hypot(this.player.x - ex.x, this.player.y - ex.y) < ex.r) {
+      if (this.roomIndex < Levels.ROOMS.length - 1) {
+        this.botHistory.push({ room: this.roomIndex + 1, time: this.roomElapsed });
+        AudioFX.playDoorOpen();
+        this.loadRoom(this.roomIndex + 1, true);
+      } else {
+        this.botHistory.push({ room: this.roomIndex + 1, time: this.roomElapsed });
+        this.won = true;
+        AudioFX.playVictory();
+        if (this.cb.onVictory) this.cb.onVictory(this.elapsed, this.hits);
+      }
+    }
+  }
+
+  // Draw crisp 1920x1080 diegetic overlay (player, lantern halos, stalker silhouettes, crystal receptors)
+  drawOverlay(ctx, canvasW, canvasH, time) {
+    const sx = canvasW / WORLD_W;
+    const sy = canvasH / WORLD_H;
+    ctx.clearRect(0, 0, canvasW, canvasH);
+    ctx.save();
+    ctx.scale(sx, sy);
+
+    // 1. Exit portal rune on right side
+    const ex = this.room.exit;
+    ctx.save();
+    ctx.translate(ex.x, ex.y);
+    ctx.strokeStyle = 'rgba(255, 232, 175, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, ex.r * 0.85, time * 0.7, time * 0.7 + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fff6dc';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.strokeText('EXIT', 0, 4);
+    ctx.fillText('EXIT', 0, 4);
+    ctx.restore();
+
+    // 2. Doors & crystal receptors (show live GPU RGB & charge ring!)
+    for (const d of this.doors) {
+      // Faint dashed gate line when open
+      if (d.openAnim < 0.99) {
+        const closedH = d.h * (1 - d.openAnim);
+        ctx.strokeStyle = d.req.color;
+        ctx.globalAlpha = 0.75 * (1 - d.openAnim);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(d.x - d.w * 0.5 + 1, d.y - d.h * 0.5 + 1, d.w - 2, Math.max(0, closedH - 2));
+        ctx.globalAlpha = 1;
+      }
+
+      // Crystal sensor pedestal
+      ctx.save();
+      ctx.translate(d.sensorX, d.sensorY);
+      // Required color dashed ring
+      ctx.strokeStyle = d.req.color;
+      ctx.globalAlpha = d.open ? 0.35 : 0.75;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, d.sensorR + 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Charge progress arc
+      if (d.charge > 0.01 && !d.open) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, d.sensorR + 9, -Math.PI * 0.5, -Math.PI * 0.5 + d.charge * Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Crystal diamond body tinted by ACTUAL live GPU sensor RGB!
+      const [sr, sg, sb] = d.sensorRGB.map((v) => Math.min(255, Math.round(Math.pow(Math.min(1, v * 1.4), 1 / 2.2) * 255)));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = d.open ? d.req.color : `rgb(${Math.max(18, sr)},${Math.max(18, sg)},${Math.max(18, sb)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.lineTo(10, 0);
+      ctx.lineTo(0, 11);
+      ctx.lineTo(-10, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Required channel label with crisp dark halo for readability over bright lights
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+      ctx.lineWidth = 3;
+      const lbl = d.open ? 'OPEN' : d.req.label;
+      ctx.strokeText(lbl, 0, -21);
+      ctx.fillStyle = d.open ? 'rgba(255,255,255,0.65)' : '#fff';
+      ctx.fillText(lbl, 0, -21);
+      ctx.restore();
+    }
+
+    // 3. Colored lanterns (crisp wrought-iron rim + pickup ring)
+    for (const l of this.lanterns) {
+      const distPlayer = Math.hypot(l.x - this.player.x, l.y - this.player.y);
+      const isHeld = l.id === this.heldLanternId;
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      ctx.strokeStyle = isHeld ? '#fff' : 'rgba(20, 16, 14, 0.85)';
+      ctx.lineWidth = isHeld ? 2.5 : 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, l.r + 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (!isHeld && distPlayer < 52 && !this.heldLanternId) {
+        ctx.strokeStyle = '#ffe1a8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, l.r + 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffe1a8';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('E', 0, -l.r - 12);
+      }
+      ctx.restore();
+    }
+
+    // 4. Shadow Stalkers (appearance strictly driven by GPU e.frozen state!)
+    for (const e of this.enemies) {
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      if (e.frozen) {
+        // Petrified in light: crystalline pale rim, locked eyes
+        ctx.fillStyle = 'rgba(210, 224, 240, 0.82)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Shut/frozen line eyes
+        ctx.strokeStyle = '#2c3a4c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-6, -2); ctx.lineTo(-2, -2);
+        ctx.moveTo(2, -2);  ctx.lineTo(6, -2);
+        ctx.stroke();
+      } else {
+        // Active in darkness: smoky shadow silhouette + glowing crimson eyes!
+        const wob = Math.sin(e.pulse) * 2.2;
+        ctx.fillStyle = 'rgba(10, 6, 18, 0.9)';
+        ctx.strokeStyle = 'rgba(180, 60, 120, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + e.pulse * 0.4;
+          const rr = e.r + (i % 2 === 0 ? wob : -wob * 0.5);
+          if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Piercing red eyes visible in darkness
+        ctx.fillStyle = '#ff3864';
+        ctx.beginPath();
+        ctx.arc(-4.5, -2, 2.4, 0, Math.PI * 2);
+        ctx.arc(4.5, -2, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 5. Player explorer + torch handle
+    ctx.save();
+    ctx.translate(this.player.x, this.player.y);
+    const angle = Math.atan2(this.player.faceY, this.player.faceX);
+    ctx.rotate(angle);
+    // Torch stick
+    ctx.strokeStyle = '#5a3a1e';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(4, 5);
+    ctx.lineTo(15, 0);
+    ctx.stroke();
+    // Cloak & hood
+    ctx.fillStyle = '#263044';
+    ctx.strokeStyle = '#f4b566';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.player.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Visor / eyes toward facing direction
+    ctx.fillStyle = '#fff0cc';
+    ctx.beginPath();
+    ctx.arc(5, -3.5, 1.8, 0, Math.PI * 2);
+    ctx.arc(5, 3.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 6. Embers & unlock sparks
+    for (const p of this.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+}
+
+
+// === verify.js ===
+// Automated verification suite for ?verify=1.
+// Populates window.__verify = { done: true, checks: [{ name, pass, measured, expected }] }
+// and renders an interactive results table + clickable scene inspection buttons.
+
+const Verifier = (() => {
+  function fmt(n, digits = 4) {
+    return Number.isFinite(n) ? n.toFixed(digits) : String(n);
+  }
+
+  function nextFrame() {
+    return new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  // Measure real hardware GPU frame time via EXT_disjoint_timer_query_webgl2
+  // (falls back to 1x1 readPixels sync barrier if timer queries are unavailable).
+  async function measureFrameTime(engine, walls, lights, warmup = 6, frames = 14) {
+    const gl = engine.gl;
+    const tq = engine.extTimerQuery;
+    const fw = RadianceEngine.flipShapesY(walls);
+    const fl = RadianceEngine.flipShapesY(lights);
+    engine.settleLighting(fw, fl, warmup);
+    // Flush any queued work from previous benchmark so queries start completely clean
+    const syncPx = new Uint8Array(4);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, syncPx);
+
+    const samples = [];
+    if (tq) {
+      for (let i = 0; i < frames; i++) {
+        const q = gl.createQuery();
+        gl.beginQuery(tq.TIME_ELAPSED_EXT, q);
+        engine.renderLighting(fw, fl);
+        engine.composite({ viewMode: 0, isGame: false, hasOverlay: false, time: i * 0.016 });
+        gl.endQuery(tq.TIME_ELAPSED_EXT);
+        gl.flush();
+        let ready = false;
+        for (let w = 0; w < 400; w++) {
+          if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+            ready = true;
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 2));
+        }
+        if (ready && !gl.getParameter(tq.GPU_DISJOINT_EXT)) {
+          samples.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
+        }
+        gl.deleteQuery(q);
+      }
+    }
+    if (samples.length === 0) {
+      for (let i = 0; i < frames; i++) {
+        const t0 = performance.now();
+        engine.renderLighting(fw, fl);
+        engine.composite({ viewMode: 0, isGame: false, hasOverlay: false, time: i * 0.016 });
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, syncPx);
+        samples.push(performance.now() - t0);
+      }
+    }
+    samples.sort((a, b) => a - b);
+    const median = samples[Math.floor(samples.length / 2)];
+    const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+    return { medianMs: median, meanMs: mean, minMs: samples[0], maxMs: samples[samples.length - 1], method: tq ? 'GPU timer query' : 'readPixels sync' };
+  }
+
+  async function runSuite(engine, hooks = {}) {
+    const checks = [];
+    const sceneResults = [];
+    const tbody = document.getElementById('verify-tbody');
+    const overallEl = document.getElementById('verify-overall');
+    const summaryEl = document.getElementById('verify-summary');
+    const sceneBtns = document.getElementById('verify-scene-btns');
+
+    if (tbody) tbody.innerHTML = '';
+    if (sceneBtns) sceneBtns.innerHTML = '';
+    if (overallEl) {
+      overallEl.textContent = '측정 중...';
+      overallEl.className = 'verify-status';
+    }
+    window.__verify = { done: false, checks: [] };
+
+    const savedBounce = engine.bounceStrength;
+    engine.bounceStrength = 0.78;
+    engine.useBilinearFix = true;
+
+    const addRow = (check) => {
+      checks.push(check);
+      if (!tbody) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${check.name}</td>
+        <td class="${check.pass ? 'badge-pass' : 'badge-fail'}">${check.pass ? 'PASS' : 'FAIL'}</td>
+        <td class="mono">${check.measured}</td>
+        <td class="mono">${check.expected}</td>
+      `;
+      tbody.appendChild(tr);
+    };
+
+    // --- 1..3. Compare RC against Brute-Force Ground Truth on 3 canonical scenes ---
+    let consistencyAllProbes = 0;
+    let consistencyMaxErr = 0;
+    let consistencyStateAgree = 0;
+    let sealedLeakInfo = null;
+
+    for (let i = 0; i < Levels.VERIFY_SCENES.length; i++) {
+      const sc = Levels.VERIFY_SCENES[i];
+      if (summaryEl) summaryEl.textContent = `[${i + 1}/3] ${sc.name} 기준 화면(1,024 rays/px) 계산 중...`;
+      await nextFrame();
+
+      const fw = RadianceEngine.flipShapesY(sc.walls);
+      const fl = RadianceEngine.flipShapesY(sc.lights);
+
+      // Settle RC multi-bounce GI
+      engine.settleLighting(fw, fl, 14);
+      // Show live scene while computing
+      engine.composite({ viewMode: 0, isGame: false, hasOverlay: false, time: 0 });
+
+      // Compute independent brute-force reference (256 x 4 stratified = 1,024 rays/px, 12 bounce iters)
+      const metrics = engine.computeGroundTruth(fw, fl, 256, 4, 12);
+
+      sceneResults.push({ scene: sc, metrics });
+
+      addRow({
+        name: `${sc.name} — 기준 화면 오차`,
+        pass: metrics.rmse <= 0.045 && metrics.mae <= 0.030,
+        measured: `RMSE ${fmt(metrics.rmse)}, MAE ${fmt(metrics.mae)}, PSNR ${metrics.psnr.toFixed(1)} dB`,
+        expected: 'RMSE <= 0.045, MAE <= 0.030',
+      });
+
+      // Sealed room light leak check on scene 3
+      if (sc.sealedRect) {
+        const leak = engine.measureRectIrradiance(
+          sc.sealedRect.x0,
+          sc.sealedRect.y0,
+          sc.sealedRect.x1,
+          sc.sealedRect.y1
+        );
+        sealedLeakInfo = leak;
+        addRow({
+          name: '완전 밀실 빛샘량 (최대 / 평균 선형 조도)',
+          pass: leak.maxChannel <= 0.005,
+          measured: `max ${fmt(leak.maxChannel, 5)}, mean ${fmt(leak.meanLum, 5)} (${leak.pixels}px)`,
+          expected: 'max <= 0.00500',
+        });
+      }
+
+      // Consistency check: GPU gameplay sensor readback vs actual rendered canvas pixel RGB!
+      engine.composite({ viewMode: 0, isGame: false, hasOverlay: false, time: 0 });
+      engine.gl.finish();
+      const probeSensors = sc.probes.map((p) => ({ x: p.x, y: p.y, r: 0 }));
+      const sensorArr = engine.readSensorsSync(probeSensors);
+      for (let pi = 0; pi < sc.probes.length; pi++) {
+        const p = sc.probes[pi];
+        const sRgb = [sensorArr[pi * 4 + 0], sensorArr[pi * 4 + 1], sensorArr[pi * 4 + 2]];
+        const sLum = sensorArr[pi * 4 + 3];
+        const expectedDisp = engine.tonemapCPU(sRgb);
+        const actualDisp = engine.sampleCanvasPixel(p.x, p.y);
+        const err = Math.max(
+          Math.abs(expectedDisp[0] - actualDisp[0]),
+          Math.abs(expectedDisp[1] - actualDisp[1]),
+          Math.abs(expectedDisp[2] - actualDisp[2])
+        );
+        if (err > consistencyMaxErr) consistencyMaxErr = err;
+
+        // Check dark/lit binary state agreement matches visible screen brightness (same max-channel metric as enemies!)
+        const actualMax = Math.max(actualDisp[0], actualDisp[1], actualDisp[2]);
+        const gameBright = Math.max(expectedDisp[0], expectedDisp[1], expectedDisp[2]);
+        const gameLit = gameBright >= ENEMY_DARK_DISPLAY_THRESH;
+        const screenLit = actualMax >= ENEMY_DARK_DISPLAY_THRESH;
+        if (gameLit === screenLit || Math.abs(actualMax - ENEMY_DARK_DISPLAY_THRESH) < 0.02) {
+          consistencyStateAgree++;
+        }
+        consistencyAllProbes++;
+      }
+    }
+
+    // --- 4. Light Count Scaling: 1 Light vs 1,000 Instanced Lights ---
+    if (summaryEl) summaryEl.textContent = '광원 1개 vs 1,000개 프레임 시간 측정 중 (1920x1080)...';
+    await nextFrame();
+
+    const stressWalls = Levels.SANDBOX_PRESETS.find((p) => p.id === 'fireflies').walls;
+    const oneLight = [Levels.disk(512, 288, 16, [5.5, 4.0, 2.2])];
+    const flies = Levels.createFireflies(1000, 1234).map((f) =>
+      Levels.disk(f.bx, f.by, f.r, f.color)
+    );
+
+    const t1 = await measureFrameTime(engine, stressWalls, oneLight, 6, 14);
+    const t1000 = await measureFrameTime(engine, stressWalls, flies, 6, 14);
+    const diffMs = Math.abs(t1000.medianMs - t1.medianMs);
+    const ratio = t1000.medianMs / Math.max(0.01, t1.medianMs);
+
+    addRow({
+      name: `광원 1개 vs 1,000개 프레임 시간 (${t1.method})`,
+      pass: ratio <= 1.35 || diffMs <= 2.5,
+      measured: `1개 ${t1.medianMs.toFixed(2)} ms / 1,000개 ${t1000.medianMs.toFixed(2)} ms (차이 ${diffMs.toFixed(2)} ms, ${ratio.toFixed(2)}x)`,
+      expected: '비율 <= 1.35x 또는 차이 <= 2.5 ms',
+    });
+
+    // --- 5. Gameplay Sensor <-> Visible Screen Brightness Consistency ---
+    addRow({
+      name: '게임 판정 센서 ↔ 화면 픽셀 밝기 일치',
+      pass: consistencyMaxErr <= 0.035 && consistencyStateAgree === consistencyAllProbes,
+      measured: `최대 오차 ${fmt(consistencyMaxErr, 4)}, 상태 일치 ${consistencyStateAgree}/${consistencyAllProbes}`,
+      expected: '최대 오차 <= 0.035, 전원 일치',
+    });
+
+    // --- 6. Zero-Stall Async PBO Readback Check ---
+    const testSensors = [{ x: 512, y: 288, r: 10 }, { x: 256, y: 288, r: 10 }];
+    let maxAsyncMs = 0;
+    for (let i = 0; i < 6; i++) {
+      engine.updateSensorsAsync(testSensors);
+      if (engine.lastReadbackMs > maxAsyncMs) maxAsyncMs = engine.lastReadbackMs;
+    }
+    addRow({
+      name: '비동기 PBO+fence 읽기 호출 비용 (CPU 무정지)',
+      pass: maxAsyncMs <= 1.5,
+      measured: `최대 ${maxAsyncMs.toFixed(3)} ms (gl.clientWaitSync timeout=0)`,
+      expected: '<= 1.500 ms',
+    });
+
+    // Restore scene 3 (or scene 1) in split comparison view so user sees visual proof right away!
+    engine.bounceStrength = savedBounce;
+    if (sceneBtns && hooks.onSelectVerifyScene) {
+      sceneResults.forEach((sr, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn small' + (idx === 0 ? ' active' : '');
+        b.textContent = sr.scene.name;
+        b.addEventListener('click', () => {
+          Array.from(sceneBtns.children).forEach((el) => el.classList.remove('active'));
+          b.classList.add('active');
+          hooks.onSelectVerifyScene(sr.scene, idx);
+        });
+        sceneBtns.appendChild(b);
+      });
+      hooks.onSelectVerifyScene(sceneResults[0].scene, 0);
+    }
+
+    const allPass = checks.every((c) => c.pass);
+    const passCount = checks.filter((c) => c.pass).length;
+    if (overallEl) {
+      overallEl.textContent = allPass ? `전체 통과 (${passCount}/${checks.length})` : `일부 미달 (${passCount}/${checks.length})`;
+      overallEl.className = 'verify-status ' + (allPass ? 'pass' : 'fail');
+    }
+    if (summaryEl) {
+      summaryEl.textContent = `GPU: ${engine.gpuRenderer} · RC ${engine.RC_W}×${engine.RC_H} (L0 간격 ${engine.BASE_SPACING}px, ${engine.NUM_CASCADES}단계, Bilinear Fix)`;
+    }
+
+    window.__verify = {
+      done: true,
+      allPass,
+      gpu: engine.gpuRenderer,
+      timing1LightMs: t1.medianMs,
+      timing1000LightsMs: t1000.medianMs,
+      sealedLeak: sealedLeakInfo,
+      checks,
+    };
+    return window.__verify;
+  }
+
+  return { runSuite };
+})();
+
+
+// === main.js ===
+// Main application controller: connects WebGL2 RadianceEngine, DungeonGame,
+// Sandbox drawing tools, Ground Truth Comparison, Cascade Debug viewer, and ?verify=1.
+
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const startSandbox = params.get('sandbox') === '1';
+  const startDemo = params.get('demo') === '1';
+  const startVerify = params.get('verify') === '1';
+
+  const canvas = document.getElementById('gl-canvas');
+  let engine;
+  try {
+    engine = new RadianceEngine(canvas);
+  } catch (err) {
+    const box = document.getElementById('webgl-error');
+    box.classList.remove('hidden');
+    box.textContent = err.message;
+    console.error(err);
+    return;
+  }
+
+  // Expose minimal handle for debugging/inspection
+  window.__engine = engine;
+
+  // UI elements
+  const titleScreen = document.getElementById('title-screen');
+  const victoryOverlay = document.getElementById('victory-overlay');
+  const roomBadge = document.getElementById('room-badge');
+  const roomGoal = document.getElementById('room-goal');
+  const roomBanner = document.getElementById('room-banner');
+  const botBadge = document.getElementById('bot-badge');
+  const heldIndicator = document.getElementById('held-indicator');
+  const heldDot = document.getElementById('held-dot');
+  const heldText = document.getElementById('held-text');
+  const statFps = document.getElementById('stat-fps');
+  const statMs = document.getElementById('stat-ms');
+  const statLights = document.getElementById('stat-lights');
+  const hudHint = document.getElementById('hud-hint');
+  const sensorReadout = document.getElementById('sensor-readout');
+
+  const sandboxPanel = document.getElementById('sandbox-panel');
+  const inspectorPanel = document.getElementById('inspector-panel');
+  const compareSection = document.getElementById('compare-section');
+  const cascadeSection = document.getElementById('cascade-section');
+  const compareLabels = document.getElementById('compare-labels');
+  const compareRightLabel = document.getElementById('compare-right-label');
+  const verifyPanel = document.getElementById('verify-panel');
+
+  const btnModeGame = document.getElementById('btn-mode-game');
+  const btnModeSandbox = document.getElementById('btn-mode-sandbox');
+  const btnModeDemo = document.getElementById('btn-mode-demo');
+  const btnCompare = document.getElementById('btn-compare');
+  const btnDebug = document.getElementById('btn-debug');
+  const btnVerify = document.getElementById('btn-verify');
+  const btnMute = document.getElementById('btn-mute');
+
+  // App state
+  let mode = 'game'; // 'game' | 'sandbox' | 'demo' | 'verify'
+  let viewMode = 0;  // 0=final, 1=split, 2=diff, 3=reference, 4=cascade
+  let splitX = 0.5;
+  let debugCascade = 0;
+  let debugSubMode = 0;
+  let refRays = 256;
+  let inspectorOpen = false;
+  let pausedForTitle = !startSandbox && !startDemo && !startVerify;
+
+  // Sandbox scene state
+  let sbWalls = [];
+  let sbLights = [];
+  let sbFireflies = [];
+  let sbTool = 'wall';
+  let sbBrushSize = 14;
+  let sbLightPower = 4.0;
+  let sbDrawing = false;
+  let sbLastPos = null;
+  let sbActivePreset = 'cornell';
+
+  // Active verify preview scene (when inspecting ?verify=1 scenes)
+  let verifyScene = null;
+
+  const SWATCHES = [
+    { hex: '#f04030', rgb: [0.88, 0.16, 0.12] },
+    { hex: '#38d664', rgb: [0.16, 0.80, 0.28] },
+    { hex: '#3a78f2', rgb: [0.16, 0.36, 0.88] },
+    { hex: '#f2b840', rgb: [0.86, 0.64, 0.20] },
+    { hex: '#d44cf0', rgb: [0.76, 0.24, 0.82] },
+    { hex: '#3de0f0', rgb: [0.18, 0.80, 0.86] },
+    { hex: '#dcd9d0', rgb: [0.82, 0.81, 0.78] },
+    { hex: '#484852', rgb: [0.24, 0.24, 0.28] },
+  ];
+  let sbColor = SWATCHES[0].rgb.slice();
+  document.getElementById('color-label').textContent = SWATCHES[0].hex;
+
+  // Banner helper
+  let bannerTimeout = null;
+  function clearBanner() {
+    if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
+    roomBanner.classList.remove('show');
+  }
+  function showBanner(text) {
+    roomBanner.textContent = text;
+    roomBanner.classList.add('show');
+    if (bannerTimeout) clearTimeout(bannerTimeout);
+    bannerTimeout = setTimeout(() => roomBanner.classList.remove('show'), 2200);
+  }
+
+  // Dungeon game instance
+  const game = new DungeonGame({
+    onRoomChange: (room, idx, total) => {
+      roomBadge.textContent = `방 ${idx + 1} / ${total}`;
+      roomGoal.textContent = room.goal;
+      showBanner(room.name);
+      engine.resetBounceHistory();
+      if (viewMode === 1 || viewMode === 2 || viewMode === 3) {
+        engine.hasReference = false;
+      }
+    },
+    onVictory: (elapsed, hits) => {
+      document.getElementById('victory-stats').textContent =
+        `클리어 시간 ${elapsed.toFixed(1)}초 · 피격 ${hits}회 · Radiance Cascades 실시간 판정`;
+      if (!game.botActive) {
+        victoryOverlay.classList.remove('hidden');
+      } else {
+        showBanner(`봇 데모 완주! (${elapsed.toFixed(1)}초)`);
+      }
+    },
+  });
+  window.__game = game;
+
+  // Helpers to fetch current scene geometry in top-down world coords
+  function getCurrentScene(time) {
+    if (mode === 'verify' && verifyScene) {
+      return { walls: verifyScene.walls, lights: verifyScene.lights, isGame: false };
+    }
+    if (mode === 'sandbox') {
+      const lights = sbLights.slice();
+      for (let i = 0; i < sbFireflies.length; i++) {
+        const f = sbFireflies[i];
+        lights.push({
+          type: 'disk',
+          x: f.bx + Math.sin(time * f.fx + f.ph) * f.ax,
+          y: f.by + Math.cos(time * f.fy + f.ph * 1.3) * f.ay,
+          r: f.r,
+          color: f.color,
+        });
+      }
+      return { walls: sbWalls, lights, isGame: false };
+    }
+    return {
+      walls: game.getWalls(),
+      lights: game.getLights(time),
+      isGame: true,
+    };
+  }
+
+  function loadPreset(presetId) {
+    const p = Levels.SANDBOX_PRESETS.find((x) => x.id === presetId) || Levels.SANDBOX_PRESETS[0];
+    sbActivePreset = p.id;
+    sbWalls = p.walls.map((w) => ({ ...w }));
+    sbLights = p.lights.map((l) => ({ ...l }));
+    sbFireflies = p.animatedFireflies ? Levels.createFireflies(p.animatedFireflies, 2026) : [];
+    engine.resetBounceHistory();
+    engine.hasReference = false;
+    roomGoal.textContent = `샌드박스 — ${p.name}`;
+    document.querySelectorAll('#preset-buttons .btn').forEach((el) => {
+      el.classList.toggle('active', el.dataset.preset === p.id);
+    });
+    if (viewMode === 1 || viewMode === 2 || viewMode === 3) {
+      recomputeGT();
+    }
+  }
+
+  function setMode(newMode) {
+    mode = newMode;
+    pausedForTitle = false;
+    titleScreen.classList.add('hidden');
+    victoryOverlay.classList.add('hidden');
+
+    btnModeGame.classList.toggle('active', mode === 'game');
+    btnModeSandbox.classList.toggle('active', mode === 'sandbox');
+    btnModeDemo.classList.toggle('active', mode === 'demo');
+    btnVerify.classList.toggle('active', mode === 'verify');
+
+    sandboxPanel.classList.toggle('hidden', mode !== 'sandbox');
+    botBadge.classList.toggle('hidden', mode !== 'demo');
+    verifyPanel.classList.toggle('hidden', mode !== 'verify');
+    sensorReadout.classList.toggle('hidden', mode !== 'game' && mode !== 'demo');
+
+    if (mode === 'game') {
+      game.setBotActive(false);
+      game.loadRoom(0, false);
+      hudHint.innerHTML = '<kbd>WASD</kbd>/<kbd>화살표</kbd> 이동 · <kbd>E</kbd>/<kbd>Space</kbd> 등불 들기/놓기 · <kbd>R</kbd> 재시작 · <kbd>M</kbd> 소리';
+      setViewMode(0);
+    } else if (mode === 'demo') {
+      game.loadRoom(0, false);
+      game.setBotActive(true);
+      hudHint.innerHTML = '자율 봇이 5개 방의 빛 규칙을 실시간 GPU 판정으로 통과하는 중입니다';
+      setViewMode(0);
+    } else if (mode === 'sandbox') {
+      clearBanner();
+      game.setBotActive(false);
+      roomBadge.textContent = '샌드박스';
+      heldIndicator.classList.add('hidden');
+      loadPreset(sbActivePreset);
+      hudHint.innerHTML = '좌클릭 드래그로 벽/광원 그리기 · <kbd>나란히</kbd>/<kbd>차이</kbd>로 기준 화면과 비교';
+      setViewMode(0);
+    } else if (mode === 'verify') {
+      clearBanner();
+      game.setBotActive(false);
+      roomBadge.textContent = '검증 모드';
+      roomGoal.textContent = '자동 검증 실행 중...';
+      heldIndicator.classList.add('hidden');
+      hudHint.innerHTML = '정해진 장면 3개의 오차, 밀실 빛샘, 1 vs 1,000 광원 성능, 판정 일관성을 검증합니다';
+      Verifier.runSuite(engine, {
+        onSelectVerifyScene: (sc) => {
+          verifyScene = sc;
+          roomGoal.textContent = sc.name;
+          const fw = RadianceEngine.flipShapesY(sc.walls);
+          const fl = RadianceEngine.flipShapesY(sc.lights);
+          engine.settleLighting(fw, fl, 12);
+          const m = engine.computeGroundTruth(fw, fl, 256, 4, 12);
+          compareRightLabel.textContent = '기준 화면 (1,024 rays)';
+          updateMetricUI(m);
+          setViewMode(1);
+        },
+      });
+    }
+  }
+
+  function updateMetricUI(m) {
+    document.getElementById('m-mae').textContent = m ? m.mae.toFixed(4) : '--';
+    document.getElementById('m-rmse').textContent = m ? m.rmse.toFixed(4) : '--';
+    document.getElementById('m-psnr').textContent = m ? `${m.psnr.toFixed(1)}dB` : '--';
+    document.getElementById('m-max').textContent = m ? m.maxErr.toFixed(4) : '--';
+  }
+
+  function recomputeGT() {
+    const sc = getCurrentScene(appTime);
+    const fw = RadianceEngine.flipShapesY(sc.walls);
+    const fl = RadianceEngine.flipShapesY(sc.lights);
+    engine.settleLighting(fw, fl, 10);
+    const passes = refRays >= 512 ? 2 : 1;
+    const perPass = refRays >= 512 ? 256 : refRays;
+    const m = engine.computeGroundTruth(fw, fl, perPass, passes, 10);
+    compareRightLabel.textContent = `기준 화면 (${refRays} rays)`;
+    updateMetricUI(m);
+  }
+
+  function setViewMode(vm) {
+    viewMode = vm;
+    document.querySelectorAll('[data-view]').forEach((el) => {
+      const target = el.dataset.view;
+      const map = { final: 0, split: 1, diff: 2, reference: 3, cascade: 4 };
+      el.classList.toggle('active', map[target] === vm);
+    });
+    compareSection.classList.toggle('hidden', vm === 4);
+    cascadeSection.classList.toggle('hidden', vm !== 4);
+    compareLabels.classList.toggle('hidden', vm !== 1);
+    btnCompare.classList.toggle('active', vm === 1 || vm === 2 || vm === 3);
+    btnDebug.classList.toggle('active', vm === 4);
+
+    if ((vm === 1 || vm === 2 || vm === 3) && !engine.hasReference) {
+      recomputeGT();
+    }
+    updateCascadeDetail();
+  }
+
+  function updateCascadeDetail() {
+    const c = engine.cascades[debugCascade];
+    document.getElementById('cascade-info').textContent = `L${c.level} (${c.probesX}×${c.probesY})`;
+    document.getElementById('cascade-detail').innerHTML =
+      `간격: ${c.spacing}px · 방향: ${c.numDirs}개 (${c.dirSide}×${c.dirSide})<br/>` +
+      `구간: [${c.tStart.toFixed(1)}, ${c.tEnd.toFixed(1)}] px<br/>` +
+      `텍스처: ${engine.TEX_W}×${engine.TEX_H} RGBA16F`;
+  }
+
+  // --- Populate Sandbox presets, swatches, cascade buttons ---
+  const presetWrap = document.getElementById('preset-buttons');
+  for (const p of Levels.SANDBOX_PRESETS) {
+    const b = document.createElement('button');
+    b.className = 'btn small';
+    b.dataset.preset = p.id;
+    b.textContent = p.name;
+    b.addEventListener('click', () => loadPreset(p.id));
+    presetWrap.appendChild(b);
+  }
+
+  const swatchWrap = document.getElementById('color-swatches');
+  SWATCHES.forEach((sw, i) => {
+    const el = document.createElement('div');
+    el.className = 'swatch' + (i === 0 ? ' active' : '');
+    el.style.background = sw.hex;
+    el.title = sw.hex;
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+      el.classList.add('active');
+      sbColor = sw.rgb.slice();
+      document.getElementById('color-label').textContent = sw.hex;
+    });
+    swatchWrap.appendChild(el);
+  });
+
+  const cascadeBtnWrap = document.getElementById('cascade-buttons');
+  for (let k = 0; k < engine.NUM_CASCADES; k++) {
+    const b = document.createElement('button');
+    b.className = 'btn small' + (k === 0 ? ' active' : '');
+    b.textContent = `L${k}`;
+    b.addEventListener('click', () => {
+      debugCascade = k;
+      Array.from(cascadeBtnWrap.children).forEach((el, idx) => el.classList.toggle('active', idx === k));
+      updateCascadeDetail();
+    });
+    cascadeBtnWrap.appendChild(b);
+  }
+
+  // --- UI event listeners ---
+  document.getElementById('btn-start-game').addEventListener('click', () => { AudioFX.unlock(); setMode('game'); });
+  document.getElementById('btn-start-sandbox').addEventListener('click', () => { AudioFX.unlock(); setMode('sandbox'); });
+  document.getElementById('btn-start-demo').addEventListener('click', () => { AudioFX.unlock(); setMode('demo'); });
+  document.getElementById('btn-start-verify').addEventListener('click', () => { AudioFX.unlock(); setMode('verify'); });
+  document.getElementById('btn-replay').addEventListener('click', () => { AudioFX.unlock(); setMode('game'); });
+  document.getElementById('btn-victory-sandbox').addEventListener('click', () => { AudioFX.unlock(); setMode('sandbox'); });
+
+  btnModeGame.addEventListener('click', () => { AudioFX.unlock(); setMode('game'); });
+  btnModeSandbox.addEventListener('click', () => { AudioFX.unlock(); setMode('sandbox'); });
+  btnModeDemo.addEventListener('click', () => { AudioFX.unlock(); setMode('demo'); });
+  btnVerify.addEventListener('click', () => { AudioFX.unlock(); setMode('verify'); });
+
+  btnCompare.addEventListener('click', () => {
+    if (inspectorOpen && (viewMode === 1 || viewMode === 2 || viewMode === 3)) {
+      inspectorOpen = false;
+      inspectorPanel.classList.add('hidden');
+      setViewMode(0);
+    } else {
+      inspectorOpen = true;
+      inspectorPanel.classList.remove('hidden');
+      engine.hasReference = false;
+      setViewMode(1);
+    }
+  });
+
+  btnDebug.addEventListener('click', () => {
+    if (inspectorOpen && viewMode === 4) {
+      inspectorOpen = false;
+      inspectorPanel.classList.add('hidden');
+      setViewMode(0);
+    } else {
+      inspectorOpen = true;
+      inspectorPanel.classList.remove('hidden');
+      setViewMode(4);
+    }
+  });
+
+  btnMute.addEventListener('click', () => {
+    AudioFX.unlock();
+    const m = AudioFX.setMuted(!AudioFX.isMuted());
+    btnMute.textContent = m ? '🔇' : '🔊';
+  });
+
+  document.querySelectorAll('[data-view]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const map = { final: 0, split: 1, diff: 2, reference: 3, cascade: 4 };
+      setViewMode(map[el.dataset.view]);
+    });
+  });
+
+  document.querySelectorAll('[data-cmode]').forEach((el) => {
+    el.addEventListener('click', () => {
+      debugSubMode = parseInt(el.dataset.cmode, 10);
+      document.querySelectorAll('[data-cmode]').forEach((b) => b.classList.toggle('active', b === el));
+    });
+  });
+
+  document.querySelectorAll('[data-tool]').forEach((el) => {
+    el.addEventListener('click', () => {
+      sbTool = el.dataset.tool;
+      document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('active', b === el));
+    });
+  });
+
+  document.getElementById('brush-size').addEventListener('input', (e) => {
+    sbBrushSize = parseFloat(e.target.value);
+    document.getElementById('brush-size-val').textContent = String(sbBrushSize);
+  });
+
+  document.getElementById('light-power').addEventListener('input', (e) => {
+    sbLightPower = parseFloat(e.target.value);
+    document.getElementById('light-power-val').textContent = sbLightPower.toFixed(1);
+  });
+
+  document.getElementById('bounce-slider').addEventListener('input', (e) => {
+    engine.bounceStrength = parseFloat(e.target.value);
+    document.getElementById('bounce-val').textContent = engine.bounceStrength.toFixed(2);
+    engine.hasReference = false;
+  });
+
+  document.getElementById('ref-rays-slider').addEventListener('input', (e) => {
+    refRays = parseInt(e.target.value, 10);
+    document.getElementById('ref-rays-val').textContent = String(refRays);
+  });
+
+  document.getElementById('btn-recompute-gt').addEventListener('click', () => recomputeGT());
+
+  document.getElementById('btn-stress-1').addEventListener('click', () => {
+    sbFireflies = [];
+    sbLights = [Levels.disk(512, 288, 16, [5.8, 4.4, 2.8])];
+    engine.hasReference = false;
+    showBanner('광원 1개 모드');
+  });
+
+  document.getElementById('btn-stress-1000').addEventListener('click', () => {
+    sbLights = [];
+    sbFireflies = Levels.createFireflies(1000, 777);
+    engine.hasReference = false;
+    showBanner('광원 1,000개 실시간 GI');
+  });
+
+  document.getElementById('btn-clear-scene').addEventListener('click', () => {
+    sbWalls = [];
+    sbLights = [];
+    sbFireflies = [];
+    engine.resetBounceHistory();
+    engine.hasReference = false;
+  });
+
+  document.getElementById('btn-rerun-verify').addEventListener('click', () => setMode('verify'));
+  document.getElementById('btn-close-verify').addEventListener('click', () => {
+    verifyPanel.classList.add('hidden');
+  });
+
+  // --- Keyboard input ---
+  window.addEventListener('keydown', (e) => {
+    AudioFX.unlock();
+    game.keys[e.code] = true;
+    if (mode === 'game') {
+      if (e.code === 'KeyE' || e.code === 'Space') {
+        e.preventDefault();
+        game.toggleInteract();
+      } else if (e.code === 'KeyR') {
+        game.loadRoom(game.roomIndex, true);
+      }
+    }
+    if (e.code === 'KeyM') {
+      const m = AudioFX.setMuted(!AudioFX.isMuted());
+      btnMute.textContent = m ? '🔇' : '🔊';
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    game.keys[e.code] = false;
+  });
+
+  // --- Canvas pointer input (Sandbox drawing + Split comparison drag) ---
+  function canvasToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * WORLD_W;
+    const y = ((clientY - rect.top) / rect.height) * WORLD_H;
+    return {
+      x: Math.max(0, Math.min(WORLD_W, x)),
+      y: Math.max(0, Math.min(WORLD_H, y)),
+      nx: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+    };
+  }
+
+  function applySandboxStroke(a, b) {
+    if (sbTool === 'wall') {
+      sbWalls.push(Levels.seg(a.x, a.y, b.x, b.y, sbBrushSize * 0.55, sbColor.slice()));
+      if (sbWalls.length > 1500) sbWalls.splice(0, 1);
+      AudioFX.playDrawTick(false);
+    } else if (sbTool === 'light') {
+      const hdr = [
+        sbColor[0] * sbLightPower,
+        sbColor[1] * sbLightPower,
+        sbColor[2] * sbLightPower,
+      ];
+      sbLights.push(Levels.disk(b.x, b.y, Math.max(5, sbBrushSize * 0.65), hdr));
+      if (sbLights.length > 1500) sbLights.splice(0, 1);
+      AudioFX.playDrawTick(true);
+    } else if (sbTool === 'erase') {
+      const r = sbBrushSize * 1.4;
+      sbWalls = sbWalls.filter((w) => {
+        if (w.type === 'box') {
+          return Math.abs(b.x - w.cx) > w.hw + r || Math.abs(b.y - w.cy) > w.hh + r;
+        }
+        if (w.type === 'seg') {
+          const mx = (w.x0 + w.x1) * 0.5;
+          const my = (w.y0 + w.y1) * 0.5;
+          return Math.hypot(b.x - mx, b.y - my) > r + w.r + Math.hypot(w.x1 - w.x0, w.y1 - w.y0) * 0.5;
+        }
+        return true;
+      });
+      sbLights = sbLights.filter((l) => Math.hypot(b.x - l.x, b.y - l.y) > r + l.r);
+    }
+    engine.hasReference = false;
+  }
+
+  let draggingSplit = false;
+  canvas.addEventListener('pointerdown', (e) => {
+    AudioFX.unlock();
+    const p = canvasToWorld(e.clientX, e.clientY);
+    if (viewMode === 1 && Math.abs(p.nx - splitX) < 0.04) {
+      draggingSplit = true;
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (mode === 'sandbox' && viewMode === 0) {
+      sbDrawing = true;
+      sbLastPos = p;
+      applySandboxStroke(p, p);
+      canvas.setPointerCapture(e.pointerId);
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = canvasToWorld(e.clientX, e.clientY);
+    if (draggingSplit) {
+      splitX = Math.max(0.05, Math.min(0.95, p.nx));
+      return;
+    }
+    if (sbDrawing && mode === 'sandbox') {
+      const dist = Math.hypot(p.x - sbLastPos.x, p.y - sbLastPos.y);
+      if (dist >= 4) {
+        applySandboxStroke(sbLastPos, p);
+        sbLastPos = p;
+      }
+    }
+  });
+  canvas.addEventListener('pointerup', () => {
+    sbDrawing = false;
+    draggingSplit = false;
+    sbLastPos = null;
+  });
+
+  // --- Initial launch mode ---
+  if (startSandbox) {
+    setMode('sandbox');
+  } else if (startDemo) {
+    setMode('demo');
+  } else if (startVerify) {
+    setMode('verify');
+  } else {
+    // Show gorgeous atmospheric Room 1 live behind the title card
+    engine.settleLighting(
+      RadianceEngine.flipShapesY(game.getWalls()),
+      RadianceEngine.flipShapesY(game.getLights(0)),
+      8
+    );
+  }
+
+  // --- Main loop ---
+  let lastT = performance.now();
+  let appTime = 0;
+  let fpsAccum = 0;
+  let fpsFrames = 0;
+  let lastFrameMs = 0;
+
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    const frameStart = performance.now();
+    lastT = now;
+    appTime += dt;
+
+    // During ?verify=1 before suite finishes, skip fighting over FBOs
+    if (mode === 'verify' && !window.__verify?.done) {
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    const sc = getCurrentScene(appTime);
+    const isPlay = (mode === 'game' || mode === 'demo') && !pausedForTitle;
+
+    // 1. Update game simulation using PREVIOUS async PBO sensor readback (ZERO GPU stall!)
+    if (isPlay) {
+      const sensors = game.getSensors();
+      game.update(dt, engine.sensorCpuData, engine.sensorReadValid);
+
+      // Update held badge & compact live sensor readout
+      const held = game.heldLanternId ? game.lanterns.find((l) => l.id === game.heldLanternId) : null;
+      heldIndicator.classList.toggle('hidden', !held);
+      if (held) {
+        heldDot.style.background = held.uiColor;
+        heldText.textContent = held.label;
+      }
+      const d = game.doors.find((x) => !x.open) || game.doors[0];
+      if (d) {
+        const [sr, sg, sb] = d.sensorRGB;
+        sensorReadout.textContent =
+          `문 센서 RGB(${sr.toFixed(2)}, ${sg.toFixed(2)}, ${sb.toFixed(2)}) · 목표 ${d.req.label} · 읽기 ${engine.lastReadbackMs.toFixed(2)}ms`;
+      }
+      window.__demo = {
+        active: game.botActive,
+        room: game.roomIndex + 1,
+        won: game.won,
+        elapsed: game.elapsed,
+        history: game.botHistory,
+      };
+    }
+
+    // 2. Render Radiance Cascades lighting (unless paused on verify view which uses settled buffers)
+    const activeScene = getCurrentScene(appTime);
+    const fw = RadianceEngine.flipShapesY(activeScene.walls);
+    const fl = RadianceEngine.flipShapesY(activeScene.lights);
+    engine.pollGpuTimers();
+    let gpuQ = null;
+    if (mode !== 'verify') {
+      gpuQ = engine.beginGpuTimer();
+      engine.renderLighting(fw, fl);
+    }
+
+    // 3. Queue next non-blocking async PBO sensor readback
+    if (isPlay) {
+      engine.updateSensorsAsync(game.getSensors());
+    }
+
+    // 4. Draw crisp 1024x576 game overlay if active
+    const hasOv = activeScene.isGame;
+    if (hasOv) {
+      game.drawOverlay(engine.overlayCtx, engine.overlayCanvas.width, engine.overlayCanvas.height, appTime);
+    }
+
+    // 5. Final full-res composite (1920x1080)
+    engine.composite({
+      viewMode,
+      splitX,
+      isGame: activeScene.isGame,
+      hasOverlay: hasOv,
+      debugCascade,
+      debugSubMode,
+      time: appTime,
+    });
+    if (gpuQ) engine.endGpuTimer(gpuQ);
+
+    // Stats (display real hardware GPU ms when available)
+    const fms = performance.now() - frameStart;
+    lastFrameMs = lastFrameMs * 0.85 + fms * 0.15;
+    fpsAccum += dt;
+    fpsFrames++;
+    if (fpsAccum >= 0.4) {
+      const fps = fpsFrames / fpsAccum;
+      statFps.textContent = fps.toFixed(0);
+      statMs.textContent = (engine.lastGpuMs > 0 ? engine.lastGpuMs : lastFrameMs).toFixed(1);
+      statLights.textContent = String(activeScene.lights.length);
+      fpsAccum = 0;
+      fpsFrames = 0;
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+
+
+})();</script>
+</body>
+</html>

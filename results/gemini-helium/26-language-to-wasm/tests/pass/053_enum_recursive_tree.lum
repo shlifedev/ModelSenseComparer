@@ -1,0 +1,3 @@
+enum Tree<T> { Leaf(T), Node(Tree<T>, Tree<T>) }
+fn sum(t: Tree<int>) -> int { match t { Leaf(v) => v, Node(l, r) => sum(l) + sum(r) } }
+fn main() { let t = Tree::Node(Tree::Leaf(10), Tree::Node(Tree::Leaf(20), Tree::Leaf(12))); gc_collect(); print(sum(t)) }

@@ -1,0 +1,2 @@
+enum Ev { Hit(int), Miss }
+fn main() { let e = Ev::Hit(25); let m = match e { Hit(d) => d * 2, Miss => 0 }; print(m) }

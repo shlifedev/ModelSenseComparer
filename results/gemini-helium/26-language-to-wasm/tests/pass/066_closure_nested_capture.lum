@@ -1,0 +1,1 @@
+fn main() { let mut x = 1; let f = fn() -> fn() -> int { fn() -> int { x += 10; x } }; let g = f(); print(g()); print(g()); print(x) }

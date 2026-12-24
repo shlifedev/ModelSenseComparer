@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flint · WebAssembly Playground</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="canvasIcon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M7 21h10m-5-3v3"/></symbol>
+  <symbol id="tree" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M5 16v-4h14v4m-7-8v4"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="wasm" viewBox="0 0 24 24"><path d="M8 3H5v6l-3 3 3 3v6h3M16 3h3v6l3 3-3 3v6h-3"/></symbol>
+  <symbol id="term" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7M13 19h7"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+
+<header class="toolbar">
+  <div class="brand">
+    <svg viewBox="0 0 38 38" width="34" height="34" aria-hidden="true">
+      <path fill="#ff783f" d="M1 20 19 2h17L18 20H1ZM1 36l14-14h13L14 36Z"/>
+      <path fill="#ffc07a" d="m23 17 9-9h6l-9 9Z"/>
+    </svg>
+    <h1>Flint</h1><span>Playground</span>
+  </div>
+  <div class="file">
+    <svg class="icon"><use href="#file"/></svg>
+    <select id="example" aria-label="예제 선택"></select>
+    <svg class="icon"><use href="#down"/></svg>
+  </div>
+  <div class="actions">
+    <label class="switch" title="상수 접기, 인라이닝, 죽은 코드 제거, 루프 불변식 이동">
+      <input type="checkbox" checked id="optimize"><i></i>최적화
+    </label>
+    <label class="switch" title="모든 할당 직전에 GC 실행">
+      <input type="checkbox" id="stress"><i></i>강제 GC
+    </label>
+    <button id="downloadBtn" title="WASM 바이너리 저장" aria-label="WASM 바이너리 저장"><svg class="icon"><use href="#download"/></svg><span>.wasm</span></button>
+    <button id="run" title="실행 (⌘/Ctrl + Enter)"><svg class="icon"><use href="#play"/></svg>실행</button>
+  </div>
+</header>
+<main>
+  <section class="source panel">
+    <h2><svg class="icon"><use href="#code"/></svg>소스<span class="sub">FLINT</span>
+      <button id="restore" title="현재 예제의 원본 코드 복원">원본 복원</button>
+    </h2>
+    <div class="editor">
+      <div id="gutter" aria-hidden="true"></div>
+      <div id="mirror" aria-hidden="true"></div>
+      <textarea id="input" aria-label="Flint 소스 코드" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off"></textarea>
+    </div>
+  </section>
+
+  <section class="screen panel">
+    <h2><svg class="icon"><use href="#canvasIcon"/></svg>캔버스
+      <span id="fps"></span>
+      <button id="pauseBtn" class="square" title="일시 정지" aria-label="일시 정지"><svg class="icon"><use href="#pause"/></svg></button>
+    </h2>
+    <div class="display">
+      <canvas width="480" height="240" tabindex="0" aria-label="Neon Relay. 스페이스나 화면을 길게 눌러 상승해요."></canvas>
+      <div id="empty" hidden>frame 함수를 추가하면 여기에 그려요.</div>
+    </div>
+    <div class="controls"><span id="gameInfo">Neon Relay</span><span id="instruction"><kbd>Space</kbd> 또는 화면을 길게 눌러 상승</span></div>
+  </section>
+
+  <section class="console panel">
+    <h2><svg class="icon"><use href="#term"/></svg>실행 결과<button id="clear">지우기</button></h2>
+    <div id="output" class="rows" aria-live="polite"></div>
+    <div class="meter" title="현재 힙 점유량과 GC 실행 횟수"><span id="heap"></span><span id="gc"></span></div>
+  </section>
+
+  <div class="stages">
+    <section class="panel"><h2><svg class="icon"><use href="#tree"/></svg>구문 트리<span class="sub">AST</span></h2><div class="rows" id="ast"></div></section>
+    <section class="panel"><h2><svg class="icon"><use href="#layers"/></svg>중간 표현<span class="sub">IR</span></h2><div class="rows" id="ir"></div></section>
+    <section class="panel"><h2><svg class="icon"><use href="#wasm"/></svg>WASM 텍스트<span class="sub">WAT</span></h2><div class="rows" id="wat"></div></section>
+  </div>
+</main>
+<footer>
+  <span id="status" role="status"></span>
+  <span id="size"></span>
+  <span id="passes"></span>
+  <span class="hint">줄을 클릭해 코드 위치 비교</span>
+  <span id="cursor"></span>
+</footer>
+<script src="../src/parser.js"></script>
+<script src="../src/check.js"></script>
+<script src="../src/opt.js"></script>
+<script src="../src/wasm.js"></script>
+<script src="../src/codegen.js"></script>
+<script src="../src/runtime.js"></script>
+<script src="../src/compiler.js"></script>
+<script src="../src/views.js"></script>
+<script src="examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

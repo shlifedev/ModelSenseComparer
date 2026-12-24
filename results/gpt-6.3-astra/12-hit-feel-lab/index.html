@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; connect-src 'none'; img-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'"
+    />
+    <title>타격감 해부실 · Hit Feel Lab</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <div class="top wrap">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+            <path
+              fill="#ff703d"
+              d="M0 23h5v-5h4v-4H6V8h5v4h5V6h4V1h4v10h5V8h6v5h-4v4h-4v4h6v5h-9v7h-5v-6h-5v4H8v4H2v-6h4v-4H0z"
+            />
+            <path fill="#ffde9e" d="M9 25h3v-5h4v-4h5v-4h4v6h-4v5h-6v4H9z" />
+          </svg>
+          <h1>타격감 해부실</h1>
+          <span>HIT FEEL LAB</span>
+        </div>
+        <div class="tools">
+          <span id="fps"><i></i><span>60 FPS</span></span
+          ><button id="audio" class="plain icon" aria-label="소리 켜기"></button
+          ><button id="help" class="plain" data-ico="keyboard">조작법</button
+          ><button id="copy" class="hot" data-ico="copy">JSON 복사</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="left">
+        <section class="box combat">
+          <div class="bar">
+            <div class="segment">
+              <button id="single" class="selected" data-ico="screen">단일 화면</button
+              ><button id="split" data-ico="split">A/B 비교</button>
+            </div>
+            <div class="modes">
+              <div class="selector">
+                <span data-ico="people"></span
+                ><select id="count" aria-label="적 수">
+                  <option value="1">적 1마리</option>
+                  <option value="3" selected>적 3마리</option>
+                  <option value="10">적 10마리</option>
+                  <option value="30">적 30마리</option>
+                  <option value="80">적 80마리</option>
+                </select>
+              </div>
+              <button
+                id="reset"
+                class="plain icon"
+                data-ico="reset"
+                aria-label="전투 다시 시작 (R)"
+                title="전투 다시 시작 (R)"
+              ></button>
+              <button id="bot" class="outline" data-ico="bot">자동 전투</button>
+            </div>
+          </div>
+          <div id="stage">
+            <div class="view">
+              <canvas width="960" height="496" aria-label="전투 A"></canvas>
+              <div class="streak" hidden></div>
+              <button class="tag" id="tagA"></button>
+            </div>
+            <div class="view">
+              <canvas width="960" height="496" aria-label="전투 B"></canvas>
+              <div class="streak" hidden></div>
+              <button class="tag" id="tagB"></button>
+            </div>
+            <div id="demoLabel" hidden></div>
+            <div id="still" hidden>Ⅱ 일시정지</div>
+          </div>
+          <div id="pads">
+            <div>
+              <button data-key="left" aria-label="왼쪽"><kbd>←</kbd></button
+              ><button data-key="right" aria-label="오른쪽"><kbd>→</kbd></button>이동
+            </div>
+            <button data-key="z"><kbd>Z</kbd>기본 공격 <small>×3</small></button>
+            <button data-key="x"><kbd>X</kbd>강공격</button>
+            <button data-key="c"><kbd>C</kbd>대시</button>
+            <button data-key="v"><kbd>V</kbd>마무리</button>
+          </div>
+        </section>
+        <section class="box timeline">
+          <div class="bar">
+            <h2 data-ico="timeline">프레임 타임라인</h2>
+            <div class="transport">
+              <button id="detail" class="plain" aria-pressed="false" data-ico="tracks">상세</button>
+              <button
+                class="icon plain"
+                id="prev"
+                data-ico="prev"
+                title="이전 프레임 (,)"
+                aria-label="이전 프레임"
+              ></button>
+              <button class="icon" id="play" title="재생 / 일시정지 (Space)" aria-label="일시정지"></button>
+              <button
+                class="icon plain"
+                id="next"
+                data-ico="next"
+                title="다음 프레임 (.)"
+                aria-label="다음 프레임"
+              ></button>
+              <div class="selector speed">
+                <select id="speed" aria-label="재생 속도">
+                  <option value="1">1.0×</option>
+                  <option value=".5">0.5×</option>
+                  <option value=".25">0.25×</option>
+                  <option value=".1">0.1×</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div id="tracks">
+            <div id="labels">
+              <output id="frame"></output><span>공격 동작</span><span>타격 반응</span><span>화면 효과</span
+              ><span>사운드</span>
+            </div>
+            <div id="graph">
+              <canvas
+                id="strip"
+                height="256"
+                aria-label="최근 120프레임. 클릭하거나 드래그해서 프레임 선택"
+              ></canvas>
+            </div>
+          </div>
+          <div id="inspect"></div>
+        </section>
+      </div>
+      <aside class="box">
+        <div class="bar">
+          <h2 data-ico="tune">타격감 설정</h2>
+          <button id="defaults" data-ico="reset" class="plain">초기화</button>
+        </div>
+        <div id="ab"><button>A</button><button>B</button></div>
+        <div id="presets"></div>
+        <div id="master">
+          <label for="amount">전체 강도</label
+          ><input id="amount" type="range" min="0" max="100" value="100" /><output>100%</output>
+        </div>
+        <p id="zeroTip" hidden>스위치를 켜면 선택한 요소만 적용해요.</p>
+        <nav id="filter"></nav>
+        <div id="parameters"></div>
+      </aside>
+    </main>
+    <div id="tip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="manual">
+      <div class="bar">
+        <h2 data-ico="keyboard">조작법</h2>
+        <button class="plain icon close" data-ico="close" aria-label="닫기"></button>
+      </div>
+      <div class="content">
+        <dl>
+          <dt>← → / A D</dt>
+          <dd>이동 · 공격 방향 지정</dd>
+          <dt>Z</dt>
+          <dd>기본 공격. 세 번 이어 누르면 연속 베기</dd>
+          <dt>X</dt>
+          <dd>강공격. 정면에서 방패를 깨요.</dd>
+          <dt>C</dt>
+          <dd>바라보는 방향으로 대시. 적을 통과해요.</dd>
+          <dt>V</dt>
+          <dd>마무리 일격. 주변 적을 한꺼번에 베어요.</dd>
+          <dt>R</dt>
+          <dd>같은 배치로 다시 시작</dd>
+          <dt>Space</dt>
+          <dd>일시정지 / 재생</dd>
+          <dt>, / .</dt>
+          <dd>한 프레임 뒤로 / 앞으로</dd>
+        </dl>
+        <p>
+          전투 키를 누르면 자동 전투가 끝나요. 화면 아래 키도 눌러 보세요. 적은 반격하지 않고 쓰러지면 다시
+          나타나요. 붉은 경갑은 멀리 밀리고, 철퇴를 든 중갑은 넉백과 피해를 덜 받아요. 보라색 방패는 정면의
+          기본 공격을 막아요.
+        </p>
+        <p>직접 플레이하거나 프리셋을 고르면 소리가 켜져요. 상단 스피커로 음소거를 바꿔요.</p>
+        <p>
+          A/B 비교에서는 양쪽에 같은 입력을 보내요. 화면의 이름표나 설정 탭을 눌러 편집할 쪽을 골라요. 소리와
+          타임라인은 선택한 쪽을 따라가요.
+        </p>
+        <p>
+          상세를 누르면 21개 효과가 각 줄에 표시돼요. 타임라인을 드래그하면 해당 프레임의 효과를 확인해요.
+          멈춘 채 설정을 바꾸거나 공격을 입력하면 그 지점부터 새로 기록해요.
+        </p>
+        <button id="tour" class="hot" data-ico="play">프리셋 데모 시작</button>
+      </div>
+    </dialog>
+    <dialog id="export">
+      <div class="bar">
+        <h2>설정 JSON</h2>
+        <button class="plain icon close" data-ico="close" aria-label="닫기"></button>
+      </div>
+      <div class="content">
+        <p>자동 복사를 허용하지 않은 환경이에요. 선택한 내용을 Ctrl+C 또는 ⌘C로 복사하세요.</p>
+        <textarea readonly></textarea>
+      </div>
+    </dialog>
+    <script src="config.js"></script>
+    <script src="art.js"></script>
+    <script src="fight.js"></script>
+    <script src="lab.js"></script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <link rel="icon" href="data:," />
+    <title>낙일의 성흔 · VESPER</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #070a10;
+        color: #f5e3bb;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: min(100vw, 177.77778vh);
+        height: min(56.25vw, 100vh);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="arena"
+      width="1600"
+      height="900"
+      tabindex="0"
+      aria-label="낙일의 성흔. A D 이동, W S 공중 이동, J 연격, K 패링, Space 회피, L 필살기, Esc 일시정지"
+    ></canvas>
+    <script src="paint.js"></script>
+    <script src="world.js"></script>
+    <script src="knights.js"></script>
+    <script src="sound.js"></script>
+    <script src="fight.js"></script>
+    <script src="stage.js"></script>
+    <script src="interface.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

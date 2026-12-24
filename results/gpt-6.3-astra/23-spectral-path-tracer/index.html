@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Spectra · Spectral Path Tracer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 38" width="40" height="38" aria-hidden="true">
+      <path d="M1 34 19.9 1h5.7L6.7 34z" fill="#17181a"/>
+      <path d="M9.1 34 26.8 3.1l2.85 5L14.8 34z" fill="#17181a"/>
+      <path d="M17.2 34 30.85 10.2l2.85 5L22.9 34z" fill="#5d59e8"/>
+      <path d="M25.3 34 34.9 17.3l2.85 5L31 34z" fill="#25b2ac"/>
+      <path d="M33.4 34 39 24.4l2.8 5-2.7 4.6z" fill="#ff8547"/>
+    </svg>
+    <strong>Spectra</strong>
+  </div>
+  <span class="subtitle">Spectral Path Tracer</span>
+  <nav class="top-actions">
+    <a class="quiet" href="?verify=1" id="open-verify"><i data-icon="check"></i>렌더 검증</a>
+    <span class="divide"></span>
+    <button id="pause" class="outline" title="일시 정지 (Space)" aria-label="일시 정지"><i data-icon="pause"></i></button>
+    <button id="save" class="solid"><i data-icon="download"></i><span>PNG 저장</span></button>
+  </nav>
+  <a class="outline back" href="index.html"><i data-icon="left"></i>렌더러로</a>
+</header>
+<main id="studio">
+  <section id="gallery">
+    <div id="viewport">
+      <canvas id="view" aria-label="패스 트레이싱 결과. 드래그해서 회전하고 휠로 줌을 조절해요." tabindex="0"></canvas>
+      <div class="hud"><span class="dot"></span><span id="spp">0 spp</span><span id="resolution"></span></div>
+      <div class="viewtools">
+        <button aria-label="시점 초기화" title="시점 초기화 (R)" id="recenter"><i data-icon="reset"></i></button>
+        <button aria-label="화면 확대" title="화면 확대 (F)" id="expand"><i data-icon="expand"></i></button>
+      </div>
+      <div id="hint"><span><i data-icon="move"></i>드래그 회전</span><span><i data-icon="mouse"></i>스크롤 줌</span></div>
+      <div id="error" hidden></div>
+    </div>
+    <nav id="scenes" aria-label="장면 선택"></nav>
+  </section>
+  <aside aria-label="렌더 설정">
+    <div class="inspector">
+      <div class="title">
+        <div><div id="index" class="mono"></div><h1 id="name"></h1></div>
+        <button class="quiet" id="reset" title="모든 설정 초기화"><i data-icon="reset"></i>초기화</button>
+      </div>
+      <section>
+        <h2><i data-icon="sphere"></i>재질 <span id="material"></span></h2>
+        <div id="surface"></div>
+      </section>
+      <section>
+        <h2><i data-icon="sun"></i>광원</h2>
+        <div class="spectrum">
+          <canvas id="spd" width="640" height="90" aria-label="파장별 상대 광원 세기"></canvas>
+          <div><span>380</span><span>450</span><span>550</span><span>650</span><span>720 nm</span></div>
+        </div>
+        <div id="lighting"></div>
+      </section>
+      <section>
+        <h2><i data-icon="camera"></i>카메라</h2>
+        <div id="camera"></div>
+      </section>
+      <label class="denoise"><i data-icon="filter"></i>노이즈 제거<input type="checkbox" id="clean" role="switch" checked><span></span></label>
+    </div>
+  </aside>
+</main>
+<main id="verification">
+  <div class="test-header">
+    <h1>렌더 검증</h1>
+    <output id="status">계산 준비 중</output>
+  </div>
+  <div id="comparisons"></div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>검증 항목</th><th>이론값 / 기준값</th><th>측정값</th><th>오차</th><th>판정</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p id="hitCount"></p>
+  <p>화이트 퍼니스는 550 nm에서 반구를 적분해요. 흡수하는 재질은 이론 반사율과 비교해요. 코넬 박스는 72 × 48, 512 spp에서 톤 매핑 전 Y를 비교해요. 두 테스트의 허용 오차는 1%예요.</p>
+  <p>프리즘은 입사각 54.8°에서 해석해와 0.05° 이내, BVH는 전수 검사와 최근접 거리 차이가 0.0001 미만이면 통과해요.</p>
+</main>
+<script src="spectrum.js"></script>
+<script src="optics.js"></script>
+<script src="mesh.js"></script>
+<script src="shaders.js"></script>
+<script src="renderer.js"></script>
+<script src="verify.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

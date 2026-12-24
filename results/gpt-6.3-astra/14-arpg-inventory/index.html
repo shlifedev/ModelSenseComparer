@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071520">
+<title>월해 기사단 · 인벤토리</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="chart" aria-hidden="true"></div>
+<main id="app">
+  <header>
+    <div class="brand"><span id="crest"></span><h1>인벤토리</h1></div>
+    <div class="resources">
+      <span id="gold" title="금화"></span>
+      <span id="dust" title="분해로 얻은 월석"></span>
+    </div>
+    <div class="tools">
+      <button data-cmd="pad" aria-label="게임패드 모드" title="게임패드 모드 (P)"></button>
+      <button data-cmd="sound" aria-label="소리" title="소리 켜기/끄기"></button>
+      <button data-cmd="settings" aria-label="설정" title="설정"></button>
+    </div>
+  </header>
+  <div class="layout">
+    <section id="hero" class="panel" aria-label="장착 장비">
+      <div id="scene"></div>
+      <div class="identity"><div><span class="level">Lv. 48</span> 세리아</div><span class="className">월해 기사단</span></div>
+      <div id="equipment"></div>
+      <button id="stats" data-cmd="stats" aria-label="상세 능력치"></button>
+    </section>
+    <section id="pack" class="panel" aria-label="인벤토리">
+      <div class="tabs">
+        <button data-cmd="hero" class="mobile">장비</button>
+        <button data-cmd="bag">가방</button>
+        <button data-cmd="vault">창고</button>
+        <span id="capacity"></span>
+      </div>
+      <div id="vaultTabs" hidden></div>
+      <div class="toolbar">
+        <label class="search"><span></span><input id="search" type="search" spellcheck="false" aria-label="아이템 검색" placeholder="아이템 검색"></label>
+        <button data-cmd="filter" aria-label="필터"></button>
+        <button data-cmd="sort" class="primary"></button>
+        <button class="mobile" data-cmd="zoom" aria-label="가방 확대"></button>
+      </div>
+      <div id="viewport">
+        <div id="grid" role="grid" aria-label="보관 칸"></div>
+      </div>
+      <div id="actions"></div>
+    </section>
+  </div>
+  <footer><div id="hints"></div><button data-cmd="help"></button></footer>
+</main>
+<div id="tip" hidden></div>
+<div id="shade" hidden><div id="dialog" class="panel" role="dialog" aria-modal="true"></div></div>
+<div id="ghost" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+<div id="showcase" hidden></div><div id="cursor" hidden></div>
+<script src="illustration.js"></script>
+<script src="icons.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

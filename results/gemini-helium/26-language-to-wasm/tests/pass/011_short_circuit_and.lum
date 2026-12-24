@@ -1,0 +1,1 @@
+fn main() { let x = 0; let ok = x != 0 && (10 / x > 1); print(ok) }

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kerr Black Hole — 일반상대론 실시간 측지선 렌더러</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <svg id="shadow-overlay-svg" class="hidden" aria-hidden="true"></svg>
+
+  <div id="hud-top">
+    <div id="hud-telemetry" class="hud-pill">초기화 중...</div>
+    <div id="hud-tour-banner" class="hidden"></div>
+    <div id="horizon-alert" class="hidden"></div>
+  </div>
+
+  <aside id="control-panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h1>회전하는 커 블랙홀</h1>
+        <span>WebGL2 · Kerr-Schild 측지선 적분</span>
+      </div>
+      <button id="panel-toggle-btn" class="btn-ghost" type="button">접기</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- Spin parameter -->
+      <div class="section">
+        <div class="section-label">
+          <span>스핀 파라미터 a / M</span>
+          <span id="spin-value" class="mono-val">0.900</span>
+        </div>
+        <input id="spin-slider" type="range" min="0" max="0.998" step="0.002" value="0.9" />
+        <div class="btn-row grid-4">
+          <button type="button" data-spin="0">a = 0</button>
+          <button type="button" data-spin="0.5">0.5</button>
+          <button type="button" data-spin="0.9">0.9</button>
+          <button type="button" data-spin="0.998">0.998</button>
+        </div>
+      </div>
+
+      <!-- Observer modes -->
+      <div class="section">
+        <div class="section-label"><span>관측자 모드</span></div>
+        <div class="btn-row grid-3">
+          <button type="button" data-obs-mode="free" class="active">자유 카메라</button>
+          <button type="button" data-obs-mode="orbit">원 궤도</button>
+          <button type="button" data-obs-mode="infall">낙하 관측자</button>
+        </div>
+
+        <div id="orbit-controls" class="sub-panel hidden">
+          <div class="section-label">
+            <span>궤도 반지름 r</span>
+            <span id="orbit-r-val" class="mono-val">7.50 M</span>
+          </div>
+          <input id="orbit-r-slider" type="range" min="3.2" max="24" step="0.1" value="7.5" />
+          <div class="hint-line">드래그로 시선 방향 회전 · 고속 공전으로 별빛 광행차·청색편이 발생</div>
+        </div>
+
+        <div id="infall-controls" class="sub-panel hidden">
+          <div id="infall-status" class="sub-status">외부 자유낙하 준비</div>
+          <div class="btn-row grid-3">
+            <button id="infall-pause-btn" type="button">일시정지</button>
+            <button id="infall-reset-btn" type="button">다시 낙하</button>
+            <button id="infall-horizon-btn" type="button">지평선 내부</button>
+          </div>
+          <div class="hint-line">유입 커-쉴드 좌표계로 사건의 지평선(r₊) 통과 시 깨짐 없음</div>
+        </div>
+      </div>
+
+      <!-- Physical vs Cinematic mode -->
+      <div class="section">
+        <div class="section-label"><span>강착원반 표현 모드</span></div>
+        <div class="btn-row grid-2">
+          <button type="button" data-render-mode="physical" class="active">물리 모드 (GR)</button>
+          <button type="button" data-render-mode="cinematic">영화 모드</button>
+        </div>
+        <div id="render-mode-explain" class="explain-box"></div>
+        <label class="toggle-line">
+          <span>강착원반 표시 (ISCO ~ 18M)</span>
+          <input id="disk-toggle" type="checkbox" checked />
+        </label>
+      </div>
+
+      <!-- Shadow asymmetry live explanation -->
+      <div class="section" id="shadow-explain-card">
+        <div class="section-label"><span>왜 그림자가 찌그러질까?</span></div>
+        <div class="explain-box">
+          <div id="shadow-explain-text"></div>
+          <div id="shadow-metrics" class="shadow-metrics"></div>
+        </div>
+        <label class="toggle-line">
+          <span>해석적 그림자 윤곽 오버레이 (Bardeen)</span>
+          <input id="shadow-guide-toggle" type="checkbox" />
+        </label>
+      </div>
+
+      <!-- Judging shots, 60s tour, and verify -->
+      <div class="section">
+        <div class="section-label"><span>프리셋 · 투어 · 검증</span></div>
+        <div class="btn-row grid-4">
+          <button type="button" data-shot="1">Shot 1</button>
+          <button type="button" data-shot="2">Shot 2</button>
+          <button type="button" data-shot="3">Shot 3</button>
+          <button type="button" data-shot="4">Shot 4</button>
+        </div>
+        <div class="btn-row grid-2">
+          <button id="tour-btn" type="button">60초 카메라 투어</button>
+          <button id="verify-btn" type="button">물리 수치 검증</button>
+        </div>
+        <div class="hint-line">드래그: 시점 회전 · 휠: 줌 · WASD/QE: 이동 · 정지 시 화질 자동 향상</div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="verify-overlay" class="hidden"></div>
+  <div id="fatal-error" class="hidden"></div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

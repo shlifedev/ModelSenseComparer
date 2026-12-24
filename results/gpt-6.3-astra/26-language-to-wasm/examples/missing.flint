@@ -1,0 +1,11 @@
+enum Action { Idle, Heal(Int), Hit(Int) }
+
+fn main() {
+  let action = Hit(12);
+  let delta = match action {
+    Idle => 0,
+    Heal(hp) => hp
+  };
+  let alive: Bool = 1;
+  print(delta);
+}

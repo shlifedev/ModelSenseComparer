@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; connect-src 'none'; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data:; font-src 'self' file:; script-src 'self' file:; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="dashboard.css" />
+    <title>PulseOps · 실시간 관제</title>
+    <script defer src="data.js"></script>
+    <script defer src="icons.js"></script>
+    <script defer src="graph.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="shell top-inner">
+        <a href="#" id="logo" aria-label="PulseOps 홈">
+          <svg viewBox="0 0 38 34" width="36" height="34" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 19 7 6h7L3.5 25.5zm7 9L21 2h7L12 32H9zm11.5 2L31 7l3.5 6.5L25.5 30z"
+            />
+          </svg>
+          <span>PulseOps</span>
+        </a>
+        <nav>
+          <button data-act="home" class="active" aria-current="page">
+            <i data-icon="pulse"></i>실시간 관제
+          </button>
+          <button data-act="history"><i data-icon="history"></i>변경 이력</button>
+          <button data-act="notes"><i data-icon="book"></i>대응 노트<span id="noteNum"></span></button>
+        </nav>
+        <div class="spacer"></div>
+        <button id="search" data-act="palette" aria-label="검색 및 명령">
+          <i data-icon="search"></i><span>검색 및 명령</span><kbd>⌘ K</kbd>
+        </button>
+        <button id="feed" data-act="feed"></button>
+        <div class="time"><time id="clock"></time><small>KST</small></div>
+        <div class="tools">
+          <button class="icon" id="theme" data-act="theme" aria-label="밝은 테마" title="밝은 테마"></button>
+          <button class="icon" data-act="help" aria-label="도움말 및 단축키" title="도움말 및 단축키 (?)">
+            <i data-icon="help"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div id="demo" hidden></div>
+      <div id="warning" hidden></div>
+      <section class="overview" aria-label="서비스 상태">
+        <div id="headline" aria-live="polite"></div>
+        <div class="actions">
+          <button data-act="share" class="button"><i data-icon="link"></i><span>링크 복사</span></button>
+          <button data-act="report" class="button"><i data-icon="file"></i><span>보고서</span></button>
+          <button data-act="add" class="button primary"><i data-icon="plus"></i>메모 추가</button>
+        </div>
+      </section>
+      <div id="regions" aria-label="리전별 서버 상태"></div>
+      <div class="workspace">
+        <section class="panel chart" id="chart" aria-label="지표 타임라인">
+          <div class="chart-head">
+            <h2><i data-icon="pulse"></i>지표 타임라인</h2>
+            <button id="scope" data-act="servers" class="button subtle"></button>
+            <div class="spacer"></div>
+            <div id="ranges" class="seg"></div>
+            <button id="live" data-act="live" class="button" title="최신 데이터 따라가기 (L)">
+              <b class="dot"></b>실시간
+            </button>
+            <button id="expand" class="icon" data-act="expand" aria-label="차트 확대" title="차트 확대 (F)">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+          <div id="graph">
+            <div class="event-row">
+              <button data-act="history"><i data-icon="layers"></i>변경 이력</button>
+              <div id="events"></div>
+            </div>
+            <div id="labels"></div>
+            <div
+              id="drawing"
+              tabindex="0"
+              role="group"
+              aria-label="시간 그래프. 좌우로 탐색, Shift와 방향키로 구간 선택, 더하기와 빼기로 확대 축소, Alt와 방향키로 이동"
+            >
+              <canvas id="plot" aria-hidden="true"></canvas>
+              <div id="brush" hidden></div>
+              <div id="hair" hidden><div></div></div>
+              <div id="stamp" hidden></div>
+            </div>
+            <div class="zoom-bar">
+              <div class="zoom-tools">
+                <button class="icon" data-act="zoomOut" aria-label="축소" title="축소 (−)">
+                  <i data-icon="minus"></i>
+                </button>
+                <button class="icon" data-act="zoomIn" aria-label="확대" title="확대 (+)">
+                  <i data-icon="plus"></i>
+                </button>
+                <button
+                  class="icon"
+                  data-act="reset"
+                  aria-label="시간 범위 초기화"
+                  title="시간 범위 초기화 (0)"
+                >
+                  <i data-icon="reset"></i>
+                </button>
+              </div>
+              <div
+                id="mini"
+                tabindex="0"
+                role="group"
+                aria-label="24시간 탐색. 좌우로 이동, 더하기와 빼기로 확대 축소"
+              >
+                <canvas id="overview"></canvas>
+                <div id="window"><b></b><b></b></div>
+              </div>
+            </div>
+          </div>
+          <div id="chart-foot"></div>
+        </section>
+        <aside>
+          <section class="panel" id="alarms" aria-label="알람 그룹"></section>
+          <section class="panel" id="related" aria-label="연관 지표"></section>
+        </aside>
+      </div>
+      <footer>
+        <span id="dataSummary"></span><button data-act="help"><kbd>?</kbd> 단축키</button>
+      </footer>
+    </main>
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+    <div id="popup" role="menu" hidden></div>
+    <div id="tip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

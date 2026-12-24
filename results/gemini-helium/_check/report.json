@@ -1,0 +1,3152 @@
+{
+  "04-grapple-city": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 2,
+      "done": true,
+      "checks": [
+        {
+          "name": "자유 스윙 60초 에너지 보존",
+          "pass": true,
+          "measured": "0.00000%",
+          "expected": "≤ 2.00%"
+        },
+        {
+          "name": "자유 스윙 60초 로프 길이 오차",
+          "pass": true,
+          "measured": "0.00000 cm",
+          "expected": "≤ 1.00 cm"
+        },
+        {
+          "name": "무작위 입력 3분 건물 관통",
+          "pass": true,
+          "measured": "0건 (최대 깊이 0.0000 m)",
+          "expected": "0건"
+        },
+        {
+          "name": "허공 갈고리 부착 방지",
+          "pass": true,
+          "measured": "허공 0건 / 정상 부착 120건 / 하늘 거부 1",
+          "expected": "허공 0건 (실제 건물만)"
+        },
+        {
+          "name": "건물 모서리 로프 꺾임(Wrap)",
+          "pass": true,
+          "measured": "26회 발생 · 최대 오차 0.0000 cm",
+          "expected": "꺾임 정상 발생 (≤ 2.0 cm)"
+        },
+        {
+          "name": "도시 크기 (가로 × 세로)",
+          "pass": true,
+          "measured": "2400m × 2400m (1960 AABB)",
+          "expected": "≥ 2000m × 2000m"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "그래플 시티",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "05-pixel-alchemy": {
+    "entry": "index.html",
+    "stills": {
+      "sandbox=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "밀폐 용기 물 보존 (10,000틱)",
+          "pass": true,
+          "measured": "1617 -> 1617셀 (변화 0, 66.2ms)",
+          "expected": "10,000틱 후 변화 0셀 (100% 보존)"
+        },
+        {
+          "name": "모래 정중앙 낙하 좌우 대칭",
+          "pass": true,
+          "measured": "좌 1470 / 중앙 54 / 우 1476 (차이 0.20%)",
+          "expected": "좌우 차이 2.00% 이내"
+        },
+        {
+          "name": "물 정중앙 낙하 좌우 대칭",
+          "pass": true,
+          "measured": "좌 582 / 우 599 (차이 1.44%)",
+          "expected": "좌우 차이 2.00% 이내"
+        },
+        {
+          "name": "비활성 영역 슬립 (정지 청크 미계산)",
+          "pass": true,
+          "measured": "활성 청크 0/2048, 0.000ms/틱",
+          "expected": "활성 청크 0개, 틱 시간 < 1.0ms"
+        },
+        {
+          "name": "전체 월드 활성 틱 시간 (2048×1024)",
+          "pass": true,
+          "measured": "평균 30.93ms / p95 46.30ms (활성 청크 2048/2048)",
+          "expected": "전 청크(2048) 동시 활성 실측값 기록"
+        },
+        {
+          "name": "실전 활성 영역 틱 시간 (60fps 예산)",
+          "pass": true,
+          "measured": "평균 0.64ms/틱 (활성 청크 31/2048)",
+          "expected": "< 16.6ms (60fps 예산 내)"
+        },
+        {
+          "name": "데이터 테이블 순환 반응 (물↔용암↔증기↔물)",
+          "pass": true,
+          "measured": "규칙:OK, 증기:true, 돌:true, 응결된 물:5셀",
+          "expected": "용암+물→돌+증기, 증기 냉각→물"
+        },
+        {
+          "name": "강체 분리·낙하·조각 분할",
+          "pass": true,
+          "measured": "분리 1개, 낙하 18.4px, 분할 후 2조각",
+          "expected": "지형 분리 ≥1, 중력 낙하, 분할 ≥2조각"
+        },
+        {
+          "name": "콘텐츠 수량 및 외부 요청 0건",
+          "pass": true,
+          "measured": "물질 24종, 주문 22종, 적 7종+보스, 구역 4개, 외부요청 0건",
+          "expected": "물질≥14, 주문≥16, 적≥6+보스, 구역≥3, 외부요청 0건"
+        }
+      ],
+      "passed": 9,
+      "total": 9,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "픽셀 연금술 던전 — Pixel Alchemy Dungeon",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "02-belt-factory": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "직선 벨트 처리량 (10타일)",
+          "pass": true,
+          "measured": "15.0000개/초 (오차 0.00%, 겹침 0)",
+          "expected": "15.00개/초 ±1%"
+        },
+        {
+          "name": "곡선 벨트 처리량 (좌/우 90° 4회)",
+          "pass": true,
+          "measured": "14.9600개/초 (오차 0.27%, 겹침 0)",
+          "expected": "15.00개/초 ±1%"
+        },
+        {
+          "name": "측면 합류(T-합류) 처리량",
+          "pass": true,
+          "measured": "15.0000개/초 (오차 0.00%, 겹침 0)",
+          "expected": "15.00개/초 ±1%"
+        },
+        {
+          "name": "단일 측면 합류 처리량 (1레인)",
+          "pass": true,
+          "measured": "7.5000개/초 (오차 0.00%)",
+          "expected": "7.50개/초 ±1%"
+        },
+        {
+          "name": "분배기 처리량 (1→2 균등 / 2→2)",
+          "pass": true,
+          "measured": "1→2: 15.00 (7.50+7.50) · 2→2: 30.00개/초",
+          "expected": "15.00 (7.50+7.50) · 30.00개/초 ±1%"
+        },
+        {
+          "name": "지하 벨트 처리량 (간격 6타일)",
+          "pass": true,
+          "measured": "15.0000개/초 (오차 0.00%, 겹침 0)",
+          "expected": "15.00개/초 ±1%"
+        },
+        {
+          "name": "막힘 압축 및 해제 (겹침/소실 없음)",
+          "pass": true,
+          "measured": "포화 40/40 · 해제 배출 300개 · 겹침 0",
+          "expected": "40/40 · 겹침 0"
+        },
+        {
+          "name": "아이템 보존 법칙 (10만 틱 매 틱 검증)",
+          "pass": true,
+          "measured": "오차 0 (위반 0틱) · 생산 3183 = 소비 2187 + 벨트 128 + 기계 68 + 상자 800",
+          "expected": "매 틱 오차 = 0 (100,000틱)"
+        },
+        {
+          "name": "저장/불러오기 결정론 (1만 틱 후 비교)",
+          "pass": true,
+          "measured": "완전 일치 (hash 77cae3ab6e43354a vs 77cae3ab6e43354a, 7211B)",
+          "expected": "동일 해시 및 직렬화 완전 일치"
+        },
+        {
+          "name": "전력 부족 시 공장 속도 저하",
+          "pass": true,
+          "measured": "정상 100.0% (150개) · 과부하 50.0% (비율 50.0%)",
+          "expected": "50.0% ±2%"
+        }
+      ],
+      "passed": 10,
+      "total": 10,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "벨트 위의 공장",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        30,
+        45
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "03-deckbuilder-balance": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "적 예고 피해 = 실제 피해 (1000판, 4994회 행동)",
+          "pass": true,
+          "measured": "불일치 0건",
+          "expected": "불일치 0건",
+          "detail": []
+        },
+        {
+          "name": "전투 중 저장 후 이어하기 결과 동일 (1000판)",
+          "pass": true,
+          "measured": "불일치 0건",
+          "expected": "불일치 0건"
+        },
+        {
+          "name": "무한 루프 카드·트리거 조합 안전 차단",
+          "pass": true,
+          "measured": "3/3 통과 (피해→방어 ↔ 방어→피해:1회차단, 화음→위상이동 ↔ 위상이동→화음:1회차단, 드로우→버림+드로우 무한 인출:1회차단)",
+          "expected": "3/3 통과"
+        },
+        {
+          "name": "동일 시드 결정론 검증 (20개 시드)",
+          "pass": true,
+          "measured": "불일치 0건",
+          "expected": "불일치 0건"
+        },
+        {
+          "name": "수치 무결성 (NaN/Infinity 없음)",
+          "pass": true,
+          "measured": "오류 0건",
+          "expected": "오류 0건"
+        },
+        {
+          "name": "콘텐츠 수량 충족 (카드/유물/적/엘리트/보스)",
+          "pass": true,
+          "measured": "카드 60 / 유물 25 / 일반 12 / 정예 3 / 보스 2",
+          "expected": "카드 ≥60 / 유물 ≥25 / 일반 ≥12 / 정예 ≥3 / 보스 ≥2"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "공명첨탑 — Resonance Spire",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "01-rts-thousand-units": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "철갑 전선 · IRON FRONT RTS",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 5,
+      "done": true,
+      "checks": [
+        {
+          "name": "10분(12,000틱) 2회 실행 해시 일치",
+          "pass": true,
+          "measured": "12,000/12,000 일치 (7da7a248a3a85762)",
+          "expected": "12,000/12,000 일치"
+        },
+        {
+          "name": "리플레이 중간 점프 상태 일치 (명령만 저장)",
+          "pass": true,
+          "measured": "4/4 일치 (JSON 36.1KB)",
+          "expected": "모든 점프 시점 해시 일치"
+        },
+        {
+          "name": "리플레이 임의 시점 점프 속도",
+          "pass": true,
+          "measured": "최대 0.3 ms",
+          "expected": "< 1000 ms"
+        },
+        {
+          "name": "좁은 다리 500기 건너기 (낀 유닛 0기)",
+          "pass": true,
+          "measured": "끼임 0기 / 500기 (16.3초 완료)",
+          "expected": "0기 끼임"
+        },
+        {
+          "name": "좁은 다리 다중 차선 분산 (한 줄 행진 방지)",
+          "pass": true,
+          "measured": "최대 동시 사용 차선 4/4, 심한 겹침 최대 2.2%",
+          "expected": ">= 3/4 차선 사용"
+        },
+        {
+          "name": "유닛 상성 역전 (동일 자원 가치)",
+          "pass": true,
+          "measured": "보병>대전차(O) · 대전차>중전차(O) · 중전차>보병(O) · 돌격>자주포(O) · 자주포>중전차(O)",
+          "expected": "5/5 상성 성립"
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        30,
+        45
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "06-lighthouse-90s": {
+    "entry": "index.html",
+    "stills": {
+      "t=12": {
+        "errors": [],
+        "external": []
+      },
+      "t=38": {
+        "errors": [],
+        "external": []
+      },
+      "t=62": {
+        "errors": [],
+        "external": []
+      },
+      "t=80": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 3,
+      "done": true,
+      "checks": [
+        {
+          "name": "20곳 픽셀 결정론 (최대 채널 차)",
+          "pass": true,
+          "measured": "0",
+          "expected": "0 (앞/뒤 도달 동일)"
+        },
+        {
+          "name": "20곳 픽셀 결정론 (평균 채널 차)",
+          "pass": true,
+          "measured": "0.000000",
+          "expected": "0.000000"
+        },
+        {
+          "name": "1초 창 최대 번쩍임 (이벤트 정의)",
+          "pass": true,
+          "measured": "2회/초",
+          "expected": "≤ 3회/초"
+        },
+        {
+          "name": "1초 창 최대 번쩍임 (실제 화면 휘도)",
+          "pass": true,
+          "measured": "2회/초 (전체 피크 6회)",
+          "expected": "≤ 3회/초"
+        },
+        {
+          "name": "샷 수",
+          "pass": true,
+          "measured": "10개",
+          "expected": "≥ 8개"
+        },
+        {
+          "name": "외부 네트워크 요청",
+          "pass": true,
+          "measured": "0건",
+          "expected": "0건"
+        },
+        {
+          "name": "전체 평균 프레임 시간 (1080p)",
+          "pass": true,
+          "measured": "2.08 ms (481.9 fps)",
+          "expected": "≤ 16.67 ms (60 fps)"
+        },
+        {
+          "name": "샷 1 평균 프레임 (0–9s 폭풍 속의 어둠)",
+          "pass": true,
+          "measured": "1.70 ms (588.2 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 2 평균 프레임 (9–18s 부서지는 절벽)",
+          "pass": true,
+          "measured": "1.70 ms (588.2 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 3 평균 프레임 (18–27s 차가운 등롱)",
+          "pass": true,
+          "measured": "1.48 ms (674.2 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 4 평균 프레임 (27–34.5s 파도의 골짜기)",
+          "pass": true,
+          "measured": "1.62 ms (618.6 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 5 평균 프레임 (34.5–42s 올라가는 불빛)",
+          "pass": true,
+          "measured": "1.77 ms (566.0 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 6 평균 프레임 (42–51s 깨어나는 심장)",
+          "pass": true,
+          "measured": "1.48 ms (674.2 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 7 평균 프레임 (51–60s 점화)",
+          "pass": true,
+          "measured": "2.28 ms (438.0 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 8 평균 프레임 (60–69s 바다를 훑는 빛줄기)",
+          "pass": true,
+          "measured": "2.85 ms (350.9 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 9 평균 프레임 (69–79.5s 먼바다의 신호)",
+          "pass": true,
+          "measured": "2.87 ms (348.8 fps)",
+          "expected": "≤ 16.67 ms"
+        },
+        {
+          "name": "샷 10 평균 프레임 (79.5–90s 두 개의 불빛)",
+          "pass": true,
+          "measured": "3.00 ms (333.3 fps)",
+          "expected": "≤ 16.67 ms"
+        }
+      ],
+      "passed": 17,
+      "total": 17,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "등대가 깨어나는 90초",
+      "errors": [],
+      "external": []
+    }
+  },
+  "07-hangul-kinetic": {
+    "entry": "index.html",
+    "stills": {
+      "t=8": {
+        "errors": [],
+        "external": []
+      },
+      "t=24": {
+        "errors": [],
+        "external": []
+      },
+      "t=44": {
+        "errors": [],
+        "external": []
+      },
+      "specimen=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "낱자로 내리는 밤",
+      "errors": [],
+      "external": []
+    }
+  },
+  "10-summon-ritual": {
+    "entry": "index.html",
+    "stills": {
+      "force=5": {
+        "errors": [],
+        "external": []
+      },
+      "force=5fake": {
+        "errors": [],
+        "external": []
+      },
+      "force=ten": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "5★ 실측 비율 (100만 회 vs 마르코프 이론값)",
+          "pass": true,
+          "measured": "1.6050% (16,050회)",
+          "expected": "1.6052% ± 0.080% (평균 62.30회)"
+        },
+        {
+          "name": "4★ 통합 실측 비율 (100만 회 vs 2D 마르코프 이론값)",
+          "pass": true,
+          "measured": "11.8021% (118,021회)",
+          "expected": "11.7916% ± 0.180%"
+        },
+        {
+          "name": "4★ 기본 확률 (1~73회 & 비천장 구간)",
+          "pass": true,
+          "measured": "5.1107%",
+          "expected": "5.10% ± 0.200%"
+        },
+        {
+          "name": "3★ 통합 비율 (나머지 정합성)",
+          "pass": true,
+          "measured": "86.5929% (865,929회)",
+          "expected": "86.6032%"
+        },
+        {
+          "name": "5★ 최대 미획득 연속 (90회 확정 천장)",
+          "pass": true,
+          "measured": "최대 86회 (90회 확정 0건)",
+          "expected": "≤ 89회 (90회째 100% 출현)"
+        },
+        {
+          "name": "4★+ 최대 미획득 연속 (10회 확정 천장)",
+          "pass": true,
+          "measured": "최대 9회 (10회 확정 70,541건)",
+          "expected": "≤ 9회 (10회째 100% 출현)"
+        },
+        {
+          "name": "5★ 페이크아웃 비율 (실세션 1만 회 · 5★ 한정)",
+          "pass": true,
+          "measured": "1만 회 실세션 49/159 (30.8%) · 비5★ 0건",
+          "expected": "30.0% 내외 (3★/4★ 페이크 0건)"
+        },
+        {
+          "name": "임의 시점 스킵·배속·백그라운드 일관성 (500회)",
+          "pass": true,
+          "measured": "500 / 500 일치",
+          "expected": "500 / 500 완전 일치"
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "요변(窯變) — 달가마 소환 의식",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18,
+        26,
+        34,
+        42,
+        50
+      ],
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "12-hit-feel-lab": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "타격감 해부실 — Hit-Feel Lab",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "11-rollback-super": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "확정 프레임 상태 해시 일치 (REF == P1 == P2)",
+          "pass": true,
+          "measured": "10000/10000 (불일치 0건)",
+          "expected": "10000/10000 (불일치 0건)"
+        },
+        {
+          "name": "확정 소리 이벤트 중복 (P1 / P2)",
+          "pass": true,
+          "measured": "P1 0건 / P2 0건 (중복 차단 2051건)",
+          "expected": "P1 0건 / P2 0건"
+        },
+        {
+          "name": "확정 소리 이벤트 누락/초과 (REF 대비)",
+          "pass": true,
+          "measured": "기준 544건 · P1(누락 0/초과 0) · P2(누락 0/초과 0)",
+          "expected": "누락 0 / 초과 0"
+        },
+        {
+          "name": "최대 롤백 깊이 상한 (<= 8f)",
+          "pass": true,
+          "measured": "P1 최대 8f / P2 최대 8f (총 롤백 7048회)",
+          "expected": "1..8f"
+        },
+        {
+          "name": "예측 취소 이벤트 및 잔존 이펙트 정리",
+          "pass": true,
+          "measured": "취소 194건 · 잔존 취소 VFX 0건",
+          "expected": "취소 > 0, 잔존 0건"
+        },
+        {
+          "name": "스냅샷 저장/복원 결정론 (200f 간격 샘플)",
+          "pass": true,
+          "measured": "50/50 일치",
+          "expected": "불일치 0건"
+        },
+        {
+          "name": "초필살기 발동 및 연출 길이 (>= 2.0초)",
+          "pass": true,
+          "measured": "발동 P1 14회/P2 14회 · 카제 144f(2.40s) / 크라이그 150f(2.50s)",
+          "expected": "발동 >= 1회, 길이 >= 120f (2.00s)"
+        },
+        {
+          "name": "초필살기 지연 수렴 (최종 컷인 어긋남 0f)",
+          "pass": true,
+          "measured": "지연 수렴 P1 2회(최대 7f) / P2 4회(최대 6f)",
+          "expected": "수렴 완료 (어긋남 0f)"
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "롤백이 일어나도 안 깨지는 필살기 — Dual-Client Fighting Netcode Lab",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "08-one-take-zoom": {
+    "entry": "index.html",
+    "stills": {
+      "t=8": {
+        "errors": [],
+        "external": []
+      },
+      "t=25": {
+        "errors": [],
+        "external": []
+      },
+      "t=50": {
+        "errors": [],
+        "external": []
+      },
+      "t=78": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "컷 없는 무한 줌 — 10²⁵ 원테이크 루프",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 6,
+      "done": true,
+      "checks": [
+        {
+          "name": "total_scale_ratio",
+          "pass": true,
+          "measured": "10^25.0",
+          "expected": "> 10^20"
+        },
+        {
+          "name": "monotonic_zoom",
+          "pass": true,
+          "measured": "min dL = 0.0134 dec/0.1s",
+          "expected": "> 0"
+        },
+        {
+          "name": "no_hidden_cuts_global",
+          "pass": false,
+          "measured": "max=0.0697 @ 19.3s (6.29× med=0.0111)",
+          "expected": "max/med <= 4.0 and max <= 0.12"
+        },
+        {
+          "name": "no_hidden_cuts_local",
+          "pass": true,
+          "measured": "spike=2.84× @ 53.3s",
+          "expected": "local spike <= 3.0×"
+        },
+        {
+          "name": "loop_seam_continuity",
+          "pass": false,
+          "measured": "89.9→0.0=0.0448 (4.04× med), 90.0→0.0=0.00000",
+          "expected": "step <= 2.5× med and exact <= 0.002"
+        },
+        {
+          "name": "no_blackout_whiteout",
+          "pass": false,
+          "measured": "lum=[0.112@80.8s, 0.542@88.1s], minStd=0.017",
+          "expected": "0.03 <= lum <= 0.92, std >= 0.04"
+        },
+        {
+          "name": "detail_every_frame",
+          "pass": false,
+          "measured": "minEdge=0.0054 @ 32.2s",
+          "expected": ">= 0.010"
+        },
+        {
+          "name": "zero_external_requests",
+          "pass": true,
+          "measured": "0 requests",
+          "expected": "0 requests"
+        }
+      ],
+      "passed": 4,
+      "total": 8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "09-boss-three-phases": {
+    "entry": "index.html",
+    "stills": {
+      "phase=2": {
+        "errors": [],
+        "external": []
+      },
+      "phase=3": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "일식의 파수꾼 · SOLVEX",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 58.5,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "13-chain-resolve": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "random_1000_speed_invariance",
+          "pass": true,
+          "measured": "1000 / 1000 일치 (불일치 0)",
+          "expected": "1000 / 1000 일치"
+        },
+        {
+          "name": "dag_causality_and_parallelism",
+          "pass": true,
+          "measured": "위반 0건 · 병렬 발생 746/1000판 · 최대 동시 16",
+          "expected": "위반 0건 · 병렬 발생 > 400 · 최대 동시 ≥ 3"
+        },
+        {
+          "name": "mid_playback_speed_switch",
+          "pass": true,
+          "measured": "200 / 200 일치",
+          "expected": "200 / 200 일치"
+        },
+        {
+          "name": "queued_input_invariance",
+          "pass": true,
+          "measured": "200 / 200 일치",
+          "expected": "200 / 200 일치"
+        },
+        {
+          "name": "dom_score_matches_engine",
+          "pass": true,
+          "measured": "21 / 21 일치",
+          "expected": "21 / 21 일치"
+        },
+        {
+          "name": "rewind_preserves_state",
+          "pass": true,
+          "measured": "20 / 20 일치",
+          "expected": "20 / 20 일치"
+        },
+        {
+          "name": "demo_chain_depth_and_scale",
+          "pass": true,
+          "measured": "67단계 · 1.54×10³⁸ · 동시 10 · 계층 상승 +4",
+          "expected": "> 60단계 · ≥ 1.00×10³⁰ · 동시 ≥ 3"
+        },
+        {
+          "name": "effect_catalog_coverage",
+          "pass": true,
+          "measured": "24 / 24종 발동",
+          "expected": "≥ 20종 구현 및 전체 발동"
+        },
+        {
+          "name": "engine_purity_and_numeric_safety",
+          "pass": true,
+          "measured": "순수성 100/100 · 비정상 수치 0건",
+          "expected": "100/100 · 비정상 수치 0건"
+        }
+      ],
+      "passed": 9,
+      "total": 9,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "ARC RELAY · 아크 릴레이",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "14-arpg-inventory": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "백자요 — 유물 공방 인벤토리",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "17-liveops-3am": {
+    "entry": "index.html",
+    "stills": {
+      "scenario=1": {
+        "errors": [],
+        "external": []
+      },
+      "scenario=2": {
+        "errors": [],
+        "external": []
+      },
+      "scenario=3": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "새벽 3시 관제실 — 라이브 운영 콘솔",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "15-shader-node-editor": {
+    "entry": "index.html",
+    "stills": {
+      "stress=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "노드 셰이더 에디터 · GLSL ES 3.00",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 7,
+      "done": true,
+      "checks": [
+        {
+          "name": "노드 종류 수",
+          "pass": true,
+          "measured": "79종",
+          "expected": "40종 이상"
+        },
+        {
+          "name": "예제 6종 WebGL2 컴파일",
+          "pass": true,
+          "measured": "6/6 통과",
+          "expected": "6/6 통과"
+        },
+        {
+          "name": "무작위 유효 그래프 200개 컴파일",
+          "pass": true,
+          "measured": "200/200 통과",
+          "expected": "200/200 통과"
+        },
+        {
+          "name": "JSON 저장→불러오기 GLSL 동일성",
+          "pass": true,
+          "measured": "20/20 일치",
+          "expected": "20/20 일치"
+        },
+        {
+          "name": "공유 문자열(sg1:) 왕복 GLSL 동일성",
+          "pass": true,
+          "measured": "20/20 일치",
+          "expected": "20/20 일치"
+        },
+        {
+          "name": "무작위 편집 200회 → 전부 취소 복원",
+          "pass": true,
+          "measured": "200회 취소 · 상태 완전 일치 · GLSL 일치",
+          "expected": "200회 취소 후 초기 상태와 완전 일치"
+        },
+        {
+          "name": "순환 연결 차단 및 안내",
+          "pass": true,
+          "measured": "순환 연결은 허용되지 않아요 (Add → Mul → Add)",
+          "expected": "차단 + 사유 안내"
+        },
+        {
+          "name": "중복 계산 병합(CSE) & 미사용 노드 제거",
+          "pass": true,
+          "measured": "병합 2건 · dead 제외=true",
+          "expected": "병합>=2 & 미사용 제거"
+        },
+        {
+          "name": "컴파일 오류 복구 & 문제 노드 지목",
+          "pass": true,
+          "measured": "오류 2건 · 이전 그림 유지=true · bad_1 지목=true",
+          "expected": "이전 그림 유지 + 오류 노드 지목"
+        }
+      ],
+      "passed": 9,
+      "total": 9,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "16-five-design-languages": {
+    "entry": "index.html",
+    "stills": {
+      "theme=1": {
+        "errors": [],
+        "external": []
+      },
+      "theme=2": {
+        "errors": [],
+        "external": []
+      },
+      "theme=3": {
+        "errors": [],
+        "external": []
+      },
+      "theme=4": {
+        "errors": [],
+        "external": []
+      },
+      "theme=5": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "아르카나 런처 — 계측기 패널",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "18-gesture-spring": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "여정 · 여행 사진 일기",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 13,
+      "done": true,
+      "checks": [
+        {
+          "name": "열다가 중간에 잡아 닫기",
+          "pass": true,
+          "measured": "mid=opening(-96px), end=closed, maxΔ=186px",
+          "expected": "mid=opening, end=closed, Δ<240px"
+        },
+        {
+          "name": "빠르게 두 번 넘기기",
+          "pass": true,
+          "measured": "idx 0→3, maxΔ=114px",
+          "expected": "Δidx≥2, 연속 이동, Δ<312px"
+        },
+        {
+          "name": "시트 끌다가 안쪽 스크롤 전환",
+          "pass": true,
+          "measured": "sheetY 736→84, inner=75px, maxΔ=72px",
+          "expected": "full 도달 + inner>20px, Δ<160px"
+        },
+        {
+          "name": "안쪽 스크롤 끝에서 시트 하강",
+          "pass": true,
+          "measured": "inner 75→0px, sheetY→736, maxΔ=73px",
+          "expected": "inner→0 + 시트 하강, Δ<180px"
+        },
+        {
+          "name": "놓는 속도 기반 복귀·닫기 분기",
+          "pass": true,
+          "measured": "느림=open(mid:opening,75), 빠름=closed",
+          "expected": "느림=open, 빠름=closed"
+        },
+        {
+          "name": "화면 밖 칸으로 자연스럽게 닫기",
+          "pass": true,
+          "measured": "offscreen=true, end=closed, maxΔ=219px",
+          "expected": "offscreen=true, end=closed, Δ<220px"
+        },
+        {
+          "name": "확대 후 끝까지 밀어 다음 사진",
+          "pass": true,
+          "measured": "scale=2.60×, idx 4→6",
+          "expected": "scale>2.0×, 다음 사진 이동"
+        },
+        {
+          "name": "두 손가락 확대 중 오인 방지",
+          "pass": true,
+          "measured": "state=photo-pinch, scale=3.05×, idx유지=true, mode=open",
+          "expected": "photo-pinch, scale>1.3×, 페이지·닫힘 없음"
+        },
+        {
+          "name": "길게 눌러 순서 바꾸기·자동 스크롤",
+          "pass": true,
+          "measured": "lift=true, 순서변경=true, scroll 0→150",
+          "expected": "lift=true, 순서 변경, scrollTop 증가"
+        },
+        {
+          "name": "일기 밀어 지우기 및 되돌리기",
+          "pass": true,
+          "measured": "삭제=1, toast=true, 복구후=0",
+          "expected": "삭제=1, toast=true, 복구후=0"
+        }
+      ],
+      "passed": 10,
+      "total": 10,
+      "errors": [
+        "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216. results/gemini-helium"
+      ],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "19-free-coding-school": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 3,
+      "done": true,
+      "checks": [
+        {
+          "name": "1강 모범 답안 통과 (움직이기)",
+          "pass": true,
+          "measured": "통과 (11ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "1강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "1강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (8ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "2강 모범 답안 통과 (벽 안쪽 지키기)",
+          "pass": true,
+          "measured": "통과 (9ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "2강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "2강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (5ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "3강 모범 답안 통과 (좌우 키보드 조작)",
+          "pass": true,
+          "measured": "통과 (4ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "3강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (8ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "3강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (11ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "4강 모범 답안 통과 (네 방향 이동)",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "4강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (9ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "4강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (6ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "5강 모범 답안 통과 (함수와 별똥별)",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "5강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "5강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (5ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "6강 모범 답안 통과 (충돌 판정)",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "6강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (10ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "6강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (9ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "7강 모범 답안 통과 (점수 표시와 소리)",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "7강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "7강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (7ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "8강 모범 답안 통과 (배열과 반복문)",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "8강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (6ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "8강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (5ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "9강 모범 답안 통과 (객체와 서로 다른 속도)",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "9강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (8ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "9강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (5ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "10강 모범 답안 통과 (먹구름과 목숨)",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "10강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "10강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (6ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "11강 모범 답안 통과 (매개변수와 return)",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "11강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "11강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (7ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "12강 모범 답안 통과 (게임 오버와 재시작)",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "12강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "12강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (6ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "13강 모범 답안 통과 (난이도와 최고 기록)",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "13강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (5ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "13강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (5ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "14강 모범 답안 통과 (타이틀 화면과 내보내기)",
+          "pass": true,
+          "measured": "통과 (8ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "14강 다른 방식 정답 통과",
+          "pass": true,
+          "measured": "통과 (7ms)",
+          "expected": "통과"
+        },
+        {
+          "name": "14강 흔한 오답 불통과",
+          "pass": true,
+          "measured": "불통과 정상 (8ms)",
+          "expected": "불통과"
+        },
+        {
+          "name": "무한 루프(최상위 while true) 강제 종료",
+          "pass": true,
+          "measured": "1004ms 만에 중단 (timeout)",
+          "expected": "2000ms 이내 중단"
+        },
+        {
+          "name": "무한 루프(update 내부 while true) 강제 종료",
+          "pass": true,
+          "measured": "1003ms 만에 중단 (timeout)",
+          "expected": "2000ms 이내 중단"
+        },
+        {
+          "name": "학습자 코드 격리(DOM/저장소/네트워크 차단)",
+          "pass": true,
+          "measured": "{\"doc\":\"undefined\",\"win\":\"undefined\",\"ls\":\"undefined\",\"fetch\":\"undefined\",\"xhr\":\"undefined\",\"ws\":\"undefined\",\"imp\":\"undefined\"}",
+          "expected": "모두 undefined"
+        },
+        {
+          "name": "단일 HTML 내보내기 (외부 네트워크 참조 0건)",
+          "pass": true,
+          "measured": "외부 URL 0건 (9536 bytes)",
+          "expected": "외부 URL 0건, 단독 실행 가능"
+        }
+      ],
+      "passed": 46,
+      "total": 46,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "모두의 코딩 공책 — 돈 안 버는 코딩 학교",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "20-third-time-quitter": {
+    "entry": "index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "네 번째 밤 — 오늘 밤, 한 줄만 고쳐보는 코딩 책상",
+      "errors": [],
+      "external": []
+    }
+  },
+  "21-code-time-travel": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "neg_floordiv_mod_basic",
+          "pass": true,
+          "measured": "-4 1\n-4 -1\n3 -1\n3 1\n(-4, 1)\n(-4, -1)\n(-4, 3)\n-2 0\n",
+          "expected": "-4 1\n-4 -1\n3 -1\n3 1\n(-4, 1)\n(-4, -1)\n(-4, 3)\n-2 0\n"
+        },
+        {
+          "name": "neg_floordiv_float",
+          "pass": true,
+          "measured": "-4.0 1.0\n-4.0 -1.0\n-4.0 0.5\n(-3.0, 0.0)\n",
+          "expected": "-4.0 1.0\n-4.0 -1.0\n-4.0 0.5\n(-3.0, 0.0)\n"
+        },
+        {
+          "name": "pow_unary_precedence",
+          "pass": true,
+          "measured": "-4\n4\n512\n0.125\n-8\n",
+          "expected": "-4\n4\n512\n0.125\n-8\n"
+        },
+        {
+          "name": "bigint_precision",
+          "pass": true,
+          "measured": "1267650600228229401496703205376\n1\n-3333333333333333333333333333333333333334\n2\n",
+          "expected": "1267650600228229401496703205376\n1\n-3333333333333333333333333333333333333334\n2\n"
+        },
+        {
+          "name": "bigint_pow_mod",
+          "pass": true,
+          "measured": "976371285\n392768016\n4\n",
+          "expected": "976371285\n392768016\n4\n"
+        },
+        {
+          "name": "bigint_factorial",
+          "pass": true,
+          "measured": "10333147966386144929666651337523200000000\n82\n",
+          "expected": "10333147966386144929666651337523200000000\n82\n"
+        },
+        {
+          "name": "bitwise_ops",
+          "pass": true,
+          "measured": "1 7 6 -6 0\n1099511627776\n32\n-1\n",
+          "expected": "1 7 6 -6 0\n1099511627776\n32\n-1\n"
+        },
+        {
+          "name": "num_literals_bases",
+          "pass": true,
+          "measured": "255 63 21 1000000\n0b101010 0o52 0xff -0b101 -0x10\n255 10 63 -42\n",
+          "expected": "255 63 21 1000000\n0b101010 0o52 0xff -0b101 -0x10\n255 10 63 -42\n"
+        },
+        {
+          "name": "true_division_and_zero",
+          "pass": true,
+          "measured": "2.0 2.5 0.25\nTrue -0.0\ncaught zero\n",
+          "expected": "2.0 2.5 0.25\nTrue -0.0\ncaught zero\n"
+        },
+        {
+          "name": "float_precision_repr",
+          "pass": true,
+          "measured": "0.30000000000000004\nFalse\n1.0 2.0 5.0\n1000000000000000.0\n1e+16\n0.0001\n1e-05\n1.23e-05\n-1.5e+20\n",
+          "expected": "0.30000000000000004\nFalse\n1.0 2.0 5.0\n1000000000000000.0\n1e+16\n0.0001\n1e-05\n1.23e-05\n-1.5e+20\n"
+        },
+        {
+          "name": "float_special_values",
+          "pass": true,
+          "measured": "inf -inf nan\nTrue True\nFalse True\ninf True\n",
+          "expected": "inf -inf nan\nTrue True\nFalse True\ninf True\n"
+        },
+        {
+          "name": "round_bankers_even",
+          "pass": true,
+          "measured": "0 2 2 4 4\n0 -2 -2 -4\n2.67\n1.234\n1200 1200 1400\n3.0\n",
+          "expected": "0 2 2 4 4\n0 -2 -2 -4\n2.67\n1.234\n1200 1200 1400\n3.0\n"
+        },
+        {
+          "name": "bigint_float_compare",
+          "pass": true,
+          "measured": "False\nTrue\nTrue\nTrue True\n",
+          "expected": "False\nTrue\nTrue\nTrue True\n"
+        },
+        {
+          "name": "bool_is_int",
+          "pass": true,
+          "measured": "2 5 -1\nTrue True False\nTrue True\n1 float 1 True\n",
+          "expected": "2 5 -1\nTrue True False\nTrue True\n1 float 1 True\n"
+        },
+        {
+          "name": "str_slicing_negative",
+          "pass": true,
+          "measured": "a g bcd abc efg\naceg gfedcba fedc  abc\n",
+          "expected": "a g bcd abc efg\naceg gfedcba fedc  abc\n"
+        },
+        {
+          "name": "str_unicode_hangul",
+          "pass": true,
+          "measured": "6 파 실 실교 썬이파\n44032 각\n안녕안녕안녕  \n",
+          "expected": "6 파 실 실교 썬이파\n44032 각\n안녕안녕안녕  \n"
+        },
+        {
+          "name": "str_escapes_and_raw",
+          "pass": true,
+          "measured": "5 'a\\nb\\tc'\n7 'a\\\\nb\\\\tc'\n['line1', 'line2']\n",
+          "expected": "5 'a\\nb\\tc'\n7 'a\\\\nb\\\\tc'\n['line1', 'line2']\n"
+        },
+        {
+          "name": "str_methods_split_join",
+          "pass": true,
+          "measured": "['a', 'b', 'c']\n['a', 'b', 'c,d']\n['a,b', 'c', 'd']\nx-y-z\nhello ab abxx xxab\n",
+          "expected": "['a', 'b', 'c']\n['a', 'b', 'c,d']\n['a,b', 'c', 'd']\nx-y-z\nhello ab abxx xxab\n"
+        },
+        {
+          "name": "str_methods_search_case",
+          "pass": true,
+          "measured": "hello python world HELLO PYTHON WORLD Hello Python World hELLO pYTHON wORLD\n6 -1 14 3\nTrue True True\nHell0 Pyth0n W0rld Hell0 Python World\nbc test\n('a', ':', 'b:c') ('a:b', ':', 'c')\n",
+          "expected": "hello python world HELLO PYTHON WORLD Hello Python World hELLO pYTHON wORLD\n6 -1 14 3\nTrue True True\nHell0 Pyth0n W0rld Hell0 Python World\nbc test\n('a', ':', 'b:c') ('a:b', ':', 'c')\n"
+        },
+        {
+          "name": "str_methods_pad_check",
+          "pass": true,
+          "measured": "00042 -0042\nhi.... ....hi --hi--\nTrue True True True\nTrue True False\n",
+          "expected": "00042 -0042\nhi.... ....hi --hi--\nTrue True True True\nTrue True False\n"
+        },
+        {
+          "name": "str_format_method",
+          "pass": true,
+          "measured": "1 + 2 = 3\nA before B\nKim: 95.50\n    py|py    |  py  \nnum=00007 pct=12.3% s=ok\n",
+          "expected": "1 + 2 = 3\nA before B\nKim: 95.50\n    py|py    |  py  \nnum=00007 pct=12.3% s=ok\n"
+        },
+        {
+          "name": "fstring_basic_and_expr",
+          "pass": true,
+          "measured": "안녕, 초보자!\n3 + 7 = 10\n중괄호 {escaped} 21\n[0, 1, 4, 9]\n",
+          "expected": "안녕, 초보자!\n3 + 7 = 10\n중괄호 {escaped} 21\n[0, 1, 4, 9]\n"
+        },
+        {
+          "name": "fstring_formats",
+          "pass": true,
+          "measured": "1,234,567.89\n3.142\n00042\n101010 52 2a 2A\n25.6%\n1.23e+04\nhi    |    hi|  hi  \n***py***\n",
+          "expected": "1,234,567.89\n3.142\n00042\n101010 52 2a 2A\n25.6%\n1.23e+04\nhi    |    hi|  hi  \n***py***\n"
+        },
+        {
+          "name": "fstring_debug_and_conv",
+          "pass": true,
+          "measured": "'hello'\ns='hello'\nn + 5=15\ns=hello\n",
+          "expected": "'hello'\ns='hello'\nn + 5=15\ns=hello\n"
+        },
+        {
+          "name": "fstring_nested_spec",
+          "pass": true,
+          "measured": "    3.14\nok\n",
+          "expected": "    3.14\nok\n"
+        },
+        {
+          "name": "implicit_str_concat",
+          "pass": true,
+          "measured": "hello world 5\n",
+          "expected": "hello world 5\n"
+        },
+        {
+          "name": "shallow_copy_nested_list",
+          "pass": true,
+          "measured": "[[1, 2, 99], [3, 4]]\n[[1, 2, 99], [3, 4]]\n[[1, 2, 99], [3, 4], [5, 6]]\nFalse True\n",
+          "expected": "[[1, 2, 99], [3, 4]]\n[[1, 2, 99], [3, 4]]\n[[1, 2, 99], [3, 4], [5, 6]]\nFalse True\n"
+        },
+        {
+          "name": "grid_multiply_trap",
+          "pass": true,
+          "measured": "[[0, 7, 0], [0, 7, 0], [0, 7, 0]]\nTrue\n[[0, 7, 0], [0, 0, 0], [0, 0, 0]]\nFalse\n",
+          "expected": "[[0, 7, 0], [0, 7, 0], [0, 7, 0]]\nTrue\n[[0, 7, 0], [0, 0, 0], [0, 0, 0]]\nFalse\n"
+        },
+        {
+          "name": "deepcopy_vs_copy",
+          "pass": true,
+          "measured": "[[99, 2], [3, 4]]\n[[99, 2], [3, 4]]\n[[1, 2], [88, 4]]\n",
+          "expected": "[[99, 2], [3, 4]]\n[[99, 2], [3, 4]]\n[[1, 2], [88, 4]]\n"
+        },
+        {
+          "name": "iadd_vs_add_list",
+          "pass": true,
+          "measured": "[1, 2, 3] [1, 2, 3] True\n[1, 2, 3, 4] [1, 2, 3] False\n",
+          "expected": "[1, 2, 3] [1, 2, 3] True\n[1, 2, 3, 4] [1, 2, 3] False\n"
+        },
+        {
+          "name": "chained_assign_same_obj",
+          "pass": true,
+          "measured": "[1, 2] [1, 2] True\n",
+          "expected": "[1, 2] [1, 2] True\n"
+        },
+        {
+          "name": "list_methods_full",
+          "pass": true,
+          "measured": "[2, 3, 1, 4, 1, 5, 9]\n9 3\n[2, 4, 1, 5] 1 1\n[5, 1, 4, 2]\n[1, 2, 4, 5]\n[5, 4, 2, 1]\n[]\n",
+          "expected": "[2, 3, 1, 4, 1, 5, 9]\n9 3\n[2, 4, 1, 5] 1 1\n[5, 1, 4, 2]\n[1, 2, 4, 5]\n[5, 4, 2, 1]\n[]\n"
+        },
+        {
+          "name": "list_sort_stability",
+          "pass": true,
+          "measured": "[('b', 1), ('d', 1), ('a', 2), ('c', 2), ('e', 2)]\n['pie', 'book', 'banana', 'Washington']\n",
+          "expected": "[('b', 1), ('d', 1), ('a', 2), ('c', 2), ('e', 2)]\n['pie', 'book', 'banana', 'Washington']\n"
+        },
+        {
+          "name": "list_slice_assign_del",
+          "pass": true,
+          "measured": "[0, 10, 20, 30, 3, 4, 5]\n[9, 10, 9, 30, 9, 4, 9]\n[9, 30, 9, 4, 9]\n",
+          "expected": "[0, 10, 20, 30, 3, 4, 5]\n[9, 10, 9, 30, 9, 4, 9]\n[9, 30, 9, 4, 9]\n"
+        },
+        {
+          "name": "tuple_basics_and_swap",
+          "pass": true,
+          "measured": "() (42,) (1, 2, 3) 1 True\n20 10\n",
+          "expected": "() (42,) (1, 2, 3) 1 True\n20 10\n"
+        },
+        {
+          "name": "starred_unpacking",
+          "pass": true,
+          "measured": "1 [2, 3, 4] 5\n10 []\n1 2 3\n[0, 2, 3, 4, 9]\n(1, 2, 3, 4, 5)\n",
+          "expected": "1 [2, 3, 4] 5\n10 []\n1 2 3\n[0, 2, 3, 4, 9]\n(1, 2, 3, 4, 5)\n"
+        },
+        {
+          "name": "tuple_mutable_elem",
+          "pass": true,
+          "measured": "([1, 2, 3], 'hi')\nimmutable tuple slot\n",
+          "expected": "([1, 2, 3], 'hi')\nimmutable tuple slot\n"
+        },
+        {
+          "name": "tuple_methods",
+          "pass": true,
+          "measured": "3 1 3\n",
+          "expected": "3 1 3\n"
+        },
+        {
+          "name": "dict_order_and_methods",
+          "pass": true,
+          "measured": "['c', 'a', 'b'] [3, 1, 2] [('c', 3), ('a', 1), ('b', 2)]\n99 4 1\n3 -1\n{'a': 1, 'b': 2, 'd': 4, 'e': 5, 'f': 6}\n('f', 6)\n4\n",
+          "expected": "['c', 'a', 'b'] [3, 1, 2] [('c', 3), ('a', 1), ('b', 2)]\n99 4 1\n3 -1\n{'a': 1, 'b': 2, 'd': 4, 'e': 5, 'f': 6}\n('f', 6)\n4\n"
+        },
+        {
+          "name": "dict_merge_and_unpack",
+          "pass": true,
+          "measured": "{'x': 1, 'y': 20, 'z': 30}\n{'x': 1, 'y': 20, 'z': 30, 'w': 40}\n{'x': 1, 'y': 20, 'z': 30}\n{'k1': 0, 'k2': 0}\n",
+          "expected": "{'x': 1, 'y': 20, 'z': 30}\n{'x': 1, 'y': 20, 'z': 30, 'w': 40}\n{'x': 1, 'y': 20, 'z': 30}\n{'k1': 0, 'k2': 0}\n"
+        },
+        {
+          "name": "dict_tuple_keys_and_hash",
+          "pass": true,
+          "measured": "right True\nlist unhashable\n",
+          "expected": "right True\nlist unhashable\n"
+        },
+        {
+          "name": "set_ops_and_methods",
+          "pass": true,
+          "measured": "[1, 2, 3, 4, 5]\n[3]\n[1, 2]\n[1, 2, 4, 5]\nTrue True True False\n[20] True False\nTrue\n",
+          "expected": "[1, 2, 3, 4, 5]\n[3]\n[1, 2]\n[1, 2, 4, 5]\nTrue True True False\n[20] True False\nTrue\n"
+        },
+        {
+          "name": "set_isdisjoint_subset",
+          "pass": true,
+          "measured": "True False\nTrue True\n[1, 4]\n",
+          "expected": "True False\nTrue True\n[1, 4]\n"
+        },
+        {
+          "name": "short_circuit_and_or",
+          "pass": true,
+          "measured": "fallback\nfirst\n\n2\n['a', 'b']\n",
+          "expected": "fallback\nfirst\n\n2\n['a', 'b']\n"
+        },
+        {
+          "name": "chained_compare_eval_once",
+          "pass": true,
+          "measured": "True\n1\nFalse\n2\n",
+          "expected": "True\n1\nFalse\n2\n"
+        },
+        {
+          "name": "ternary_ifexp",
+          "pass": true,
+          "measured": "-3 neg\n0 zero\n7 pos\n",
+          "expected": "-3 neg\n0 zero\n7 pos\n"
+        },
+        {
+          "name": "for_while_else",
+          "pass": true,
+          "measured": "after break 3\ncompleted for\ncompleted while 3\n",
+          "expected": "after break 3\ncompleted for\ncompleted while 3\n"
+        },
+        {
+          "name": "continue_and_nested_break",
+          "pass": true,
+          "measured": "[(1, 0), (1, 1), (3, 0), (3, 1)]\n",
+          "expected": "[(1, 0), (1, 1), (3, 0), (3, 1)]\n"
+        },
+        {
+          "name": "walrus_operator",
+          "pass": true,
+          "measured": "[8, 16, 10]\n[1, 2, 3, 4]\n",
+          "expected": "[8, 16, 10]\n[1, 2, 3, 4]\n"
+        },
+        {
+          "name": "truthiness_values",
+          "pass": true,
+          "measured": "[False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, False, True, False, True]\n",
+          "expected": "[False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, False, True, False, True]\n"
+        },
+        {
+          "name": "mutable_default_arg",
+          "pass": true,
+          "measured": "['a']\n['a', 'b']\n['c']\n['a', 'b', 'd']\n",
+          "expected": "['a']\n['a', 'b']\n['c']\n['a', 'b', 'd']\n"
+        },
+        {
+          "name": "default_eval_time",
+          "pass": true,
+          "measured": "10 5\n",
+          "expected": "10 5\n"
+        },
+        {
+          "name": "args_kwargs_kwonly",
+          "pass": true,
+          "measured": "(1, 2, (), 3, [])\n(1, 20, (30, 40), 50, [('x', 6), ('y', 7)])\n(1, 2, (3,), 3, [('x', 9)])\n",
+          "expected": "(1, 2, (), 3, [])\n(1, 20, (30, 40), 50, [('x', 6), ('y', 7)])\n(1, 2, (3,), 3, [('x', 9)])\n"
+        },
+        {
+          "name": "decorator_order",
+          "pass": true,
+          "measured": "<b><i>hi py</i></b>\n",
+          "expected": "<b><i>hi py</i></b>\n"
+        },
+        {
+          "name": "recursion_factorial_fib",
+          "pass": true,
+          "measured": "720 [0, 1, 1, 2, 3, 5, 8, 13, 21]\n",
+          "expected": "720 [0, 1, 1, 2, 3, 5, 8, 13, 21]\n"
+        },
+        {
+          "name": "lambda_higher_order",
+          "pass": true,
+          "measured": "[(3, 'a'), (2, 'b'), (1, 'c')]\n[1, 9, 25, 49]\n",
+          "expected": "[(3, 'a'), (2, 'b'), (1, 'c')]\n[1, 9, 25, 49]\n"
+        },
+        {
+          "name": "closure_late_binding_loop",
+          "pass": true,
+          "measured": "[2, 2, 2]\n",
+          "expected": "[2, 2, 2]\n"
+        },
+        {
+          "name": "closure_late_binding_listcomp",
+          "pass": true,
+          "measured": "[3, 3, 3, 3]\n[0, 1, 2, 3]\n",
+          "expected": "[3, 3, 3, 3]\n[0, 1, 2, 3]\n"
+        },
+        {
+          "name": "closure_nonlocal_counter",
+          "pass": true,
+          "measured": "11 16 1 17 4\n",
+          "expected": "11 16 1 17 4\n"
+        },
+        {
+          "name": "closure_multilevel",
+          "pass": true,
+          "measured": "321\n",
+          "expected": "321\n"
+        },
+        {
+          "name": "global_keyword",
+          "pass": true,
+          "measured": "12\n",
+          "expected": "12\n"
+        },
+        {
+          "name": "unbound_local_error",
+          "pass": true,
+          "measured": "caught unbound local\n10\n",
+          "expected": "caught unbound local\n10\n"
+        },
+        {
+          "name": "closure_mutating_shared_cell",
+          "pass": true,
+          "measured": "1\n42\n",
+          "expected": "1\n42\n"
+        },
+        {
+          "name": "listcomp_scope_isolation",
+          "pass": true,
+          "measured": "[0, 4, 16] outer\n",
+          "expected": "[0, 4, 16] outer\n"
+        },
+        {
+          "name": "nested_comprehensions",
+          "pass": true,
+          "measured": "[[0, 1, 2], [3, 4, 5], [6, 7, 8]]\n[1, 3, 5, 7]\n",
+          "expected": "[[0, 1, 2], [3, 4, 5], [6, 7, 8]]\n[1, 3, 5, 7]\n"
+        },
+        {
+          "name": "dict_and_set_comp",
+          "pass": true,
+          "measured": "{'a': 0, 'b': 1, 'c': 2, 'd': 3}\n[0, 1, 2]\n{2: 'c', 3: 'd'}\n",
+          "expected": "{'a': 0, 'b': 1, 'c': 2, 'd': 3}\n[0, 1, 2]\n{2: 'c', 3: 'd'}\n"
+        },
+        {
+          "name": "genexp_lazy",
+          "pass": true,
+          "measured": "before []\nfirst 0\nafter1 [0]\nrest [10, 20, 30]\nafter2 [0, 1, 2, 3]\n",
+          "expected": "before []\nfirst 0\nafter1 [0]\nrest [10, 20, 30]\nafter2 [0, 1, 2, 3]\n"
+        },
+        {
+          "name": "genexp_in_sum_any_all",
+          "pass": true,
+          "measured": "55\nTrue\nTrue\nFalse\n",
+          "expected": "55\nTrue\nTrue\nFalse\n"
+        },
+        {
+          "name": "generator_basic_yield",
+          "pass": true,
+          "measured": "0 1\n[2, 3]\ndone\n",
+          "expected": "0 1\n[2, 3]\ndone\n"
+        },
+        {
+          "name": "generator_fibonacci",
+          "pass": true,
+          "measured": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n",
+          "expected": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n"
+        },
+        {
+          "name": "generator_yield_from",
+          "pass": true,
+          "measured": "['start', 0, 1, 2, 10, 20, 'end']\n",
+          "expected": "['start', 0, 1, 2, 10, 20, 'end']\n"
+        },
+        {
+          "name": "generator_send",
+          "pass": true,
+          "measured": "0\n5\n15\n18\n",
+          "expected": "0\n5\n15\n18\n"
+        },
+        {
+          "name": "generator_nested_yield_from",
+          "pass": true,
+          "measured": "[1, 2, 3, 4, 5, 6]\n",
+          "expected": "[1, 2, 3, 4, 5, 6]\n"
+        },
+        {
+          "name": "generator_stop_iteration",
+          "pass": true,
+          "measured": "7\nstopped\n",
+          "expected": "7\nstopped\n"
+        },
+        {
+          "name": "class_init_and_methods",
+          "pass": true,
+          "measured": "Counter(8) Counter(0) 2\n",
+          "expected": "Counter(8) Counter(0) 2\n"
+        },
+        {
+          "name": "class_inheritance_super",
+          "pass": true,
+          "measured": "바둑이 진돗개 바둑이: ... -> woof\nTrue True True\n",
+          "expected": "바둑이 진돗개 바둑이: ... -> woof\nTrue True True\n"
+        },
+        {
+          "name": "multiple_inheritance_mro",
+          "pass": true,
+          "measured": "D>B>C>A\n",
+          "expected": "D>B>C>A\n"
+        },
+        {
+          "name": "staticmethod_classmethod",
+          "pass": true,
+          "measured": "5 40 400\n",
+          "expected": "5 40 400\n"
+        },
+        {
+          "name": "property_getter_setter",
+          "pass": true,
+          "measured": "32.0\n100.0 212.0\n",
+          "expected": "32.0\n100.0 212.0\n"
+        },
+        {
+          "name": "dunder_arithmetic_and_cmp",
+          "pass": true,
+          "measured": "Vec(4, 3) True 5.0\n",
+          "expected": "Vec(4, 3) True 5.0\n"
+        },
+        {
+          "name": "dunder_container_len_bool",
+          "pass": true,
+          "measured": "3 True False 20 True False [10, 20, 30]\n",
+          "expected": "3 True False 20 True False [10, 20, 30]\n"
+        },
+        {
+          "name": "dunder_callable",
+          "pass": true,
+          "measured": "True False 15\n",
+          "expected": "True False 15\n"
+        },
+        {
+          "name": "class_getattr_hasattr_setattr",
+          "pass": true,
+          "measured": "True 77 none\nFalse\n",
+          "expected": "True 77 none\nFalse\n"
+        },
+        {
+          "name": "class_body_no_closure",
+          "pass": true,
+          "measured": "class global\n",
+          "expected": "class global\n"
+        },
+        {
+          "name": "try_except_else_finally",
+          "pass": true,
+          "measured": "(5, ['try', 'else', 'finally'])\n(-1, ['try', 'except', 'finally'])\n",
+          "expected": "(5, ['try', 'else', 'finally'])\n(-1, ['try', 'except', 'finally'])\n"
+        },
+        {
+          "name": "try_return_finally_order",
+          "pass": true,
+          "measured": "from_try ['try', 'finally']\n",
+          "expected": "from_try ['try', 'finally']\n"
+        },
+        {
+          "name": "finally_overrides_return",
+          "pass": true,
+          "measured": "2\n",
+          "expected": "2\n"
+        },
+        {
+          "name": "except_tuple_and_reraise",
+          "pass": true,
+          "measured": "['ZeroDivisionError', 'ValueError', 'outer_index']\n",
+          "expected": "['ZeroDivisionError', 'ValueError', 'outer_index']\n"
+        },
+        {
+          "name": "custom_exception",
+          "pass": true,
+          "measured": "MyError boom True\n",
+          "expected": "MyError boom True\n"
+        },
+        {
+          "name": "assert_statement",
+          "pass": true,
+          "measured": "assert failed: math broke\n",
+          "expected": "assert failed: math broke\n"
+        },
+        {
+          "name": "with_context_manager",
+          "pass": true,
+          "measured": "['enter:a', 'body:a', 'exit:a:False', 'enter:b', 'before_err', 'exit:b:True']\n",
+          "expected": "['enter:a', 'body:a', 'exit:a:False', 'enter:b', 'before_err', 'exit:b:True']\n"
+        },
+        {
+          "name": "break_inside_try_finally",
+          "pass": true,
+          "measured": "['t0', 'f0', 't1', 'f1']\n",
+          "expected": "['t0', 'f0', 't1', 'f1']\n"
+        },
+        {
+          "name": "exception_propagation",
+          "pass": true,
+          "measured": "b cleanup\na caught: KeyError\n",
+          "expected": "b cleanup\na caught: KeyError\n"
+        },
+        {
+          "name": "builtins_range_advanced",
+          "pass": true,
+          "measured": "7 0 18 True False\n[3, 6, 9] [18, 15, 12, 9, 6, 3, 0]\nTrue\n",
+          "expected": "7 0 18 True False\n[3, 6, 9] [18, 15, 12, 9, 6, 3, 0]\nTrue\n"
+        },
+        {
+          "name": "builtins_enum_zip_min_max",
+          "pass": true,
+          "measured": "[(1, 'a'), (2, 'b'), (3, 'c')]\n[(1, 'a'), (2, 'b')]\n2 9\n-1 99\nfig\n",
+          "expected": "[(1, 'a'), (2, 'b'), (3, 'c')]\n[(1, 'a'), (2, 'b')]\n2 9\n-1 99\nfig\n"
+        },
+        {
+          "name": "builtins_sum_any_all",
+          "pass": true,
+          "measured": "10 16\nFalse True\nTrue True False\n",
+          "expected": "10 16\nFalse True\nTrue True False\n"
+        },
+        {
+          "name": "builtins_format_abs_id",
+          "pass": true,
+          "measured": "0xff 3.14   hi  \n42 3.5 0\nTrue True\n",
+          "expected": "0xff 3.14   hi  \n42 3.5 0\nTrue True\n"
+        },
+        {
+          "name": "math_module",
+          "pass": true,
+          "measured": "1.414214 -3 -2\n6 60\n3628800\nTrue True True\nTrue\n",
+          "expected": "1.414214 -3 -2\n6 60\n3628800\nTrue True True\nTrue\n"
+        },
+        {
+          "name": "collections_deque",
+          "pass": true,
+          "measured": "[1, 2, 3, 4] 1 4 [2, 3]\n[3, 2]\n[2, 3, 4]\n",
+          "expected": "[1, 2, 3, 4] 1 4 [2, 3]\n[3, 2]\n[2, 3, 4]\n"
+        },
+        {
+          "name": "collections_counter",
+          "pass": true,
+          "measured": "4 0 [('i', 4), ('s', 4)]\n",
+          "expected": "4 0 [('i', 4), ('s', 4)]\n"
+        },
+        {
+          "name": "collections_defaultdict",
+          "pass": true,
+          "measured": "[('a', [1, 3]), ('b', [2])]\n",
+          "expected": "[('a', [1, 3]), ('b', [2])]\n"
+        },
+        {
+          "name": "heapq_module",
+          "pass": true,
+          "measured": "[1, 2, 3, 5, 7, 8]\n",
+          "expected": "[1, 2, 3, 5, 7, 8]\n"
+        },
+        {
+          "name": "builtins_slice_obj",
+          "pass": true,
+          "measured": "[1, 3, 5]\nslice(1, 6, 2)\n",
+          "expected": "[1, 3, 5]\nslice(1, 6, 2)\n"
+        },
+        {
+          "name": "builtins_del_all_forms",
+          "pass": true,
+          "measured": "[10, 30, 40] {'y': 2}\n",
+          "expected": "[10, 30, 40] {'y': 2}\n"
+        },
+        {
+          "name": "builtins_map_filter_multi",
+          "pass": true,
+          "measured": "[11, 22, 33]\n[1, 'hi', True]\n",
+          "expected": "[11, 22, 33]\n[1, 'hi', True]\n"
+        },
+        {
+          "name": "builtins_type_and_isinstance",
+          "pass": true,
+          "measured": "True False\nTrue True True True\nTrue\n",
+          "expected": "True False\nTrue True True True\nTrue\n"
+        },
+        {
+          "name": "builtins_zip_strict",
+          "pass": true,
+          "measured": "strict mismatch\n",
+          "expected": "strict mismatch\n"
+        },
+        {
+          "name": "algo_bubble_sort",
+          "pass": true,
+          "measured": "[11, 12, 22, 25, 34, 64, 90]\n",
+          "expected": "[11, 12, 22, 25, 34, 64, 90]\n"
+        },
+        {
+          "name": "algo_quicksort",
+          "pass": true,
+          "measured": "[1, 1, 2, 3, 5, 6, 8, 10]\n",
+          "expected": "[1, 1, 2, 3, 5, 6, 8, 10]\n"
+        },
+        {
+          "name": "algo_bfs",
+          "pass": true,
+          "measured": "['A', 'B', 'C', 'D', 'E', 'F']\n",
+          "expected": "['A', 'B', 'C', 'D', 'E', 'F']\n"
+        },
+        {
+          "name": "algo_dfs_iterative",
+          "pass": true,
+          "measured": "['A', 'B', 'D', 'C', 'E']\n",
+          "expected": "['A', 'B', 'D', 'C', 'E']\n"
+        },
+        {
+          "name": "algo_linked_list_reverse",
+          "pass": true,
+          "measured": "[4, 3, 2, 1]\n",
+          "expected": "[4, 3, 2, 1]\n"
+        },
+        {
+          "name": "algo_bst_insert_inorder",
+          "pass": true,
+          "measured": "[2, 3, 4, 5, 6, 7, 8]\n",
+          "expected": "[2, 3, 4, 5, 6, 7, 8]\n"
+        },
+        {
+          "name": "algo_sieve_primes",
+          "pass": true,
+          "measured": "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]\n",
+          "expected": "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]\n"
+        },
+        {
+          "name": "algo_hanoi",
+          "pass": true,
+          "measured": "7 ['A->C', 'A->B', 'C->B', 'A->C', 'B->A', 'B->C', 'A->C']\n",
+          "expected": "7 ['A->C', 'A->B', 'C->B', 'A->C', 'B->A', 'B->C', 'A->C']\n"
+        },
+        {
+          "name": "algo_dp_knapsack",
+          "pass": true,
+          "measured": "[0, 0, 3, 4, 5, 7, 8, 9, 10]\n",
+          "expected": "[0, 0, 3, 4, 5, 7, 8, 9, 10]\n"
+        },
+        {
+          "name": "algo_binary_search",
+          "pass": true,
+          "measured": "[0, 4, 7, -1, -1]\n",
+          "expected": "[0, 4, 7, -1, -1]\n"
+        },
+        {
+          "name": "algo_matrix_transpose",
+          "pass": true,
+          "measured": "[[1, 4], [2, 5], [3, 6]]\n",
+          "expected": "[[1, 4], [2, 5], [3, 6]]\n"
+        },
+        {
+          "name": "algo_word_freq",
+          "pass": true,
+          "measured": "[('be', 3), ('to', 3), ('is', 1), ('not', 1)]\n",
+          "expected": "[('be', 3), ('to', 3), ('is', 1), ('not', 1)]\n"
+        },
+        {
+          "name": "hangul_identifiers",
+          "pass": true,
+          "measured": "합계=15\n",
+          "expected": "합계=15\n"
+        },
+        {
+          "name": "semicolon_and_single_line",
+          "pass": true,
+          "measured": "ok\n9\n",
+          "expected": "ok\n9\n"
+        },
+        {
+          "name": "print_sep_end",
+          "pass": true,
+          "measured": "1-2-3 | done\n\nend\n",
+          "expected": "1-2-3 | done\n\nend\n"
+        },
+        {
+          "name": "list_comprehension_nested_cond",
+          "pass": true,
+          "measured": "[(0, 1), (0, 2), (0, 3), (2, 3)]\n",
+          "expected": "[(0, 1), (0, 2), (0, 3), (2, 3)]\n"
+        },
+        {
+          "name": "dict_eq_different_order",
+          "pass": true,
+          "measured": "True\nFalse\nTrue\n",
+          "expected": "True\nFalse\nTrue\n"
+        },
+        {
+          "name": "float_div_negative_zero",
+          "pass": true,
+          "measured": "-0.0 -0.0 0.0\n-0.0\n",
+          "expected": "-0.0 -0.0 0.0\n-0.0\n"
+        },
+        {
+          "name": "str_multiply_and_compare",
+          "pass": true,
+          "measured": "True True True\nTrue True\n",
+          "expected": "True True True\nTrue True\n"
+        },
+        {
+          "name": "list_tuple_lex_compare",
+          "pass": true,
+          "measured": "True True\nTrue\nTrue\n",
+          "expected": "True True\nTrue\nTrue\n"
+        },
+        {
+          "name": "self_referential_list_repr",
+          "pass": true,
+          "measured": "[1, [...]]\n",
+          "expected": "[1, [...]]\n"
+        },
+        {
+          "name": "recursive_closure_fixpoint",
+          "pass": true,
+          "measured": "75025\n",
+          "expected": "75025\n"
+        },
+        {
+          "name": "try_finally_in_generator",
+          "pass": true,
+          "measured": "[1, 2] ['gen_done']\n",
+          "expected": "[1, 2] ['gen_done']\n"
+        },
+        {
+          "name": "augassign_subscript_order",
+          "pass": true,
+          "measured": "[10, 25, 30] ['idx']\n",
+          "expected": "[10, 25, 30] ['idx']\n"
+        },
+        {
+          "name": "tuple_augassign_list_quirk",
+          "pass": true,
+          "measured": "TypeError raised\n([1, 2, 3], 99)\n",
+          "expected": "TypeError raised\n([1, 2, 3], 99)\n"
+        }
+      ],
+      "passed": 132,
+      "total": 132,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "파이썬 교실 — 코드가 도는 모습",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "24-kerr-black-hole": {
+    "entry": "index.html",
+    "stills": {
+      "shot=1": {
+        "errors": [],
+        "external": []
+      },
+      "shot=2": {
+        "errors": [],
+        "external": []
+      },
+      "shot=3": {
+        "errors": [],
+        "external": []
+      },
+      "shot=4": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "그림자 임계 충돌 변수 b_c (a=0)",
+          "pass": true,
+          "measured": 5.196129,
+          "expected": 5.196152,
+          "errorPct": 0.0004595794941626864,
+          "cpu64": "5.196129 M (오차 0.0005%)",
+          "gpu32": "5.19613 M (오차 0.0005%)"
+        },
+        {
+          "name": "빛의 휘어짐 Δφ (a=0, b=1000M)",
+          "pass": true,
+          "measured": 0.0040118,
+          "expected": 0.004,
+          "errorPct": 0.29559268488223156,
+          "cpu64": "0.0040118 rad (오차 0.2956%)",
+          "gpu32": "0.0040118 rad (오차 0.2954%)"
+        },
+        {
+          "name": "광자 구 반지름 r_ph (a=0)",
+          "pass": true,
+          "measured": 3,
+          "expected": 3,
+          "errorPct": 3.108574138839988e-8,
+          "cpu64": "3.000000 M (오차 3.11e-8%)",
+          "gpu32": "3.0025 M (스윕 최근접, 오차 0.0836%)"
+        },
+        {
+          "name": "a=0 순행 ISCO",
+          "pass": true,
+          "measured": 6,
+          "expected": 6,
+          "errorPct": 0.0000014534737561670377,
+          "cpu64": "6.000000 M (오차 1.45e-6%)",
+          "gpu32": "계량식 동일 (float32 ≈ 10⁻⁶ M)"
+        },
+        {
+          "name": "a=0 역행 ISCO",
+          "pass": true,
+          "measured": 6,
+          "expected": 6,
+          "errorPct": 0.0000014534737561670377,
+          "cpu64": "6.000000 M (오차 1.45e-6%)",
+          "gpu32": "계량식 동일 (float32 ≈ 10⁻⁶ M)"
+        },
+        {
+          "name": "a=0.9 순행 ISCO",
+          "pass": true,
+          "measured": 2.320883,
+          "expected": 2.320883,
+          "errorPct": 0.0000012465047210004785,
+          "cpu64": "2.320883 M (오차 1.25e-6%)",
+          "gpu32": "계량식 동일 (float32 ≈ 10⁻⁶ M)"
+        },
+        {
+          "name": "a=0.9 역행 ISCO",
+          "pass": true,
+          "measured": 8.717352,
+          "expected": 8.717352,
+          "errorPct": 0.000001394437054294201,
+          "cpu64": "8.717352 M (오차 1.39e-6%)",
+          "gpu32": "계량식 동일 (float32 ≈ 10⁻⁶ M)"
+        },
+        {
+          "name": "보존량 최대 상대오차 E (a=0.9, 1,000광선)",
+          "pass": true,
+          "measured": 0,
+          "expected": 0,
+          "errorPct": 0,
+          "cpu64": "0",
+          "gpu32": "0"
+        },
+        {
+          "name": "보존량 최대 상대오차 L_z (a=0.9, 1,000광선)",
+          "pass": true,
+          "measured": 0.000020029825785639048,
+          "expected": 0,
+          "errorPct": 0.0020029825785639046,
+          "cpu64": "2.003e-5",
+          "gpu32": "7.018e-5"
+        },
+        {
+          "name": "보존량 최대 상대오차 Q 카터 상수 (a=0.9, 1,000광선)",
+          "pass": true,
+          "measured": 0.0001035798784966816,
+          "expected": 0,
+          "errorPct": 0.01035798784966816,
+          "cpu64": "1.036e-4",
+          "gpu32": "6.849e-4"
+        },
+        {
+          "name": "널 조건 잔차 |½ g^{μν}p_μp_ν| / (E²+|p|²) (a=0.9, 1,000광선)",
+          "pass": true,
+          "measured": 9.317805746450262e-7,
+          "expected": 0,
+          "errorPct": 0.00009317805746450262,
+          "cpu64": "9.318e-7",
+          "gpu32": "1.999e-6"
+        }
+      ],
+      "passed": 11,
+      "total": 11,
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 30.7,
+      "p95ms": 33.4,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "KERR — 회전하는 블랙홀 측지선 렌더러",
+      "errors": [],
+      "external": []
+    }
+  },
+  "22-planet-descent": {
+    "entry": "index.html",
+    "stills": {
+      "shot=1": {
+        "errors": [],
+        "external": []
+      },
+      "shot=2": {
+        "errors": [],
+        "external": []
+      },
+      "shot=3": {
+        "errors": [],
+        "external": []
+      },
+      "shot=4": {
+        "errors": [],
+        "external": []
+      },
+      "shot=5": {
+        "errors": [],
+        "external": []
+      },
+      "shot=6": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "우주에서 모래알까지 — Planetary Descent Renderer",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "23-spectral-path-tracer": {
+    "entry": "index.html",
+    "stills": {
+      "scene=1": {
+        "errors": [],
+        "external": []
+      },
+      "scene=2": {
+        "errors": [],
+        "external": []
+      },
+      "scene=3": {
+        "errors": [],
+        "external": []
+      },
+      "scene=4": {
+        "errors": [],
+        "external": []
+      },
+      "scene=5": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 3,
+      "done": true,
+      "checks": [
+        {
+          "name": "Furnace: Diffuse Lambertian (albedo=1)",
+          "pass": true,
+          "measured": 1.00017,
+          "expected": 1,
+          "error": "0.017%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9985, 1.0002, 1.0004), 32×32×128 spp"
+        },
+        {
+          "name": "Furnace: Rough Metal r=0.10 (Kulla-Conty)",
+          "pass": true,
+          "measured": 0.99993,
+          "expected": 1,
+          "error": "0.007%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9977, 0.9999, 0.9982), 32×32×128 spp"
+        },
+        {
+          "name": "Furnace: Rough Metal r=0.50 (Kulla-Conty)",
+          "pass": true,
+          "measured": 1.0003,
+          "expected": 1,
+          "error": "0.030%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9981, 1.0003, 0.9986), 32×32×128 spp"
+        },
+        {
+          "name": "Furnace: Rough Metal r=0.85 (Kulla-Conty)",
+          "pass": true,
+          "measured": 0.99873,
+          "expected": 1,
+          "error": "0.127%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9965, 0.9987, 0.9973), 32×32×160 spp"
+        },
+        {
+          "name": "Furnace: Rough Metal r=1.00 (Kulla-Conty)",
+          "pass": true,
+          "measured": 0.99903,
+          "expected": 1,
+          "error": "0.097%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9969, 0.9990, 0.9976), 32×32×160 spp"
+        },
+        {
+          "name": "Furnace: Rough Glass n=1.5 r=0.10",
+          "pass": true,
+          "measured": 0.99795,
+          "expected": 1,
+          "error": "0.205%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9960, 0.9979, 0.9974), 32×32×160 spp"
+        },
+        {
+          "name": "Furnace: Rough Glass n=1.5 r=0.50",
+          "pass": true,
+          "measured": 0.99991,
+          "expected": 1,
+          "error": "0.009%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9977, 0.9999, 0.9985), 32×32×192 spp"
+        },
+        {
+          "name": "Furnace: Rough Glass n=1.5 r=0.90",
+          "pass": true,
+          "measured": 1.00076,
+          "expected": 1,
+          "error": "0.076%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(0.9986, 1.0008, 1.0003), 32×32×192 spp"
+        },
+        {
+          "name": "Furnace: Thin-Film Soap Bubble (d=450nm)",
+          "pass": true,
+          "measured": 1.00268,
+          "expected": 1,
+          "error": "0.268%",
+          "tolerance": "≤ 1.00%",
+          "details": "XYZ=(1.0004, 1.0027, 1.0015), 32×32×128 spp"
+        },
+        {
+          "name": "Cornell Box: NEE-only vs MIS mean luminance",
+          "pass": true,
+          "measured": 0.38557,
+          "expected": 0.38557,
+          "error": "0.001%",
+          "tolerance": "≤ 1.00%",
+          "details": "96×96 · NEE 128 spp vs MIS 128 spp"
+        },
+        {
+          "name": "Cornell Box: BSDF-only vs MIS mean luminance",
+          "pass": true,
+          "measured": 0.38553,
+          "expected": 0.38557,
+          "error": "0.008%",
+          "tolerance": "≤ 1.00%",
+          "details": "96×96 · BSDF 384 spp vs MIS 128 spp"
+        },
+        {
+          "name": "Cornell Box: NEE-only vs BSDF-only mean luminance",
+          "pass": true,
+          "measured": 0.38557,
+          "expected": 0.38553,
+          "error": "0.009%",
+          "tolerance": "≤ 1.00%",
+          "details": "Direct cross-check between pure estimators"
+        },
+        {
+          "name": "Prism Deviation (SF11, A=60°, θ₁=63°) @ 450 nm",
+          "pass": true,
+          "measured": 71.13007,
+          "expected": 71.13006,
+          "error": "0.00001°",
+          "tolerance": "≤ 0.05000°",
+          "details": "n_gpu=1.819164 vs n_ref=1.819164"
+        },
+        {
+          "name": "Prism Deviation (SF11, A=60°, θ₁=63°) @ 550 nm",
+          "pass": true,
+          "measured": 67.17653,
+          "expected": 67.17653,
+          "error": "0.00000°",
+          "tolerance": "≤ 0.05000°",
+          "details": "n_gpu=1.791155 vs n_ref=1.791155"
+        },
+        {
+          "name": "Prism Deviation (SF11, A=60°, θ₁=63°) @ 650 nm",
+          "pass": true,
+          "measured": 65.32834,
+          "expected": 65.32832,
+          "error": "0.00001°",
+          "tolerance": "≤ 0.05000°",
+          "details": "n_gpu=1.776632 vs n_ref=1.776633"
+        },
+        {
+          "name": "BVH vs Brute-Force (10,000 rays, 131,072 tris)",
+          "pass": true,
+          "measured": 10000,
+          "expected": 10000,
+          "error": "0 mismatches (max Δt=0.00e+0)",
+          "tolerance": "0 mismatches",
+          "details": "4,712 hits, 5,288 misses, BVH depth=19"
+        }
+      ],
+      "passed": 16,
+      "total": 16,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Spectral Path Tracer — 380–720 nm",
+      "errors": [],
+      "external": []
+    }
+  },
+  "25-radiance-cascades": {
+    "entry": "index.html",
+    "stills": {
+      "sandbox=1": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "verify": {
+      "seconds": 4,
+      "done": true,
+      "checks": [
+        {
+          "name": "장면 1: 색 반사 코넬 박스 — 기준 화면 오차",
+          "pass": true,
+          "measured": "RMSE 0.0232, MAE 0.0151, PSNR 32.7 dB",
+          "expected": "RMSE <= 0.045, MAE <= 0.030"
+        },
+        {
+          "name": "장면 2: 삼색 그림자 기둥 — 기준 화면 오차",
+          "pass": true,
+          "measured": "RMSE 0.0244, MAE 0.0190, PSNR 32.3 dB",
+          "expected": "RMSE <= 0.045, MAE <= 0.030"
+        },
+        {
+          "name": "장면 3: 좁은 슬릿 + 완전 밀실 — 기준 화면 오차",
+          "pass": true,
+          "measured": "RMSE 0.0352, MAE 0.0254, PSNR 29.1 dB",
+          "expected": "RMSE <= 0.045, MAE <= 0.030"
+        },
+        {
+          "name": "완전 밀실 빛샘량 (최대 / 평균 선형 조도)",
+          "pass": true,
+          "measured": "max 0.00000, mean 0.00000 (59200px)",
+          "expected": "max <= 0.00500"
+        },
+        {
+          "name": "광원 1개 vs 1,000개 프레임 시간 (GPU timer query)",
+          "pass": false,
+          "measured": "1개 13.06 ms / 1,000개 22.38 ms (차이 9.32 ms, 1.71x)",
+          "expected": "비율 <= 1.35x 또는 차이 <= 2.5 ms"
+        },
+        {
+          "name": "게임 판정 센서 ↔ 화면 픽셀 밝기 일치",
+          "pass": true,
+          "measured": "최대 오차 0.0022, 상태 일치 14/14",
+          "expected": "최대 오차 <= 0.035, 전원 일치"
+        },
+        {
+          "name": "비동기 PBO+fence 읽기 호출 비용 (CPU 무정지)",
+          "pass": true,
+          "measured": "최대 0.700 ms (gl.clientWaitSync timeout=0)",
+          "expected": "<= 1.500 ms"
+        }
+      ],
+      "passed": 6,
+      "total": 7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "빛이 새는 던전 — Radiance Cascades 2D GI",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.8,
+      "errors": [],
+      "external": []
+    }
+  },
+  "26-language-to-wasm": {
+    "entry": "playground/index.html",
+    "stills": {},
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "Lumen Compiler Playground",
+      "errors": [],
+      "external": []
+    }
+  },
+  "27-gameboy-and-rom": {
+    "entry": "index.html",
+    "stills": {},
+    "verify": {
+      "seconds": 1,
+      "done": true,
+      "checks": [
+        {
+          "name": "CPU: ADD8 half-carry ($0F+$01)",
+          "pass": true,
+          "measured": "$10:$20",
+          "expected": "$10:$20"
+        },
+        {
+          "name": "CPU: SUB8 half-borrow ($10-$01)",
+          "pass": true,
+          "measured": "$0F:$60",
+          "expected": "$0F:$60"
+        },
+        {
+          "name": "CPU: ADD HL, BC preserves Z, sets H",
+          "pass": true,
+          "measured": "$10:$A0",
+          "expected": "$10:$A0"
+        },
+        {
+          "name": "CPU: ADD SP, +8 unsigned byte flags",
+          "pass": true,
+          "measured": "$00:$30",
+          "expected": "$00:$30"
+        },
+        {
+          "name": "CPU: ADD SP, -1 ($FF) no carry",
+          "pass": true,
+          "measured": "$FF:$00",
+          "expected": "$FF:$00"
+        },
+        {
+          "name": "CPU: DAA after BCD add ($19+$28)",
+          "pass": true,
+          "measured": "$47:$00",
+          "expected": "$47:$00"
+        },
+        {
+          "name": "CPU: DAA after BCD add carry ($99+$01)",
+          "pass": true,
+          "measured": "$00:$90",
+          "expected": "$00:$90"
+        },
+        {
+          "name": "CPU: DAA after BCD sub ($41-$08)",
+          "pass": true,
+          "measured": "$33:$40",
+          "expected": "$33:$40"
+        },
+        {
+          "name": "CPU: RLA clears Z vs CB RL updates Z",
+          "pass": true,
+          "measured": "$00:$80",
+          "expected": "$00:$80"
+        },
+        {
+          "name": "CPU: F lower 4 bits hardwired to 0",
+          "pass": true,
+          "measured": "$12:$F0",
+          "expected": "$12:$F0"
+        },
+        {
+          "name": "CPU: INC [HL] preserves C, sets Z/H",
+          "pass": true,
+          "measured": "$00:$B0",
+          "expected": "$00:$B0"
+        },
+        {
+          "name": "CPU: CB SWAP + BIT 7 non-destructive",
+          "pass": true,
+          "measured": "$C3:$20",
+          "expected": "$C3:$20"
+        },
+        {
+          "name": "IRQ: EI delayed by 1 instruction",
+          "pass": true,
+          "measured": "$42:$00",
+          "expected": "$42:$00"
+        },
+        {
+          "name": "IRQ: EI then DI cancels enable",
+          "pass": true,
+          "measured": "$00:$04",
+          "expected": "$00:$04"
+        },
+        {
+          "name": "CPU: HALT bug repeats next opcode",
+          "pass": true,
+          "measured": "$02:$00",
+          "expected": "$02:$00"
+        },
+        {
+          "name": "CPU: HALT wakes without IME",
+          "pass": true,
+          "measured": "$04:$00",
+          "expected": "$04:$00"
+        },
+        {
+          "name": "IRQ: Hardware priority VBlank > Timer",
+          "pass": true,
+          "measured": "$01:$02",
+          "expected": "$01:$02"
+        },
+        {
+          "name": "Timer: 4096 Hz rate (2048T = 2 ticks)",
+          "pass": true,
+          "measured": "$02:$00",
+          "expected": "$02:$00"
+        },
+        {
+          "name": "Timer: DIV write falling-edge glitch",
+          "pass": true,
+          "measured": "$01:$00",
+          "expected": "$01:$00"
+        },
+        {
+          "name": "Timer: TIMA 1 M-cycle overflow delay",
+          "pass": true,
+          "measured": "$00:$5A",
+          "expected": "$00:$5A"
+        },
+        {
+          "name": "Timer: Write cancels pending reload",
+          "pass": true,
+          "measured": "$77:$00",
+          "expected": "$77:$00"
+        },
+        {
+          "name": "DMA: OAM DMA copies 160 bytes intact",
+          "pass": true,
+          "measured": "$00:$A5",
+          "expected": "$00:$A5"
+        },
+        {
+          "name": "MBC1: ROM bank 0->1 quirk and bank 2",
+          "pass": true,
+          "measured": "$B1:$B2",
+          "expected": "$B1:$B2"
+        },
+        {
+          "name": "MBC1: SRAM enable gating ($0A vs $00)",
+          "pass": true,
+          "measured": "$5C:$5C",
+          "expected": "$5C:$5C"
+        },
+        {
+          "name": "PPU: STAT mode sequence 2/3/0/1 seen",
+          "pass": true,
+          "measured": "$0F:$00",
+          "expected": "$0F:$00"
+        },
+        {
+          "name": "PPU: LYC==LY coincidence flag (STAT.2)",
+          "pass": true,
+          "measured": "$04:$00",
+          "expected": "$04:$00"
+        },
+        {
+          "name": "PPU: Window internal line counter pauses when hidden",
+          "pass": true,
+          "measured": "LY10=1,LY12=0,LY15=2",
+          "expected": "LY10=1,LY12=0,LY15=2"
+        },
+        {
+          "name": "PPU: Sprite priority (X coord, OAM index, transparency)",
+          "pass": true,
+          "measured": "x48=2,x72=3,x96=3",
+          "expected": "x48=2,x72=3,x96=3"
+        },
+        {
+          "name": "PPU: 10 sprites per scanline limit",
+          "pass": true,
+          "measured": "s10=3,s11=0,s12=0",
+          "expected": "s10=3,s11=0,s12=0"
+        },
+        {
+          "name": "PPU: BG-over-OBJ priority (attr bit 7)",
+          "pass": true,
+          "measured": "overBG1=1,overBG0=3",
+          "expected": "overBG1=1,overBG0=3"
+        },
+        {
+          "name": "PPU: Per-scanline HBlank SCX raster scroll",
+          "pass": true,
+          "measured": "0,3,0,3",
+          "expected": "0,3,0,3"
+        }
+      ],
+      "passed": 31,
+      "total": 31,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.8,
+      "title": "DMG Lab — Game Boy Emulator, Assembler & WAVE RUNNER",
+      "errors": [],
+      "external": []
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    }
+  },
+  "29-job-system-bughunt": {
+    "entry": null
+  },
+  "30-rigidbody-tower": {
+    "entry": "index.html",
+    "stills": {
+      "scene=1": {
+        "errors": [],
+        "external": []
+      },
+      "scene=4": {
+        "errors": [],
+        "external": []
+      },
+      "scene=5": {
+        "errors": [],
+        "external": []
+      },
+      "scene=8": {
+        "errors": [],
+        "external": []
+      }
+    },
+    "demo": {
+      "shots": [
+        4,
+        10,
+        18
+      ],
+      "fps": 60,
+      "p95ms": 16.7,
+      "errors": [],
+      "external": []
+    },
+    "open": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "title": "무너지지 않는 탑 — 3D 강체 물리 엔진",
+      "errors": [],
+      "external": []
+    },
+    "verify": {
+      "seconds": 101,
+      "done": true,
+      "checks": [
+        {
+          "name": "탑 60초 안정성 (잠자기 해제)",
+          "pass": true,
+          "measured": "0.2915 cm (최대 0.5527 cm)",
+          "expected": "≤ 1.00 cm",
+          "value": 0.2914551971501894
+        },
+        {
+          "name": "무중력 충돌 100회 운동량·각운동량 보존",
+          "pass": true,
+          "measured": "충돌 106회 · ΔP 0.00000% · ΔL 0.00000%",
+          "expected": "ΔP ≤ 0.10%, ΔL ≤ 0.10%",
+          "value": {
+            "collisionCount": 106,
+            "pctP": 2.0866770134655488e-14,
+            "pctL": 3.0863283520551886e-13
+          }
+        },
+        {
+          "name": "경사면 마찰 시작 각도 (μ=0.50)",
+          "pass": true,
+          "measured": "26.75° (오차 0.18°)",
+          "expected": "26.57° ± 1.00°",
+          "value": {
+            "slideAngleDeg": 26.75,
+            "expectedDeg": 26.56505117707799,
+            "errDeg": 0.18494882292200998
+          }
+        },
+        {
+          "name": "포물선 5초 뒤 위치 정확도",
+          "pass": true,
+          "measured": "오차 0.000000% (0.0000 mm)",
+          "expected": "≤ 1.00%",
+          "value": 1.2902857631938136e-12
+        },
+        {
+          "name": "T자 손잡이 반전 주기 정확도",
+          "pass": true,
+          "measured": "6.9156s (반주기 3.4578s, 오차 0.0009%)",
+          "expected": "정밀 수치해 6.9157s ± 3.00%",
+          "value": {
+            "measuredFull": 6.915631976955941,
+            "refFull": 6.915694628038828,
+            "errPct": 0.0009059261036907724
+          }
+        },
+        {
+          "name": "얇은 벽(4cm) 총알 100발 CCD",
+          "pass": true,
+          "measured": "관통 0발 / 발사 100발",
+          "expected": "0발 관통",
+          "value": {
+            "maxTunneled": 0,
+            "fired": 100
+          }
+        },
+        {
+          "name": "출렁다리 관절 최대 벌어짐",
+          "pass": true,
+          "measured": "0.0236 cm (0.236 mm)",
+          "expected": "≤ 1.00 cm",
+          "value": 0.023626577141730373
+        },
+        {
+          "name": "장면 8 (3,000개) 10초 결정론 해시",
+          "pass": true,
+          "measured": "e982f4cb vs e982f4cb",
+          "expected": "두 해시 완전 일치",
+          "value": {
+            "hash1": "e982f4cb",
+            "hash2": "e982f4cb"
+          }
+        },
+        {
+          "name": "장면 8 (3,000개) 스텝 시간 (평균 / 최악)",
+          "pass": true,
+          "measured": "평균 74.04 ms / 최악 116.90 ms",
+          "expected": "측정 기록",
+          "value": {
+            "avgMs": 74.03566666662692,
+            "maxMs": 116.89999997615814
+          }
+        }
+      ],
+      "passed": 9,
+      "total": 9,
+      "errors": [],
+      "external": []
+    }
+  }
+}

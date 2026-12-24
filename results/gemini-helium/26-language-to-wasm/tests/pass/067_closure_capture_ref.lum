@@ -1,0 +1,1 @@
+fn main() { let s = "lumen"; let f = fn(t: str) => s + "-" + t; gc_collect(); print(f("wasm")) }

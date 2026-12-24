@@ -1,0 +1,4 @@
+enum Result<T, E> { Ok(T), Err(E) }
+fn safe_div(a: int, b: int) -> Result<int, str> { if b == 0 { Result::Err("div0") } else { Result::Ok(a / b) } }
+fn show(r: Result<int, str>) -> str { match r { Ok(v) => int_to_str(v), Err(e) => e } }
+fn main() { print(show(safe_div(10, 2))); print(show(safe_div(10, 0))) }

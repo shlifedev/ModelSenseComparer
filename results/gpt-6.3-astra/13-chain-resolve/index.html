@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b29">
+  <title>스타 체인 · STAR CHAIN</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <main id="game">
+    <header>
+      <h1><img id="logo" alt="STAR CHAIN"></h1>
+      <nav>
+        <button id="sound" data-icon="sound" aria-label="소리 끄기" title="소리 끄기"></button>
+        <button id="reset" data-icon="reset" aria-label="처음부터" title="처음부터"></button>
+        <button id="help" data-icon="help" aria-label="게임 방법"><span>게임 방법</span></button>
+      </nav>
+    </header>
+    <div class="layout">
+      <section id="hud" class="panel">
+        <div class="line round"><h2 data-icon="flag">라운드</h2><div><strong id="round">01</strong><span> / 10</span></div></div>
+        <div class="points">
+          <div class="line caption"><span>현재 점수</span><span id="gain"></span></div>
+          <div id="score" class="digital">0</div>
+          <div class="track"><div id="progress"></div></div>
+          <div class="line goal"><span data-icon="target">목표 점수</span><strong id="goal">850</strong></div>
+        </div>
+        <div class="line moves"><span>남은 횟수</span><div id="hearts"></div></div>
+      </section>
+      <section id="history" class="panel">
+        <div class="line">
+          <h2 data-icon="list">연쇄 기록</h2>
+          <button id="fullLog" data-icon="expand" title="상세 기록" aria-label="상세 기록" hidden></button>
+        </div>
+        <div id="live"><img alt="" id="pilot"><p id="hint">같은 모양이 붙어 있는<br>블록을 눌러 보세요!</p></div>
+        <div id="stream" hidden><div id="combo"></div><div id="recent"></div></div>
+      </section>
+      <section class="play">
+        <div id="machine">
+          <div id="grid" role="group" aria-label="블록 7 × 7"></div>
+          <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+          <div id="fx" aria-hidden="true"></div>
+          <div id="notice" hidden></div>
+          <div id="seek" hidden>
+            <button id="prev" aria-label="이전 단계">◀</button>
+            <input id="slider" aria-label="연쇄 단계" type="range" min="1" step="1">
+            <output id="position"></output>
+            <button id="next" aria-label="다음 단계">▶</button>
+          </div>
+        </div>
+        <div class="panel controls">
+          <div id="speeds" role="group" aria-label="연출 속도">
+            <button data-speed="1" aria-pressed="true">1×</button>
+            <button data-speed="2" aria-pressed="false">2×</button>
+            <button data-speed="4" aria-pressed="false">4×</button>
+            <button data-speed="Infinity" data-icon="skip" aria-pressed="false" title="즉시 완료">즉시</button>
+          </div>
+          <span class="divider"></span>
+          <button id="replay" data-icon="back" disabled>다시 보기</button>
+          <div class="timeline"><div id="elapsed"></div></div>
+        </div>
+      </section>
+      <section id="equipment" class="panel">
+        <div class="line"><h2 data-icon="bolt"><span id="cardTitle">장착 효과</span></h2><span id="slots"></span></div>
+        <div id="cards"></div>
+        <button id="book" data-icon="book">효과 도감</button>
+      </section>
+    </div>
+  </main>
+  <dialog id="modal"><div id="modalInner"></div></dialog>
+  <section id="verification" class="panel" hidden></section>
+  <script src="engine.js"></script>
+  <script src="player.js"></script>
+  <script src="art.js"></script>
+  <script src="space.js"></script>
+  <script src="ui.js"></script>
+  <script src="verify.js"></script>
+</body>
+</html>

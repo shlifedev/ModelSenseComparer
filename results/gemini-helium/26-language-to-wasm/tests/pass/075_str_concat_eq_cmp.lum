@@ -1,0 +1,1 @@
+fn main() { let a = "hel" + "lo"; print(a == "hello"); print(a != "world"); print("abc" < "abd"); print("z" > "a"); print("aa" <= "aa") }

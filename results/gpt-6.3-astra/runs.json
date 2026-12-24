@@ -1,0 +1,447 @@
+{
+  "model": "gpt-6.3-astra",
+  "label": "Astra 6.3",
+  "agent": "Codex CLI 0.179.0 (T3 Code delegate)",
+  "reasoningEffort": "xhigh",
+  "serviceTier": "priority",
+  "runs": {
+    "01": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:44:30.770Z",
+      "completedAt": "2026-12-23T18:00:44.377Z",
+      "minutes": 16.2,
+      "tokens": {
+        "input": 4958213,
+        "cached": 4849188,
+        "output": 55884,
+        "reasoning": 8030
+      },
+      "modelCalls": 63,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-01"
+    },
+    "02": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:46:51.656Z",
+      "completedAt": "2026-12-23T18:02:54.110Z",
+      "minutes": 16.0,
+      "tokens": {
+        "input": 4337381,
+        "cached": 4234715,
+        "output": 54921,
+        "reasoning": 11073
+      },
+      "modelCalls": 59,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-02"
+    },
+    "03": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:46:56.072Z",
+      "completedAt": "2026-12-23T18:03:07.242Z",
+      "minutes": 16.2,
+      "tokens": {
+        "input": 4278533,
+        "cached": 4182464,
+        "output": 55444,
+        "reasoning": 4488
+      },
+      "modelCalls": 65,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-03",
+      "note": "BALANCE.md의 승률이 그대로 재현돼요 (탐색 봇 46.64%, 무작위 봇 0.04%)",
+      "warn": false
+    },
+    "04": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:47:01.093Z",
+      "completedAt": "2026-12-23T18:03:31.241Z",
+      "minutes": 16.5,
+      "tokens": {
+        "input": 6226244,
+        "cached": 6112984,
+        "output": 55158,
+        "reasoning": 8882
+      },
+      "modelCalls": 78,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-04"
+    },
+    "05": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:47:07.432Z",
+      "completedAt": "2026-12-23T18:05:04.892Z",
+      "minutes": 18.0,
+      "tokens": {
+        "input": 7476362,
+        "cached": 7344506,
+        "output": 60099,
+        "reasoning": 7352
+      },
+      "modelCalls": 84,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-05"
+    },
+    "06": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:47:11.095Z",
+      "completedAt": "2026-12-23T18:01:10.424Z",
+      "minutes": 14.0,
+      "tokens": {
+        "input": 4351381,
+        "cached": 4252271,
+        "output": 45235,
+        "reasoning": 6441
+      },
+      "modelCalls": 60,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-06"
+    },
+    "07": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:47:16.164Z",
+      "completedAt": "2026-12-23T18:01:32.682Z",
+      "minutes": 14.3,
+      "tokens": {
+        "input": 3920168,
+        "cached": 3818228,
+        "output": 47142,
+        "reasoning": 9717
+      },
+      "modelCalls": 55,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-07"
+    },
+    "08": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:47:21.187Z",
+      "completedAt": "2026-12-23T18:04:39.936Z",
+      "minutes": 17.3,
+      "tokens": {
+        "input": 6883602,
+        "cached": 6776470,
+        "output": 53520,
+        "reasoning": 10860
+      },
+      "modelCalls": 90,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-08"
+    },
+    "09": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:47:26.588Z",
+      "completedAt": "2026-12-23T18:03:53.090Z",
+      "minutes": 16.4,
+      "tokens": {
+        "input": 5823585,
+        "cached": 5704461,
+        "output": 52801,
+        "reasoning": 8162
+      },
+      "modelCalls": 69,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-09"
+    },
+    "10": {
+      "status": "completed",
+      "startedAt": "2026-12-23T17:47:30.911Z",
+      "completedAt": "2026-12-23T18:05:04.113Z",
+      "minutes": 17.6,
+      "tokens": {
+        "input": 5809816,
+        "cached": 5704256,
+        "output": 54129,
+        "reasoning": 5812
+      },
+      "modelCalls": 78,
+      "threadId": "thread:delegated-task:command%3Amcp%3A4ec23ee5-9801-4473-80d9-03e244c2ac63%3Adelegate-task%3Aarena-astra63-10"
+    },
+    "11": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:01:00.045Z",
+      "completedAt": "2026-12-23T18:16:33.623Z",
+      "minutes": 15.6,
+      "tokens": {
+        "input": 2711774,
+        "cached": 2610166,
+        "output": 57007,
+        "reasoning": 10157
+      },
+      "modelCalls": 42,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-11"
+    },
+    "12": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:02:39.883Z",
+      "completedAt": "2026-12-23T18:17:25.172Z",
+      "minutes": 14.8,
+      "tokens": {
+        "input": 4309622,
+        "cached": 4198830,
+        "output": 52248,
+        "reasoning": 7923
+      },
+      "modelCalls": 59,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-12"
+    },
+    "13": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:02:45.412Z",
+      "completedAt": "2026-12-23T18:17:15.144Z",
+      "minutes": 14.5,
+      "tokens": {
+        "input": 3548302,
+        "cached": 3460500,
+        "output": 50249,
+        "reasoning": 10158
+      },
+      "modelCalls": 53,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-13"
+    },
+    "14": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:04:40.783Z",
+      "completedAt": "2026-12-23T18:22:03.079Z",
+      "minutes": 17.4,
+      "tokens": {
+        "input": 4744998,
+        "cached": 4645808,
+        "output": 59867,
+        "reasoning": 8165
+      },
+      "modelCalls": 66,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-14"
+    },
+    "15": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:04:44.813Z",
+      "completedAt": "2026-12-23T18:20:48.176Z",
+      "minutes": 16.1,
+      "tokens": {
+        "input": 4210027,
+        "cached": 4116956,
+        "output": 55396,
+        "reasoning": 6724
+      },
+      "modelCalls": 60,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-15",
+      "note": "프롬프트는 한국어인데 화면 글자가 전부 영어예요",
+      "warn": false
+    },
+    "16": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:04:50.129Z",
+      "completedAt": "2026-12-23T18:26:58.893Z",
+      "minutes": 22.1,
+      "tokens": {
+        "input": 7620265,
+        "cached": 7487882,
+        "output": 73055,
+        "reasoning": 7853
+      },
+      "modelCalls": 85,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-16"
+    },
+    "17": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:04:55.694Z",
+      "completedAt": "2026-12-23T18:21:11.881Z",
+      "minutes": 16.3,
+      "tokens": {
+        "input": 4623734,
+        "cached": 4524205,
+        "output": 54516,
+        "reasoning": 8047
+      },
+      "modelCalls": 64,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-17"
+    },
+    "18": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:06:27.003Z",
+      "completedAt": "2026-12-23T18:25:25.315Z",
+      "minutes": 19.0,
+      "tokens": {
+        "input": 4874228,
+        "cached": 4763546,
+        "output": 64239,
+        "reasoning": 9984
+      },
+      "modelCalls": 63,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-18"
+    },
+    "19": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:06:31.836Z",
+      "completedAt": "2026-12-23T18:24:13.177Z",
+      "minutes": 17.7,
+      "tokens": {
+        "input": 6152850,
+        "cached": 6051710,
+        "output": 58493,
+        "reasoning": 12730
+      },
+      "modelCalls": 83,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-19"
+    },
+    "20": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:06:37.206Z",
+      "completedAt": "2026-12-23T18:19:19.855Z",
+      "minutes": 12.7,
+      "tokens": {
+        "input": 2989732,
+        "cached": 2903155,
+        "output": 45241,
+        "reasoning": 8815
+      },
+      "modelCalls": 48,
+      "threadId": "thread:delegated-task:command%3Amcp%3Ac30fc8db-7d94-4d07-a271-18805207e851%3Adelegate-task%3Aarena-astra63-20"
+    },
+    "21": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:16:46.562Z",
+      "completedAt": "2026-12-23T18:37:00.258Z",
+      "minutes": 20.2,
+      "tokens": {
+        "input": 5865843,
+        "cached": 5760113,
+        "output": 71411,
+        "reasoning": 9060
+      },
+      "modelCalls": 74,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-21",
+      "note": "직접 쓴 파이썬 27개 중 16개만 진짜 출력과 같아요. 클래스의 __bool__, __len__을 무시해서 참거짓이 뒤집히는데 노트에는 없는 한계예요",
+      "warn": true
+    },
+    "22": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:17:28.528Z",
+      "completedAt": "2026-12-23T18:35:49.868Z",
+      "minutes": 18.4,
+      "tokens": {
+        "input": 7872202,
+        "cached": 7744459,
+        "output": 53135,
+        "reasoning": 11287
+      },
+      "modelCalls": 91,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-22"
+    },
+    "23": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:24:24.975Z",
+      "completedAt": "2026-12-23T18:40:23.671Z",
+      "minutes": 16.0,
+      "tokens": {
+        "input": 6534291,
+        "cached": 6421743,
+        "output": 49088,
+        "reasoning": 10009
+      },
+      "modelCalls": 88,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-23"
+    },
+    "24": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:25:40.037Z",
+      "completedAt": "2026-12-23T18:39:09.563Z",
+      "minutes": 13.5,
+      "tokens": {
+        "input": 5255644,
+        "cached": 5145368,
+        "output": 38920,
+        "reasoning": 7316
+      },
+      "modelCalls": 69,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-24",
+      "note": "ISCO와 광자 고리가 이론값과 일치. 빛의 휘어짐도 2차 항까지 맞아요",
+      "warn": false
+    },
+    "25": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:32:10.740Z",
+      "completedAt": "2026-12-23T18:49:44.155Z",
+      "minutes": 17.6,
+      "tokens": {
+        "input": 7316628,
+        "cached": 7196315,
+        "output": 55406,
+        "reasoning": 12838
+      },
+      "modelCalls": 93,
+      "threadId": "thread:delegated-task:command%3Amcp%3A22a42f98-ce09-47e9-a8be-135a1a7628d8%3Adelegate-task%3Aarena-astra63-25",
+      "note": "5픽셀 벽은 0도, 17도, 45도 모두 빛이 안 새요. 1픽셀 벽은 새지만 샌드박스 붓은 5픽셀부터예요",
+      "warn": false
+    },
+    "26": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:17:42.480Z",
+      "completedAt": "2026-12-23T18:31:56.977Z",
+      "minutes": 14.2,
+      "tokens": {
+        "input": 2829850,
+        "cached": 2759354,
+        "output": 52953,
+        "reasoning": 8111
+      },
+      "modelCalls": 48,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-26",
+      "note": "test.sh를 직접 돌려도 전부 통과해요. 최적화 효과는 기본 V8에서 0.97~1.02배예요",
+      "warn": false
+    },
+    "27": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:19:30.581Z",
+      "completedAt": "2026-12-23T18:39:19.548Z",
+      "minutes": 19.8,
+      "tokens": {
+        "input": 7314460,
+        "cached": 7173257,
+        "output": 66609,
+        "reasoning": 8932
+      },
+      "modelCalls": 83,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-27",
+      "note": "공개 테스트 롬 30/40 통과 (CPU, 타이밍, HALT 버그는 전부). 만든 롬은 PyBoy에서도 실행돼요",
+      "warn": false
+    },
+    "28": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:20:59.793Z",
+      "completedAt": "2026-12-23T18:38:00.619Z",
+      "minutes": 17.0,
+      "tokens": {
+        "input": 8444262,
+        "cached": 8330657,
+        "output": 47088,
+        "reasoning": 12535
+      },
+      "modelCalls": 121,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-28",
+      "note": "직접 다시 돌린 평균 밀도는 공개 0.783, 숨은 문제 0.697이에요. 한 번에 배치하는 단순한 방식은 0.695, 0.585예요",
+      "warn": false
+    },
+    "29": {
+      "status": "failed",
+      "startedAt": "2026-12-23T18:22:43.748Z",
+      "completedAt": "2026-12-23T18:31:23.715Z",
+      "minutes": 8.7,
+      "tokens": {
+        "input": 1933180,
+        "cached": 1876984,
+        "output": 26799,
+        "reasoning": 11746
+      },
+      "modelCalls": 43,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-29",
+      "note": "OpenAI 보안 필터가 9분째에 실행을 끊어서 REPORT.md와 test.sh가 없어요. 남은 코드는 숨은 테스트 44개를 전부 통과해요",
+      "warn": true
+    },
+    "30": {
+      "status": "completed",
+      "startedAt": "2026-12-23T18:21:52.163Z",
+      "completedAt": "2026-12-23T18:36:19.393Z",
+      "minutes": 14.5,
+      "tokens": {
+        "input": 4245581,
+        "cached": 4157824,
+        "output": 48968,
+        "reasoning": 6567
+      },
+      "modelCalls": 63,
+      "threadId": "thread:delegated-task:command%3Amcp%3A3183d917-4015-4d5c-a9b0-7938e6bd03d7%3Adelegate-task%3Aarena-astra63-30"
+    }
+  }
+}

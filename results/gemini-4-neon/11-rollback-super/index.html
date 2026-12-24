@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROLLBACK // OVERDRIVE — 2D Rollback Fighting Lab</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b1120'/><path d='M6 22L16 8l10 14H6z' fill='%23e63946'/><circle cx='16' cy='18' r='4' fill='%23ffb703'/></svg>" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-accent">ROLLBACK</span>
+      <span class="brand-slash">//</span>
+      <span class="brand-sub">OVERDRIVE</span>
+      <span id="sync-pill" class="sync-pill synced">SYNC OK</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg-group" role="group" aria-label="Game Mode">
+        <button class="seg-btn active" data-mode="1p">1P vs CPU</button>
+        <button class="seg-btn" data-mode="2p">2P Local</button>
+        <button class="seg-btn" data-mode="demo">CPU Demo</button>
+      </div>
+
+      <select id="select-matchup" class="ui-select" title="Character Matchup">
+        <option value="kaze:tetsuo">P1 KAZE vs P2 TETSUO</option>
+        <option value="tetsuo:kaze">P1 TETSUO vs P2 KAZE</option>
+        <option value="kaze:kaze">KAZE Mirror</option>
+        <option value="tetsuo:tetsuo">TETSUO Mirror</option>
+      </select>
+
+      <button id="btn-reset" class="ui-btn">Reset</button>
+      <button id="btn-audio" class="ui-btn">SFX: Client A</button>
+      <button id="btn-debug" class="ui-btn accent">Debug (F1)</button>
+      <button id="btn-verify" class="ui-btn">Verify 10k</button>
+    </div>
+  </header>
+
+  <section class="netbar">
+    <div class="net-sliders">
+      <label class="slider-item">
+        <div class="slider-head">
+          <span>지연 Latency</span>
+          <strong id="val-latency">50ms</strong>
+        </div>
+        <input id="slider-latency" type="range" min="0" max="200" step="5" value="50" />
+      </label>
+
+      <label class="slider-item">
+        <div class="slider-head">
+          <span>지터 Jitter</span>
+          <strong id="val-jitter">±10ms</strong>
+        </div>
+        <input id="slider-jitter" type="range" min="0" max="80" step="2" value="10" />
+      </label>
+
+      <label class="slider-item">
+        <div class="slider-head">
+          <span>패킷 손실 Loss</span>
+          <strong id="val-loss">1%</strong>
+        </div>
+        <input id="slider-loss" type="range" min="0" max="15" step="1" value="1" />
+      </label>
+    </div>
+
+    <div class="net-center">
+      <canvas id="net-wire" width="240" height="44"></canvas>
+      <div id="net-policy-pill" class="net-policy">Delay A:0f / B:0f · Max RB 8f</div>
+    </div>
+
+    <div class="net-presets">
+      <button class="preset-btn" data-net-preset="lan">LAN 0ms</button>
+      <button class="preset-btn" data-net-preset="good">50ms / 1%</button>
+      <button class="preset-btn highlight" data-net-preset="demo">Demo 120ms/30ms/5%</button>
+      <button class="preset-btn danger" data-net-preset="chaos">Chaos 185ms/12%</button>
+    </div>
+  </section>
+
+  <main class="arenas">
+    <div class="viewport-card">
+      <div class="vp-header">
+        <span class="vp-badge p1">CLIENT A · LOCAL P1</span>
+        <span class="vp-note">Predicts P2 · Max 8f Rollback</span>
+      </div>
+      <canvas id="canvas-a" class="game-canvas"></canvas>
+    </div>
+
+    <div class="viewport-card">
+      <div class="vp-header">
+        <span class="vp-badge p2">CLIENT B · LOCAL P2</span>
+        <span class="vp-note">Predicts P1 · Max 8f Rollback</span>
+      </div>
+      <canvas id="canvas-b" class="game-canvas"></canvas>
+    </div>
+  </main>
+
+  <div id="controls-legend" class="controls-bar"></div>
+
+  <section id="debug-drawer" class="debug-drawer hidden">
+    <div class="dbg-col">
+      <div class="dbg-title">Live Frame Data &amp; Advantage</div>
+      <div id="dbg-framedata" class="fd-container"></div>
+    </div>
+
+    <div class="dbg-col">
+      <div class="dbg-title">Rollback Depth Graph (Max 8f Cap)</div>
+      <div class="graph-block">
+        <div class="graph-label p1-txt">Client A (P1)</div>
+        <canvas id="dbg-graph-a" width="380" height="68"></canvas>
+        <div id="dbg-stats-a" class="graph-stats"></div>
+      </div>
+      <div class="graph-block">
+        <div class="graph-label p2-txt">Client B (P2)</div>
+        <canvas id="dbg-graph-b" width="380" height="68"></canvas>
+        <div id="dbg-stats-b" class="graph-stats"></div>
+      </div>
+    </div>
+
+    <div class="dbg-col dbg-log-col">
+      <div class="dbg-title-row">
+        <span class="dbg-title">Presentation Reconciliation Log (SFX / VFX / SUPER)</span>
+        <div class="log-filters">
+          <button class="fbtn active" data-log-filter="ALL">ALL</button>
+          <button class="fbtn" data-log-filter="SFX">SFX</button>
+          <button class="fbtn" data-log-filter="VFX">VFX</button>
+          <button class="fbtn" data-log-filter="SUPER">SUPER</button>
+          <button class="fbtn" data-log-filter="CANCELLED">CANCEL</button>
+          <button class="fbtn" data-log-filter="DEDUPED">DEDUPE</button>
+        </div>
+      </div>
+      <div id="dbg-log-counters" class="log-counters"></div>
+      <div id="dbg-event-log" class="event-log"></div>
+    </div>
+  </section>
+
+  <div id="verify-overlay" class="verify-overlay hidden">
+    <div class="verify-modal">
+      <div class="verify-header">
+        <div>
+          <h2>10,000-Frame Rollback Determinism &amp; Presentation Verification</h2>
+          <p id="verify-summary" class="verify-sub">Initializing verification harness...</p>
+        </div>
+        <div class="verify-actions">
+          <button id="verify-rerun-btn" class="ui-btn">Re-run</button>
+          <button id="verify-exit-btn" class="ui-btn accent">Back to Arena</button>
+        </div>
+      </div>
+
+      <div class="verify-progress">
+        <div id="verify-progress-fill" class="verify-progress-fill"></div>
+      </div>
+      <div id="verify-progress-text" class="verify-progress-text">0%</div>
+
+      <table class="verify-table">
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Status</th>
+            <th>Measured</th>
+            <th>Expected</th>
+          </tr>
+        </thead>
+        <tbody id="verify-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

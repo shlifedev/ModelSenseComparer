@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko" data-theme="dark" data-cb="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>새벽 3시 관제실 — 라이브 운영 콘솔</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Command Bar -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◎</span>
+        <span>새벽 3시 관제실</span>
+        <span id="live-clock" class="brand-clock" aria-label="관제 시각">03:14:00 KST</span>
+      </div>
+
+      <span class="vdiv" aria-hidden="true"></span>
+
+      <button id="fresh-btn" class="fresh-btn" data-state="live" title="데이터 수신 상태 전환 (클릭: 정상 → 지연 → 끊김)">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="fresh-label">● 실시간</span>
+        <span id="fresh-lag" class="mono">0.4s</span>
+      </button>
+
+      <div class="scen-group" role="group" aria-label="시나리오 빠른 전환">
+        <button class="scen-btn" data-scen="1" title="사건 1 시점 열기 (?scenario=1)">S1</button>
+        <button class="scen-btn" data-scen="2" title="사건 2 시점 열기 (?scenario=2)">S2</button>
+        <button class="scen-btn" data-scen="3" title="사건 3 시점 열기 (?scenario=3)">S3</button>
+        <button class="scen-btn" data-scen="24h" title="24시간 전체 보기">24h</button>
+        <button class="scen-btn" data-scen="demo" title="사건 1 자동 데모 (?demo=1)">데모</button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search-input" class="search-input" type="text" autocomplete="off"
+               placeholder="리전, 서버, 지표, GPU, 마커 검색" aria-label="검색 (단축키 /)">
+        <kbd class="search-kbd">/</kbd>
+        <div id="search-dropdown" class="search-dropdown" role="listbox" hidden></div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="palette-btn" class="icon-btn" title="명령 팔레트 (Cmd/Ctrl+K)">
+          <span>명령</span><kbd>⌘K</kbd>
+        </button>
+        <button id="play-btn" class="icon-btn active" title="실시간 수신 일시정지/재개 (Space)">
+          <span id="play-icon">❚❚</span><span id="play-label">수신 중</span>
+        </button>
+        <button id="cb-btn" class="icon-btn" aria-pressed="false" title="색각 보조 고대비 팔레트 강화 (c)">
+          <span>◈ 색각</span>
+        </button>
+        <button id="theme-btn" class="icon-btn" title="어두운/밝은 테마 전환 (t)">
+          <span id="theme-label">◐ 어둡게</span>
+        </button>
+        <button id="help-btn" class="icon-btn" title="키보드 단축키 (?)">?</button>
+      </div>
+    </header>
+
+    <!-- Unmistakable Data Delay / Disconnection Banner -->
+    <div id="fresh-banner" class="fresh-banner" role="alert" data-state="live">
+      <div class="fresh-banner-msg">
+        <span id="fresh-banner-icon" aria-hidden="true">⊘</span>
+        <span id="fresh-banner-text">데이터 수집 중단 — 정상 상태가 아닙니다</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="fresh-banner-meta" class="mono"></span>
+        <button id="fresh-restore-btn" class="mini-btn primary">실시간 복구</button>
+      </div>
+    </div>
+
+    <!-- 3-Second Triage Verdict + 5 Regions × 400 Servers Mini Matrix -->
+    <section class="verdict-bar" aria-label="현재 상태 요약">
+      <div id="verdict-card" class="verdict-card" data-level="ok">
+        <div id="verdict-sigil" class="verdict-sigil" aria-hidden="true">●</div>
+        <div class="verdict-copy">
+          <div class="verdict-title">
+            <span id="verdict-headline">데이터 초기화 중…</span>
+            <span id="verdict-code" class="verdict-pill">INIT</span>
+          </div>
+          <div id="verdict-sub" class="verdict-sub"></div>
+        </div>
+        <button id="verdict-focus-btn" class="mini-btn primary" hidden>영향 리전 집중</button>
+      </div>
+
+      <div id="fleet-strip" class="fleet-strip" role="group" aria-label="5개 리전 400대 서버 상태"></div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <section class="stage" aria-label="시계열 관제 영역">
+        <div class="stage-toolbar">
+          <div class="toolbar-left">
+            <div class="view-tabs" role="tablist" aria-label="화면 보기 모드">
+              <button class="view-tab active" role="tab" data-view="timeline" aria-selected="true">타임라인</button>
+              <button class="view-tab" role="tab" data-view="matrix" aria-selected="false">400 서버 매트릭스</button>
+              <button class="view-tab" role="tab" data-view="segment" aria-selected="false">세그먼트 (GPU/역할)</button>
+            </div>
+            <div id="active-filters" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
+          </div>
+
+          <div class="toolbar-right">
+            <span id="brush-readout" class="brush-readout" hidden></span>
+            <button id="clear-brush-btn" class="tb-btn" hidden title="구간 선택 해제 (Esc)">선택 해제</button>
+            <button id="zoom-out-btn" class="tb-btn" title="축소 (-)">−</button>
+            <span id="zoom-span-label" class="mono" style="font-size:10.5px;color:var(--text-muted);min-width:44px;text-align:center;">90m</span>
+            <button id="zoom-in-btn" class="tb-btn" title="확대 (+)">+</button>
+            <button id="zoom-24h-btn" class="tb-btn" title="24시간 전체">24h</button>
+            <button id="zoom-live-btn" class="tb-btn" title="최근 구간으로 이동">최근</button>
+          </div>
+        </div>
+
+        <!-- View 1: Synchronized Multi-Metric Timeline -->
+        <div id="view-timeline" class="view-pane active" role="tabpanel">
+          <div class="timeline-header">
+            <div class="timeline-header-label">
+              <span>마커</span>
+              <span style="font-family:var(--font-mono);font-size:9.5px;">▼배포 ★이벤트 ◆배치</span>
+            </div>
+            <div class="pin-canvas-wrap">
+              <canvas id="pin-canvas" class="pin-canvas"></canvas>
+            </div>
+          </div>
+
+          <div id="lanes-scroll" class="lanes-scroll" tabindex="0" aria-label="12개 지표 동기화 타임라인 (j/k 지표 이동, h/l 패닝, +/- 확대, Shift+좌우 구간 선택)"></div>
+
+          <div class="minimap-bar">
+            <div class="minimap-meta">
+              <strong>24시간 전체</strong>
+              <span class="mono" id="minimap-range-txt">03:15 ~ 03:14</span>
+              <span style="font-size:9.5px;">빗금: 끊김 · 드래그 이동</span>
+            </div>
+            <div class="minimap-wrap">
+              <canvas id="minimap-canvas" class="minimap-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: 400-Server × Time High-Density Raster Matrix -->
+        <div id="view-matrix" class="view-pane matrix-pane" role="tabpanel">
+          <div class="matrix-controls">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <label for="matrix-metric-sel" style="font-size:11.5px;font-weight:700;color:var(--text-secondary);">지표:</label>
+              <select id="matrix-metric-sel" class="tb-btn" style="height:26px;"></select>
+              <label for="matrix-role-sel" style="font-size:11.5px;font-weight:700;color:var(--text-secondary);">역할:</label>
+              <select id="matrix-role-sel" class="tb-btn" style="height:26px;">
+                <option value="all">전체 (400대)</option>
+                <option value="db">DB 노드 (80대)</option>
+                <option value="match">매치메이킹 (80대)</option>
+                <option value="game">게임 서버 (200대)</option>
+                <option value="gw">게이트웨이 (40대)</option>
+              </select>
+            </div>
+            <div class="matrix-legend">
+              <span><i class="swatch" style="background:var(--ok);"></i>정상</span>
+              <span><i class="swatch" style="background:var(--warn);"></i>주의</span>
+              <span><i class="swatch" style="background:var(--crit);"></i>임계</span>
+              <span><i class="swatch pat-gap"></i>수신 끊김</span>
+              <span class="mono" style="color:var(--text-muted);">클릭: 해당 서버 드릴다운</span>
+            </div>
+          </div>
+          <div class="matrix-grid-wrap">
+            <canvas id="matrix-raster-canvas" class="matrix-raster-canvas"></canvas>
+          </div>
+          <div id="matrix-caption" class="mono" style="font-size:11px;color:var(--text-muted);"></div>
+        </div>
+
+        <!-- View 3: Segment Breakdown (GPU Cohorts / Region / Server Role / Top Outliers) -->
+        <div id="view-segment" class="view-pane segment-pane" role="tabpanel">
+          <div class="seg-grid">
+            <div class="card">
+              <div class="card-title">
+                <span>클라이언트 크래시율 — GPU 코호트별 추이</span>
+                <span class="card-sub mono" id="seg-gpu-window">전체 평균 vs 6개 GPU</span>
+              </div>
+              <div class="seg-chart-box">
+                <canvas id="gpu-line-canvas" class="lane-canvas"></canvas>
+                <canvas id="gpu-line-overlay" class="lane-overlay"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">
+                <span>GPU × 클라이언트 버전 분포</span>
+                <span class="card-sub mono">선택 구간 기준</span>
+              </div>
+              <table class="cohort-table" id="gpu-cohort-table">
+                <thead>
+                  <tr>
+                    <th>GPU</th>
+                    <th style="text-align:right;">비중</th>
+                    <th style="text-align:right;">1.42.0</th>
+                    <th style="text-align:right;">1.42.1</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="seg-grid">
+            <div class="card">
+              <div class="card-title">
+                <span id="seg-region-title">리전별 비교</span>
+                <span class="card-sub mono" id="seg-region-metric">db_conn_util</span>
+              </div>
+              <div id="seg-region-bars" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">
+                <span>이상치 상위 서버 (TOP 8)</span>
+                <span class="card-sub mono" id="seg-top-metric">클릭: 단일 서버 필터</span>
+              </div>
+              <table class="cohort-table" id="top-servers-table">
+                <thead>
+                  <tr>
+                    <th>서버</th>
+                    <th>역할</th>
+                    <th style="text-align:right;">평균</th>
+                    <th style="text-align:right;">최대</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Inspector Rail -->
+      <aside class="rail" aria-label="알람, 상관 지표, 대응 메모">
+        <div class="rail-tabs" role="tablist">
+          <button class="rail-tab active" role="tab" data-rail="combo" aria-selected="true">통합</button>
+          <button class="rail-tab" role="tab" data-rail="alarms" aria-selected="false">알람 <span id="tab-alarm-cnt" class="tab-count crit">0</span></button>
+          <button class="rail-tab" role="tab" data-rail="corr" aria-selected="false">상관</button>
+          <button class="rail-tab" role="tab" data-rail="log" aria-selected="false">메모 <span id="tab-log-cnt" class="tab-count">0</span></button>
+        </div>
+
+        <div id="rail-body" class="rail-body"></div>
+
+        <div class="memo-dock">
+          <div class="memo-row">
+            <input id="memo-input" class="memo-input" type="text" placeholder="관찰 메모 입력… (단축키 m)" aria-label="관찰 메모 입력">
+            <button id="memo-add-btn" class="mini-btn primary">기록</button>
+          </div>
+          <div class="memo-actions">
+            <button id="share-url-btn" class="mini-btn" title="현재 화면 상태가 담긴 URL 복사">링크 복사</button>
+            <button id="postmortem-btn" class="mini-btn primary" title="마크다운 사후 보고서 초안 (e)">사후 보고서 .md</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="footerbar">
+      <div class="footer-group">
+        <span class="mono" id="footer-points">6,912,000 pts</span>
+        <span>·</span>
+        <span id="footer-fps" class="fps-pill">-- fps</span>
+        <span>·</span>
+        <span id="footer-gen" class="mono">생성 --ms</span>
+        <span>·</span>
+        <span id="footer-hint">드래그: 구간 상관 분석 · j/k: 이동 · h/l: 패닝 · +/-: 확대 · /: 검색 · ⌘K: 명령 · m: 메모</span>
+      </div>
+      <div class="footer-group mono">
+        <span id="footer-network">외부 요청 0건 · 오프라인 동작</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip"></div>
+
+  <!-- Demo Walkthrough Floating Bar -->
+  <div id="demo-bar" class="demo-bar" role="region" aria-label="데모 안내">
+    <div class="demo-step-info">
+      <div id="demo-kicker" class="demo-step-kicker">DEMO 1 / 6</div>
+      <div id="demo-text" class="demo-step-text"></div>
+    </div>
+    <div class="demo-controls">
+      <button id="demo-prev" class="mini-btn" title="이전 단계 (←)">이전</button>
+      <button id="demo-toggle" class="mini-btn primary" title="일시정지/재개 (Space)">일시정지</button>
+      <button id="demo-next" class="mini-btn" title="다음 단계 (→)">다음</button>
+      <button id="demo-exit" class="mini-btn" title="데모 종료 (Esc)">종료</button>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="palette-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="명령 팔레트">
+    <div class="modal-box">
+      <input id="palette-input" class="palette-input" type="text" placeholder="명령, 리전, 지표, 시나리오, 화면 전환 검색…" autocomplete="off">
+      <div id="palette-list" class="palette-list" role="listbox"></div>
+      <div style="padding:6px 12px;border-top:1px solid var(--border);font-size:10.5px;color:var(--text-muted);display:flex;justify-content:space-between;">
+        <span>↑↓ 또는 j/k 이동 · Enter 실행 · Esc 닫기</span>
+        <span class="mono">⌘K</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safety Confirm Modal (3 AM Misclick Protection) -->
+  <div id="confirm-modal" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box" style="width:min(460px,calc(100vw - 24px));">
+      <div class="modal-head">
+        <span id="confirm-title">안전 확인</span>
+        <button id="confirm-close" class="mini-btn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div id="confirm-scope" class="mono" style="padding:8px 10px;border-radius:var(--radius-sm);background:var(--crit-soft);border:1px solid var(--crit-border);color:var(--crit-text);font-weight:700;"></div>
+        <p id="confirm-desc" style="margin:0;color:var(--text-secondary);font-size:12.5px;"></p>
+        <p style="margin:0;font-size:11px;color:var(--text-muted);">새벽 오조작 방지를 위해 버튼을 1.2초 동안 길게 누르거나, 아래 확인 코드를 입력해 Enter를 누르세요. (시뮬레이션: 실제 운영 변경 없음)</p>
+        <input id="confirm-code-input" class="memo-input mono" type="text" placeholder="확인 코드 입력 (예: YES)">
+      </div>
+      <div class="modal-foot">
+        <button id="confirm-cancel" class="btn-ghost">취소 (Esc)</button>
+        <button id="confirm-hold-btn" class="hold-btn" type="button">
+          <span id="confirm-hold-fill" class="hold-fill"></span>
+          <span id="confirm-hold-label" class="label">1.2초 길게 눌러 실행</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Postmortem Markdown Export Modal -->
+  <div id="postmortem-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="사후 보고서 마크다운 내보내기">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <span>사후 보고서 초안 (.md)</span>
+        <button id="pm-close" class="mini-btn">닫기 (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:11.5px;color:var(--text-secondary);">대응 메모, 알람 조치 기록, 선택 구간 상관 지표 표가 자동으로 정리되었습니다. 자유롭게 수정 후 복사하거나 다운로드하세요.</div>
+        <textarea id="pm-textarea" class="md-editor" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="pm-copy" class="btn-ghost">클립보드 복사</button>
+        <button id="pm-download" class="btn-solid">마크다운 (.md) 다운로드</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Help Modal -->
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="키보드 단축키 안내">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>키보드 조작 안내</span>
+        <button id="help-close" class="mini-btn">닫기 (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <div class="kbd-grid">
+          <div class="kbd-row"><span>명령 팔레트</span><span><kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></span></div>
+          <div class="kbd-row"><span>검색</span><span><kbd>/</kbd></span></div>
+          <div class="kbd-row"><span>지표 · 항목 이동</span><span><kbd>j</kbd> / <kbd>k</kbd></span></div>
+          <div class="kbd-row"><span>알람 그룹 순환</span><span><kbd>[</kbd> / <kbd>]</kbd></span></div>
+          <div class="kbd-row"><span>시간축 좌우 패닝</span><span><kbd>h</kbd> / <kbd>l</kbd> · <kbd>←</kbd><kbd>→</kbd></span></div>
+          <div class="kbd-row"><span>시간축 확대 / 축소</span><span><kbd>+</kbd> / <kbd>-</kbd></span></div>
+          <div class="kbd-row"><span>구간 선택(브러시)</span><span><kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd></span></div>
+          <div class="kbd-row"><span>리전 필터 (0=전체)</span><span><kbd>0</kbd>~<kbd>5</kbd></span></div>
+          <div class="kbd-row"><span>관찰 메모 추가</span><span><kbd>m</kbd></span></div>
+          <div class="kbd-row"><span>활성 알람 인지</span><span><kbd>a</kbd></span></div>
+          <div class="kbd-row"><span>사후 보고서 초안</span><span><kbd>e</kbd></span></div>
+          <div class="kbd-row"><span>보기 전환</span><span><kbd>g</kbd></span></div>
+          <div class="kbd-row"><span>테마 전환 (어둠/밝음)</span><span><kbd>t</kbd></span></div>
+          <div class="kbd-row"><span>색각 보조 강화</span><span><kbd>c</kbd></span></div>
+          <div class="kbd-row"><span>실시간 수신 토글</span><span><kbd>Space</kbd></span></div>
+          <div class="kbd-row"><span>지표 상세 펼침</span><span><kbd>Enter</kbd></span></div>
+          <div class="kbd-row"><span>닫기 / 선택 해제</span><span><kbd>Esc</kbd></span></div>
+          <div class="kbd-row"><span>도움말</span><span><kbd>?</kbd></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Host -->
+  <div id="toast-host" class="toast-host" aria-live="polite"></div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

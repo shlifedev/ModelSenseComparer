@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMG Lab — Game Boy Emulator, Assembler &amp; WAVE RUNNER</title>
+  <link rel="stylesheet" href="ui/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>DMG LAB</h1>
+      <span class="sub">Game Boy (DMG) Emulator · RGBDS-like Assembler · WAVE RUNNER</span>
+      <span id="modeBadge" class="mode-badge hidden"></span>
+    </div>
+    <div class="toolbar">
+      <select id="romSelect" title="Built-in ROM">
+        <option value="game">WAVE RUNNER (game.gb)</option>
+        <option value="test">Self-Test ROM (test.gb)</option>
+      </select>
+      <label class="file-btn">Load .gb<input id="romFile" type="file" accept=".gb,.gbc,.bin"></label>
+      <select id="paletteSelect" title="LCD Palette">
+        <option value="dmg">DMG Olive</option>
+        <option value="pocket">Pocket Gray</option>
+        <option value="slate">Slate</option>
+        <option value="amber">Amber</option>
+      </select>
+      <button id="muteBtn" class="active">Sound On</button>
+      <span class="vol-wrap">
+        <input id="volSlider" type="range" min="0" max="1" step="0.05" value="0.55" title="Volume">
+      </span>
+      <button id="pauseBtn" class="primary">Pause</button>
+      <button id="stepBtn" title="Step 1 instruction (N)">Step</button>
+      <button id="frameBtn" title="Run 1 frame">Frame</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Handheld DMG -->
+    <section class="handheld" aria-label="Game Boy Handheld">
+      <div class="bezel">
+        <div class="bezel-top">
+          <span class="power-led"><span id="powerDot" class="power-dot"></span>POWER</span>
+          <span>DOT MATRIX · 160×144</span>
+        </div>
+        <div class="screen-wrap">
+          <canvas id="lcd" width="160" height="144"></canvas>
+          <div id="screenOverlay" class="screen-overlay hidden"></div>
+        </div>
+      </div>
+
+      <div class="console-label">
+        <span>DMG-01 HOMEBREW</span>
+        <span id="statusLine" class="status-line">READY</span>
+      </div>
+
+      <div id="demoBarWrap" class="demo-bar-wrap hidden">
+        <span id="demoLabel" class="mono">Demo 0.0s</span>
+        <div class="demo-progress"><div id="demoFill"></div></div>
+        <button id="takeControlBtn">Take Over</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="dpad" aria-label="D-Pad">
+          <div></div>
+          <button data-btn="UP" aria-label="Up">▲</button>
+          <div></div>
+          <button data-btn="LEFT" aria-label="Left">◀</button>
+          <div class="center"></div>
+          <button data-btn="RIGHT" aria-label="Right">▶</button>
+          <div></div>
+          <button data-btn="DOWN" aria-label="Down">▼</button>
+          <div></div>
+        </div>
+        <div class="ab-cluster" aria-label="Action Buttons">
+          <button class="ab-btn b-btn" data-btn="B" aria-label="B (Wave Dash)">B</button>
+          <button class="ab-btn" data-btn="A" aria-label="A (Laser)">A</button>
+        </div>
+      </div>
+
+      <div class="start-select">
+        <button class="pill-btn" data-btn="SELECT">SELECT</button>
+        <button class="pill-btn" data-btn="START">START</button>
+      </div>
+
+      <div class="legend">
+        <span><kbd>Arrows</kbd>/<kbd>WASD</kbd> Move</span>
+        <span><kbd>Z</kbd>/<kbd>J</kbd> A</span>
+        <span><kbd>X</kbd>/<kbd>K</kbd> B</span>
+        <span><kbd>Enter</kbd> Start</span>
+        <span><kbd>Shift</kbd> Select</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>N</kbd> Step</span>
+        <span><kbd>R</kbd> Rewind</span>
+        <span><kbd>F5</kbd>/<kbd>F8</kbd> Save/Load</span>
+      </div>
+    </section>
+
+    <!-- Right: Rewind, Save States & Debugger -->
+    <section>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">10s Rewind &amp; Save States</span>
+          <span id="rewindLabel" class="mono small">0.0s / 10.0s</span>
+        </div>
+        <div class="rewind-row">
+          <button id="rewindBtn">◀◀ Hold Rewind</button>
+          <input id="rewindSlider" type="range" min="0" max="0" value="0">
+        </div>
+        <div class="btn-group" style="margin-top: 10px;">
+          <button data-save="0">Save 1</button>
+          <button data-load="0">Load 1</button>
+          <button data-save="1">Save 2</button>
+          <button data-load="1">Load 2</button>
+          <button data-save="2">Save 3</button>
+          <button data-load="2">Load 3</button>
+          <button id="exportSramBtn">Export .sav</button>
+          <button id="clearSramBtn">Reset SRAM</button>
+        </div>
+        <div id="saveStatus" class="small" style="margin-top: 6px;">Click anywhere or press a key to unlock 4-channel audio.</div>
+      </div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="debug">Disassembler &amp; CPU</button>
+          <button class="tab-btn" data-tab="tiles">Tile Viewer (VRAM)</button>
+        </div>
+
+        <div id="tab-debug" class="tab-pane active">
+          <div id="regsGrid" class="regs-grid"></div>
+          <div class="btn-group" style="margin-bottom: 8px;">
+            <label class="small">Addr: <input id="disasmAddr" type="text" value="0100" style="width: 68px;" class="mono"></label>
+            <label class="small"><input id="disasmFollow" type="checkbox" checked> Follow PC</label>
+            <input id="bpInput" type="text" placeholder="BP hex e.g. 0150" style="width: 142px;" class="mono">
+            <button id="bpAddBtn">Add BP</button>
+          </div>
+          <div id="disasmList" class="disasm-list"></div>
+          <div id="bpChips" class="bp-chips"></div>
+        </div>
+
+        <div id="tab-tiles" class="tab-pane">
+          <div class="tile-wrap">
+            <canvas id="tileCanvas" width="128" height="192"></canvas>
+            <div>
+              <label class="small">Palette:
+                <select id="tilePalSelect">
+                  <option value="bgp">BGP</option>
+                  <option value="obp0">OBP0</option>
+                  <option value="obp1">OBP1</option>
+                </select>
+              </label>
+              <p id="tileInfo" class="mono small" style="margin-top: 10px;">Hover a tile to inspect address.</p>
+              <p class="small">Shows all 384 2bpp tiles stored in VRAM $8000–$97FF (16×24 grid).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ?verify=1 Results Table -->
+  <section id="verifyPanel" class="verify-panel hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Hardware Self-Test Verification Report (roms/test.gb)</span>
+        <div id="verifySummary" class="verify-summary"></div>
+      </div>
+      <div class="verify-table-wrap">
+        <table class="verify-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Check</th>
+              <th>Result</th>
+              <th>Measured</th>
+              <th>Expected</th>
+              <th>Expected Value Basis</th>
+            </tr>
+          </thead>
+          <tbody id="verifyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Classic scripts for direct file:// execution without server or CORS issues -->
+  <script src="emulator/cartridge.js"></script>
+  <script src="emulator/timer.js"></script>
+  <script src="emulator/apu.js"></script>
+  <script src="emulator/ppu.js"></script>
+  <script src="emulator/cpu.js"></script>
+  <script src="emulator/disasm.js"></script>
+  <script src="emulator/gameboy.js"></script>
+  <script src="tests/verify-runner.js"></script>
+  <script src="generated/roms.js"></script>
+  <script src="ui/audio.js"></script>
+  <script src="ui/app.js"></script>
+</body>
+</html>

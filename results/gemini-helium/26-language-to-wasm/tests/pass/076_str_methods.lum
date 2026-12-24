@@ -1,0 +1,1 @@
+fn main() { let s = "hello world"; print(s.len()); print(s.slice(6, 11)); print(s.contains("lo wo")); print(s.contains("xyz")); print(s.starts_with("hello")); print(s.byte_at(0)) }

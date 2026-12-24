@@ -1,0 +1,2 @@
+struct Pt { x: int, y: int }
+fn main() { let x = 2; let y = 9; let p = Pt { x, y }; p.x += 10; print(p.x); print(p.y) }

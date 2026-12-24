@@ -1,0 +1,3 @@
+enum Opt<T> { None, Some(T) }
+fn desc(x: Opt<Opt<bool>>) -> int { match x { Opt::None => 0, Some(None) => 1, Some(Some(false)) => 2, Some(Some(true)) => 3 } }
+fn main() { print(desc(Opt::None)); print(desc(Opt::Some(Opt::None))); print(desc(Opt::Some(Opt::Some(false)))); print(desc(Opt::Some(Opt::Some(true)))) }

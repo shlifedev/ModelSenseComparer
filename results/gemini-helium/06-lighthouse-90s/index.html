@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>등대가 깨어나는 90초</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="glCanvas" width="1920" height="1080"></canvas>
+  </div>
+
+  <div id="hudTop">
+    <div class="hud-badge">
+      <span class="film-title">등대가 깨어나는 90초</span>
+      <span class="emotion-pill" id="emotionPill" data-emotion="isolation">고립</span>
+    </div>
+    <div class="hud-badge">
+      <span class="shot-meta" id="shotTitle">S1 · 폭풍 속의 어둠</span>
+      <span class="shot-meta" id="shotLens">24mm</span>
+    </div>
+  </div>
+
+  <div id="hudBottom">
+    <div class="timeline-wrap" id="timelineWrap" aria-label="타임라인">
+      <div class="timeline-hover" id="timelineHover">00:00.00</div>
+      <div class="timeline-track">
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="timeline-markers" id="timelineMarkers"></div>
+        <div class="timeline-thumb" id="timelineThumb"></div>
+      </div>
+    </div>
+    <div class="controls-row">
+      <div class="controls-left">
+        <button class="ctrl primary" id="btnPlay" type="button">재생</button>
+        <div class="time-readout"><strong id="timeNow">00:00.00</strong> <span>/ 01:30.00</span></div>
+        <button class="ctrl" id="btnMute" type="button">소리</button>
+      </div>
+      <div class="controls-right">
+        <div class="speed-group" role="group" aria-label="재생 속도">
+          <button class="ctrl" data-speed="0.25" type="button">0.25×</button>
+          <button class="ctrl" data-speed="0.5" type="button">0.5×</button>
+          <button class="ctrl active" data-speed="1" type="button">1×</button>
+          <button class="ctrl" data-speed="1.5" type="button">1.5×</button>
+          <button class="ctrl" data-speed="2" type="button">2×</button>
+        </div>
+        <button class="ctrl" id="btnHide" type="button" title="UI 숨기기 (H)">UI (H)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="verifyOverlay" aria-live="polite"></div>
+  <div id="errorBanner" role="alert"></div>
+
+  <!-- Classic scripts so double-clicking index.html over file:// works with zero server or CORS errors -->
+  <script src="src/timeline.js"></script>
+  <script src="src/geometry.js"></script>
+  <script src="src/shaders.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/verify.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

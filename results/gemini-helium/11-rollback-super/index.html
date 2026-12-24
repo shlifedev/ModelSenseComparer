@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>롤백이 일어나도 안 깨지는 필살기 — Dual-Client Fighting Netcode Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>ROLLBACK SUPER</h1>
+      <span id="status-badge" class="status-badge">1P vs CPU</span>
+    </div>
+    <div class="toolbar">
+      <button id="mode-demo" type="button">CPU 데모 (?demo=1)</button>
+      <button id="mode-pvc" type="button">1P vs CPU</button>
+      <button id="mode-pvp" type="button">2P 로컬</button>
+      <button id="mode-verify" type="button">검증 1만f (?verify=1)</button>
+      <button id="btn-debug" type="button">디버그 (` / F3)</button>
+      <button id="btn-hitbox" type="button">히트박스 (H)</button>
+      <button id="btn-mute" type="button" class="active">소리 켜짐</button>
+      <button id="btn-reset" type="button">리셋</button>
+    </div>
+  </header>
+
+  <section class="netbar" aria-label="가짜 네트워크 제어">
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>편도 지연 (Latency)</span>
+        <b id="val-latency">60ms</b>
+      </div>
+      <input id="slider-latency" type="range" min="0" max="200" step="1" value="60" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>지터 (Jitter)</span>
+        <b id="val-jitter">±15ms</b>
+      </div>
+      <input id="slider-jitter" type="range" min="0" max="80" step="1" value="15" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>패킷 손실 (Packet Loss)</span>
+        <b id="val-loss">2%</b>
+      </div>
+      <input id="slider-loss" type="range" min="0" max="15" step="0.5" value="2" />
+    </div>
+    <div id="net-telemetry" class="net-telemetry">전송 0 · 손실 0 (0.0%)</div>
+  </section>
+
+  <section id="verify-panel" class="verify-panel hidden" aria-live="polite">
+    <div class="verify-header">
+      <h2>결정론 &amp; 롤백 연출 무결성 검증 (10,000 프레임)</h2>
+      <button id="btn-close-verify" type="button">대전 화면으로</button>
+    </div>
+    <div class="progress-wrap">
+      <div id="verify-progress-bar" class="progress-bar"></div>
+    </div>
+    <div id="verify-progress-text" class="verify-meta">대기 중...</div>
+    <table>
+      <thead>
+        <tr>
+          <th>검사 항목</th>
+          <th>결과</th>
+          <th>측정값</th>
+          <th>기대값</th>
+        </tr>
+      </thead>
+      <tbody id="verify-table-body"></tbody>
+    </table>
+    <div id="verify-summary" class="verify-summary"></div>
+  </section>
+
+  <main class="arena-grid">
+    <article class="client-card">
+      <div class="client-header p1">
+        <span id="p1-chip">P1 CLIENT · KAZE</span>
+        <span class="sub">질풍 러시다운 (HP 900 · 고속/승룡/돌진)</span>
+      </div>
+      <canvas id="canvas-p1" width="960" height="540"></canvas>
+    </article>
+
+    <article class="client-card">
+      <div class="client-header p2">
+        <span id="p2-chip">P2 CLIENT · KRAIG</span>
+        <span class="sub">중갑 그래플러 (HP 1150 · 아머/지열파/커맨드잡기)</span>
+      </div>
+      <canvas id="canvas-p2" width="960" height="540"></canvas>
+    </article>
+  </main>
+
+  <section class="controls-bar">
+    <div>
+      <b class="c-p1">P1 (KAZE):</b>
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동/점프/앉기 ·
+      <kbd>J</kbd>/<kbd>K</kbd>/<kbd>L</kbd> 약/중/강 ·
+      <kbd>I</kbd> 잡기(<kbd>J+K</kbd>) ·
+      <kbd>U</kbd> 초필살기(또는 236236+공격)
+    </div>
+    <div>
+      <b class="c-p2">P2 (KRAIG):</b>
+      <kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd> ·
+      <kbd>Z</kbd>/<kbd>X</kbd>/<kbd>C</kbd> 약/중/강 ·
+      <kbd>V</kbd> 잡기 ·
+      <kbd>B</kbd> 초필살기 ·
+      <b>필살기:</b> 236 / 623 / 214(41236) + 공격
+    </div>
+  </section>
+
+  <section id="debug-drawer" class="debug-drawer hidden">
+    <div class="debug-top">
+      <div id="sync-status"></div>
+      <div id="stat-counters" class="stat-counters"></div>
+    </div>
+
+    <div class="debug-grid">
+      <div class="debug-card">
+        <h3>
+          <span>롤백 깊이 그래프 (P1 파랑 / P2 주황 · 최대 상한 8f)</span>
+        </h3>
+        <canvas id="rollback-graph" width="520" height="112"></canvas>
+        <div id="super-sync-info" class="super-sync"></div>
+
+        <h3 style="margin-top: 12px;">현재 동작 프레임 데이터</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>캐릭터</th>
+              <th>동작</th>
+              <th>상태</th>
+              <th>프레임</th>
+              <th>발생/지속/경직</th>
+              <th>히트/가드</th>
+              <th>콤보/보정</th>
+            </tr>
+          </thead>
+          <tbody id="frame-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="debug-card">
+        <h3>
+          <span>이펙트 · 소리 이벤트 로그 (예측 / 확정 / 취소)</span>
+        </h3>
+        <div class="log-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>F</th>
+                <th>CL</th>
+                <th>상태</th>
+                <th>구분</th>
+                <th>이벤트</th>
+              </tr>
+            </thead>
+            <tbody id="event-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="src/constants.js"></script>
+  <script src="src/fighters.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/sim.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/network.js"></script>
+  <script src="src/rollback.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/presentation.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/verify.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
