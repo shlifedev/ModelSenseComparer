@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="assets/icon.svg">
-<title>코딩 에이전트 극한 과제 30</title>
+<title>30 Extreme Coding Tasks</title>
 <!-- 이 파일은 틀이에요. evaluation/gallery.mjs가 데이터를 채워서 저장소 맨 위 index.html로 써요 -->
 <style>
 /* 유니티 다크 에디터 색이에요. 왼쪽은 하이어라키처럼 접고 펴는 트리, 오른쪽은 고른 문제 */
@@ -45,7 +45,7 @@ button,input{font:inherit;color:inherit}
 #app{min-width:0;overflow:auto;container:view/size}
 .bar{position:sticky;top:0;z-index:3;height:38px;display:flex;align-items:center;gap:5px;padding:0 10px;background:var(--win)}
 .bar h1{flex:1;min-width:0;padding:0 4px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .no{font-weight:400}.bar .seg{margin-right:4px}
+.bar .no{font-weight:400}.lang{margin-left:4px}.bar .seg{margin-right:4px}
 /* 모델 탭은 화면 바로 위에 붙어요. 자리가 모자라면 장면 고르기가 탭 위로 올라가요 */
 .tool{display:flex;flex-wrap:wrap-reverse;align-items:flex-end;gap:0 10px;padding:0 8px;min-height:34px}
 .tabs{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs button{height:32px;padding:0 15px;border:0;border-top:2px solid transparent;border-radius:4px 4px 0 0;background:none;color:var(--dim);cursor:pointer;white-space:nowrap}.tabs button:hover{color:#fff;background:#2b2b2b}
@@ -74,7 +74,7 @@ button,input{font:inherit;color:inherit}
 .facts{display:grid;grid-template-columns:max-content repeat(var(--n),minmax(0,1fr))}.facts>*{padding:6px 20px 6px 0;border-bottom:1px solid var(--hair);color:var(--item);min-width:0}.facts>.k{color:var(--dim);padding-right:28px}.facts>.h{color:var(--dim);font-weight:600}.facts>.cur{color:#ececec}.facts>.bad,.facts .bad{color:var(--hot)}
 .links{display:flex;flex-wrap:wrap;gap:0 12px}
 @container view (min-width:621px){.playing{grid-template-columns:minmax(0,1fr) clamp(160px,19%,320px);grid-template-rows:var(--rows);align-items:start}.playing .panel{grid-column:2}.playing .on{grid-column:1;grid-row:1/span var(--n)}}
-@container view (max-width:620px){.cols{gap:4px}.facts{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.facts>.k{grid-column:1/-1;border:0;padding-bottom:0}.facts>*{padding-right:10px}.live:not(.playing) .who{flex-wrap:wrap;gap:0 8px}.live .grid-only{display:none}.playing{grid-template-columns:repeat(2,minmax(0,1fr))}.playing .on{grid-column:1/-1;order:-1}}
+@container view (max-width:620px){.bar:has(.seg){height:auto;flex-wrap:wrap;padding-block:6px 4px}.bar:has(.seg) h1{order:1;flex:1 0 100%}.bar .seg+[aria-label]:not(.seg){margin-left:auto}.cols{gap:4px}.facts{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.facts>.k{grid-column:1/-1;border:0;padding-bottom:0}.facts>*{padding-right:10px}.live:not(.playing) .who{flex-wrap:wrap;gap:0 8px}.live .grid-only{display:none}.playing{grid-template-columns:repeat(2,minmax(0,1fr))}.playing .on{grid-column:1/-1;order:-1}}
 
 /* 전체 보기: 행은 문제, 열은 모델 */
 .row{display:grid;grid-template-columns:minmax(120px,180px) repeat(var(--n),minmax(0,1fr));gap:0 9px;padding:5px 14px}
@@ -113,12 +113,12 @@ button,input{font:inherit;color:inherit}
   <symbol id="g-again" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.600-3.700M13 2v3h-3"/></symbol>
   <symbol id="g-out" viewBox="0 0 16 16"><path d="M9.500 2.500h4v4M13.500 2.500 7.500 8.500M6.500 3.500h-4v10h10v-4"/></symbol>
 </svg>
-<aside id="side" aria-label="문제 목록">
+<aside id="side">
   <div class="name"><span></span><button class="btn" id="all"></button></div>
-  <div class="find"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-find"/></svg><input id="find" type="search" title="문제 찾기" aria-label="문제 찾기" autocomplete="off" spellcheck="false"></div>
-  <div id="tree" role="tree" aria-label="분류별 문제"></div>
+  <div class="find"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-find"/></svg><input id="find" type="search" autocomplete="off" spellcheck="false"></div>
+  <div id="tree" role="tree"></div>
 </aside>
-<div id="split" role="separator" aria-orientation="vertical" aria-label="목록 너비" tabindex="0"></div>
+<div id="split" role="separator" aria-orientation="vertical" tabindex="0"></div>
 <main id="app"></main>
 <div id="scrim"></div>
 <script>
@@ -131,9 +131,13 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const shot = (m, p, k) => `results/${m}/_check/${p.id}-${k}.jpg`;
 // GitHub Pages에는 폴더 목록과 마크다운 보기가 없어서 저장소로 연결해요
 const SRC = location.hostname.endsWith(".github.io") ? `https://github.com/${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}/blob/main/` : "";
-const byId = Object.fromEntries(problems.map((p) => [p.id, p])), TITLE = `코딩 에이전트 극한 과제 ${problems.length}`;
+const byId = Object.fromEntries(problems.map((p) => [p.id, p]));
 const MODES = ["solo", "flip", "side", "live"]; // 하나씩 실행, 하나씩 캡처, 나란히 캡처, 나란히 실행
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(`arena-${k}`)) : localStorage.setItem(`arena-${k}`, JSON.stringify(v)); } catch { return null; } };
+// 기본은 영어예요. 데이터의 글자는 [영어, 한국어] 짝이고 L이 골라요. 화면 문구는 t(영어, 한국어)로 적어요
+let lang = store("lang") === "ko" ? "ko" : "en";
+const t = (en, ko) => (lang === "ko" ? ko : en), L = (x) => (Array.isArray(x) ? t(...x) : x), TITLE = () => t(`${problems.length} Extreme Coding Tasks`, `코딩 에이전트 극한 과제 ${problems.length}`);
+const STATUS = { done: ["Done", "완료"], failed: ["Run cut off", "실행 중단"], interrupted: ["Stopped midway", "만드는 중에 멈춤"], none: ["Not run", "안 돌림"] };
 let mode = "solo", who = models[0].id, at = null, listY = 0, drawn = null, sizes = null;
 // who: 마지막으로 고른 모델. 다른 문제로 가도 이어져요. at: 지금 문제에서 크게 떠 있는 모델
 let view = null, want = null; // view: 지금 열린 문제에서 모델 하나를 크게. want: 다음에 열 문제에서 바로 크게 볼 모델
@@ -143,31 +147,31 @@ const unfolded = new Set(); // 열 때마다 전부 닫힌 상태로 시작해�
 let keep = false; // "모두 펼치기"를 눌렀으면 문제를 옮겨도 분류는 접지 않아요
 const COLOR = { "01-game": "#74b874", "02-cinematic": "#dc7c6c", "03-game-direction": "#b592e4", "04-ui": "#62aae2", "05-product": "#dd9f58", "06-graphics": "#50c1b6", "07-hard-coding": "#dc7dac", play: "#8fc77a", stop: "#b8736b", list: "#9fb2c6" };
 let cur = { id: null, m: null }, last = null, soon = 0;
-const SHORT = { "만드는 중에 멈춤": "멈춤", "실행 중단": "중단" };
+const SHORT = { interrupted: ["stopped", "멈춤"], failed: ["cut off", "중단"] };
 
 function tree() {
   const q = find.value.trim().toLowerCase(), had = treeEl.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   const sel = cur.m && unfolded.has(cur.id) ? `${cur.id}/${cur.m}` : cur.id;
   const row = (tag, k, level, cls, text, o = {}) => `<${tag} class="it ${cls}" role="treeitem" data-k="${k}" aria-level="${level}" aria-selected="${k === sel}" tabindex="-1"${o.open === undefined ? "" : ` aria-expanded="${o.open}"`}${o.href ? ` href="#${o.href}"` : ""}${o.tip ? ` title="${esc(o.tip)}"` : ""}><i class="fold"></i><svg class="i" style="--c:${COLOR[o.color ?? o.icon]}" aria-hidden="true"><use href="#i-${o.icon}"/></svg><span>${text}</span>${o.tail ? `<em>${esc(o.tail)}</em>` : ""}</${tag}>`;
   const html = Object.entries(category).map(([c, label]) => {
-    const inside = problems.filter((p) => p.cat === c && `${p.id} ${p.title} ${label} ${ran(p).map((m) => m.label).join(" ")}`.toLowerCase().includes(q)), open = q ? true : unfolded.has(c);
+    const inside = problems.filter((p) => p.cat === c && `${p.id} ${p.title.join(" ")} ${label.join(" ")} ${ran(p).map((m) => m.label).join(" ")}`.toLowerCase().includes(q)), open = q ? true : unfolded.has(c);
     if (!inside.length) return "";
-    return row("div", c, 1, `l1${byId[cur.id]?.cat === c ? " now" : ""}`, esc(label), { open, icon: "folder", color: c, tail: inside.length }) + (open ? inside.map((p) => {
+    return row("div", c, 1, `l1${byId[cur.id]?.cat === c ? " now" : ""}`, esc(L(label)), { open, icon: "folder", color: c, tail: inside.length }) + (open ? inside.map((p) => {
       const on = unfolded.has(p.id);
-      return row("a", p.id, 2, `l2${models.some((m) => p.runs[m.id].entry) ? "" : " off"}${p.id === cur.id ? " here" : ""}`, `<span class="no">${p.id}</span>${esc(p.title)}`, { open: on, icon: c, href: p.id, tip: p.title }) + (on ? ran(p).map((m) => {
+      return row("a", p.id, 2, `l2${models.some((m) => p.runs[m.id].entry) ? "" : " off"}${p.id === cur.id ? " here" : ""}`, `<span class="no">${p.id}</span>${esc(L(p.title))}`, { open: on, icon: c, href: p.id, tip: L(p.title) }) + (on ? ran(p).map((m) => {
         const r = p.runs[m.id];
-        return row("a", `${p.id}/${m.id}`, 3, `l3${r.entry ? "" : " off"}`, esc(m.label), { icon: r.entry ? "play" : "stop", href: `${p.id}//solo/${m.id}`, tail: r.status !== "완료" ? SHORT[r.status] ?? r.status : r.entry ? "" : "화면 없음" });
+        return row("a", `${p.id}/${m.id}`, 3, `l3${r.entry ? "" : " off"}`, esc(m.label), { icon: r.entry ? "play" : "stop", href: `${p.id}//solo/${m.id}`, tail: r.status !== "done" ? L(SHORT[r.status]) : r.entry ? "" : t("no screen", "화면 없음") });
       }).join("") : "");
     }).join("") : "");
   }).join("");
   const at = (k) => k && treeEl.querySelector(`[data-k="${k}"]`), held = had ?? sel, y = treeEl.scrollTop, before = at(held)?.offsetTop;
-  treeEl.innerHTML = (q ? "" : row("a", "list", 1, "top", "전체 보기", { icon: "list", href: "list" })) + (html || '<p class="empty dim">맞는 문제가 없어요.</p>');
+  treeEl.innerHTML = (q ? "" : row("a", "list", 1, "top", t("Overview", "전체 보기"), { icon: "list", href: "list" })) + (html || `<p class="empty dim">${t("No matching tasks.", "맞는 문제가 없어요.")}</p>`);
   treeEl.scrollTop = y + (before === undefined || !at(held) ? 0 : at(held).offsetTop - before); // 위쪽이 접혀도 누른 줄은 제자리에 있게 해요
   const stop = at(had) ?? at(sel) ?? treeEl.querySelector(".it");
   if (stop) stop.tabIndex = 0; if (at(had)) at(had).focus({ preventScroll: true });
-  $("all").textContent = Object.keys(category).every((c) => unfolded.has(c)) ? "모두 접기" : "모두 펼치기";
+  $("all").textContent = Object.keys(category).every((c) => unfolded.has(c)) ? t("Collapse all", "모두 접기") : t("Expand all", "모두 펼치기");
 }
-const show = (r) => { if (!r) return; const t = r.offsetTop, h = treeEl.clientHeight; if (t < treeEl.scrollTop) treeEl.scrollTop = t; else if (t + r.offsetHeight > treeEl.scrollTop + h) treeEl.scrollTop = t + r.offsetHeight - h; };
+const show = (r) => { if (!r) return; const y = r.offsetTop, h = treeEl.clientHeight; if (y < treeEl.scrollTop) treeEl.scrollTop = y; else if (y + r.offsetHeight > treeEl.scrollTop + h) treeEl.scrollTop = y + r.offsetHeight - h; };
 function mark(id, m = null) {
   if (cur.id && id !== cur.id && byId[id]) unfolded.add(byId[id].cat); // 처음 열 때는 닫아 두고, 옮겨 다닐 때만 그 분류를 펼쳐요
   cur = { id, m }; tree(); if (unfolded.has(id)) show(treeEl.querySelector(`[data-k="${id}/${ran(byId[id]).at(-1).id}"]`)); show(treeEl.querySelector("[aria-selected=true]"));
@@ -231,29 +235,51 @@ app.addEventListener("click", (e) => {
   if (narrow.matches) { body.classList.add("drawer"); treeEl.querySelector("[tabindex='0']")?.focus({ preventScroll: true }); } else store("noside", body.classList.toggle("noside"));
 });
 $("scrim").onclick = () => body.classList.remove("drawer");
-document.querySelector(".name span").textContent = TITLE;
+
+/* ---------- 언어 ---------- */
+let paint = null; // 지금 오른쪽 뷰의 HTML을 다시 만드는 함수
+const names = () => { // 왼쪽 목록처럼 한 번만 만드는 곳의 이름표
+  document.documentElement.lang = lang; document.querySelector(".name span").textContent = TITLE();
+  for (const [e, s] of [[$("side"), t("Tasks", "문제 목록")], [treeEl, t("Tasks by category", "분류별 문제")], [split, t("List width", "목록 너비")], [find, find.title = t("Find a task", "문제 찾기")]]) e.setAttribute("aria-label", s);
+};
+const retitle = () => { const p = byId[cur.id]; document.title = p ? `${p.id} ${L(p.title)}` : TITLE(); };
+// 새로 그리면 돌던 결과물이 처음부터 다시 열려서, 같은 모양의 HTML을 만들어 글자만 옮겨요
+const relabel = (a, b) => {
+  for (const k of ["title", "aria-label", "alt", "lang"]) if (b.hasAttribute?.(k)) a.setAttribute(k, b.getAttribute(k));
+  const x = [...a.childNodes], y = [...b.childNodes]; if (x.length !== y.length) return;
+  x.forEach((n, i) => { if (n.nodeType === 3) n.data = y[i].data; else relabel(n, y[i]); });
+};
+app.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-lang]")) return;
+  store("lang", lang = lang === "ko" ? "en" : "ko");
+  const fresh = document.createElement("template"); fresh.innerHTML = paint(); relabel(app, fresh.content);
+  app.querySelectorAll(".cover").forEach((x) => { const m = models.find((y) => y.id === x.dataset.play); x.outerHTML = cover(m); }); // 크게 보기의 덮개는 나중에 붙어서 따로 바꿔요
+  names(); tree(); retitle();
+});
+names();
 
 /* ---------- 오른쪽 뷰 ---------- */
 const g = (n) => `<svg class="g" viewBox="0 0 16 16" aria-hidden="true"><use href="#g-${n}"/></svg>`;
 const ib = (attrs, icon, label, cls = "") => `<button class="ib ${cls}" ${attrs} title="${label}" aria-label="${label}">${g(icon)}</button>`;
-const bar = (title, rest = "") => `<div class="bar">${ib("data-side", "side", "목록 여닫기")}<h1>${title}</h1>${rest}</div>`;
-const missing = (p, r) => (r.score && r.score !== "멈춤" ? `<b>${esc(r.score.replace(/ \(.*/, ""))}</b>` : "") + `<span>${r.status === "완료" ? "화면 없는 결과" : esc(r.status)}</span>`;
+const bar = (title, rest = "") => `<div class="bar">${ib("data-side", "side", t("Toggle list", "목록 여닫기"))}<h1>${title}</h1>${rest}<button class="btn lang" data-lang lang="${t("ko", "en")}" title="${t("한국어로 보기", "View in English")}">${t("한국어", "English")}</button></div>`;
+const cover = (x) => `<button class="cover" data-play="${x.id}" aria-label="${esc(t(`Try ${x.label}`, `${x.label} 직접 해보기`))}"><span>${t("Try it", "직접 해보기")}</span></button>`;
+const missing = (p, r) => (r.score && r.score[1] !== "멈춤" ? `<b>${esc(L(r.score).replace(/ \(.*/, ""))}</b>` : "") + `<span>${r.status === "done" ? t("No screen to show", "화면 없는 결과") : esc(L(STATUS[r.status]))}</span>`;
 
 function list() {
   columns(models.length);
   const row = (h, f) => `<div class="row sum"><span>${h}</span>${models.map((m) => `<span>${f(m)}</span>`).join("")}</div>`;
-  const meta = (r) => [r.status !== "완료" && `<span class="bad">${esc(r.status)}</span>`, r.score && r.shots.length && `채점 ${esc(r.score)}`, r.verify && `<span${r.verifyBad ? ' class="bad"' : ""}>검증 ${r.verify}</span>`, r.fps && `<span${r.fps < 50 ? ' class="bad"' : ""}>${r.fps}fps</span>`].filter(Boolean).join(" · ");
-  app.innerHTML = `${bar("전체 보기")}
-  <div class="row head"><span>모델</span>${models.map((m) => `<span>${esc(m.label)}</span>`).join("")}</div>
-  ${row("끝까지 마친 문제", (m) => `${m.done} / ${m.planned}`)}${row("추론 강도", (m) => esc(m.effort))}${row("한 문제에 걸린 시간", (m) => `${m.minutes}분`)}${row("한 문제에 쓴 출력 토큰", (m) => `${m.tokens}K`)}
-  ${Object.entries(category).map(([c, l]) => `<h2 class="cat">${esc(l)}</h2>${problems.filter((p) => p.cat === c).map((p) => {
-    const label = p.moments.find((x) => x.key === p.hero)?.label;
-    return `<a class="row item${p.portrait ? " tall" : ""}" href="#${p.id}"><div><h3><span class="no">${p.id}</span>${esc(p.title)}</h3>${label ? `<p class="meta">${esc(label)}</p>` : ""}</div>${models.map((m) => { const r = p.runs[m.id];
-      return !r.ran ? '<div class="dim">안 돌림</div>' : `<div>${r.shots.includes(p.hero) ? `<img class="thumb" loading="lazy" src="${shot(m.id, p, p.hero)}" alt="${esc(m.label)} ${esc(p.title)}">` : `<div class="thumb none">${missing(p, r)}</div>`}<p class="meta">${r.shots.includes(p.hero) ? meta(r) : ""}</p></div>`; }).join("")}</a>`; }).join("")}`).join("")}<div style="height:40px"></div>`;
-  app.scrollTop = listY; mark("list");
+  const meta = (r) => [r.status !== "done" && `<span class="bad">${esc(L(STATUS[r.status]))}</span>`, r.score && r.shots.length && `${t("score", "채점")} ${esc(L(r.score))}`, r.verify && `<span${r.verifyBad ? ' class="bad"' : ""}>${t("checks", "검증")} ${L(r.verify)}</span>`, r.fps && `<span${r.fps < 50 ? ' class="bad"' : ""}>${r.fps}fps</span>`].filter(Boolean).join(" · ");
+  paint = () => `${bar(t("Overview", "전체 보기"))}
+  <div class="row head"><span>${t("Model", "모델")}</span>${models.map((m) => `<span>${esc(m.label)}</span>`).join("")}</div>
+  ${row(t("Tasks finished", "끝까지 마친 문제"), (m) => `${m.done} / ${m.planned}`)}${row(t("Reasoning effort", "추론 강도"), (m) => esc(m.effort))}${row(t("Avg. time per task", "한 문제에 걸린 시간"), (m) => t(`${m.minutes} min`, `${m.minutes}분`))}${row(t("Avg. output tokens per task", "한 문제에 쓴 출력 토큰"), (m) => `${m.tokens}K`)}
+  ${Object.entries(category).map(([c, l]) => `<h2 class="cat">${esc(L(l))}</h2>${problems.filter((p) => p.cat === c).map((p) => {
+    const label = L(p.moments.find((x) => x.key === p.hero)?.label);
+    return `<a class="row item${p.portrait ? " tall" : ""}" href="#${p.id}"><div><h3><span class="no">${p.id}</span>${esc(L(p.title))}</h3>${label ? `<p class="meta">${esc(label)}</p>` : ""}</div>${models.map((m) => { const r = p.runs[m.id];
+      return !r.ran ? `<div class="dim">${L(STATUS.none)}</div>` : `<div>${r.shots.includes(p.hero) ? `<img class="thumb" loading="lazy" src="${shot(m.id, p, p.hero)}" alt="${esc(m.label)} ${esc(L(p.title))}">` : `<div class="thumb none">${missing(p, r)}</div>`}<p class="meta">${r.shots.includes(p.hero) ? meta(r) : ""}</p></div>`; }).join("")}</a>`; }).join("")}`).join("")}<div style="height:40px"></div>`;
+  app.innerHTML = paint(); app.scrollTop = listY; mark("list");
 }
 
-const DEMO = "?demo=1", kindLabel = (x) => (x.q === "" ? "처음부터" : x.q === DEMO ? "데모" : x.label);
+const DEMO = "?demo=1", kindLabel = (x) => (x.q === "" ? t("From start", "처음부터") : x.q === DEMO ? t("Demo", "데모") : L(x.label));
 function detail(p, key, big = null) {
   const models = ran(p); columns(models.length); // 이 문제를 돌린 모델만 보여줘요
   const i = problems.indexOf(p), prev = problems[i - 1], next = problems[i + 1], hasShots = p.moments.length > 0;
@@ -266,50 +292,53 @@ function detail(p, key, big = null) {
   const tabs = runs ? p.moments.filter((x, j, a) => a.findIndex((y) => y.q === x.q) === j) : p.moments;
   const one = solo || now === "flip";
   const seg = (attr, items, name) => `<div class="seg" role="group" aria-label="${name}">${items.map(([k, html, on, tip]) => `<button data-${attr}="${k}" aria-pressed="${on}"${tip ? ` title="${tip}" aria-label="${tip}"` : ""}>${html}</button>`).join("")}</div>`;
-  const run = (r) => (r.entry ? `<a class="ib" href="${r.entry}${runs && m.q === DEMO ? "" : m.q}" target="_blank" rel="noopener" title="새 탭에서 열기" aria-label="새 탭에서 열기">${g("out")}</a>` : "");
+  const run = (r) => (r.entry ? `<a class="ib" href="${r.entry}${runs && m.q === DEMO ? "" : m.q}" target="_blank" rel="noopener" title="${t("Open in new tab", "새 탭에서 열기")}" aria-label="${t("Open in new tab", "새 탭에서 열기")}">${g("out")}</a>` : "");
 
-  const frame = (x, q) => `<iframe title="${esc(x.label)}" data-m="${x.id}" data-q="${q}" src="${p.runs[x.id].entry}${q}" allow="autoplay; fullscreen; gamepad"></iframe><button class="cover" data-play="${x.id}" aria-label="${esc(x.label)} 직접 해보기"><span>직접 해보기</span></button>`;
-  const acts = () => { const r = p.runs[at ?? who]; return !r.entry ? "" : solo ? `<button class="go idle-only" data-play="${at}">${g("go")}직접 해보기</button>${ib(`data-again="${at}"`, "again", "다시 시작")}${run(r)}` : run(r); };
-  const modes = hasShots ? seg("mode", [[one ? "solo" : "live", "실행", runs], [one ? "flip" : "side", "캡처", !runs]], "보기") + seg("mode", [[runs ? "solo" : "flip", g("one"), one, "하나씩 보기"], [runs ? "live" : "side", g("cols"), !one, "나란히 보기"]], "배치") : "";
-  const picks = one ? `<div class="tabs" role="group" aria-label="모델">${models.map((x, j) => `<button data-who="${x.id}" aria-pressed="${x.id === (at ?? who)}" title="${j + 1} 키">${esc(x.label)}</button>`).join("")}</div>` : "";
-  const scenes = tabs.length > 1 ? seg("key", tabs.map((x) => [x.key, esc(runs ? kindLabel(x) : x.label), runs ? x.q === m.q : x.key === m.key]), "장면") : "";
+  const frame = (x, q) => `<iframe title="${esc(x.label)}" data-m="${x.id}" data-q="${q}" src="${p.runs[x.id].entry}${q}" allow="autoplay; fullscreen; gamepad"></iframe>${cover(x)}`;
+  const acts = () => { const r = p.runs[at ?? who]; return !r.entry ? "" : solo ? `<button class="go idle-only" data-play="${at}">${g("go")}${t("Try it", "직접 해보기")}</button>${ib(`data-again="${at}"`, "again", t("Restart", "다시 시작"))}${run(r)}` : run(r); };
+  paint = () => {
+    const modes = hasShots ? seg("mode", [[one ? "solo" : "live", t("Live", "실행"), runs], [one ? "flip" : "side", t("Captures", "캡처"), !runs]], t("View", "보기")) + seg("mode", [[runs ? "solo" : "flip", g("one"), one, t("One at a time", "하나씩 보기")], [runs ? "live" : "side", g("cols"), !one, t("Side by side", "나란히 보기")]], t("Layout", "배치")) : "";
+    const picks = one ? `<div class="tabs" role="group" aria-label="${t("Model", "모델")}">${models.map((x, j) => `<button data-who="${x.id}" aria-pressed="${x.id === (at ?? who)}" title="${t(`Key ${j + 1}`, `${j + 1} 키`)}">${esc(x.label)}</button>`).join("")}</div>` : "";
+    const scenes = tabs.length > 1 ? seg("key", tabs.map((x) => [x.key, esc(runs ? kindLabel(x) : L(x.label)), runs ? x.q === m.q : x.key === m.key]), t("Scene", "장면")) : "";
 
-  let stage;
-  if (solo) { // 결과물은 처음 고를 때 띄워요. 안 고른 모델까지 미리 돌리지 않아요
-    stage = `<div class="deck">${models.map((x) => `<div class="pic${p.runs[x.id].entry ? "" : " none"}" data-m="${x.id}">${p.runs[x.id].entry ? "" : missing(p, p.runs[x.id])}</div>`).join("")}</div>`;
-  } else if (now === "flip") {
-    const r = p.runs[who];
-    stage = `<div class="flip"><button class="pic${r.shots.includes(m.key) ? "" : " none"}" data-next aria-label="다음 모델 보기">${models.map((x) => (p.runs[x.id].shots.includes(m.key) ? `<img class="${x.id === who ? "on" : ""}" src="${shot(x.id, p, m.key)}" alt="${esc(x.label)} ${esc(m.label)}">` : "")).join("")}${r.shots.includes(m.key) ? "" : missing(p, r)}</button></div>`;
-  } else {
-    stage = `<div class="cols${now === "live" ? " live" : ""}">${models.map((x) => { const r = p.runs[x.id], q = big === x.id && m.q === DEMO ? "" : m.q;
-      const pic = now === "live" ? (r.entry ? `<div class="pic">${frame(x, q)}</div>` : `<div class="pic none">${missing(p, r)}</div>`)
-        : r.shots.includes(m.key) ? `<button class="pic" data-zoom="${x.id}" aria-label="${esc(x.label)} 크게 보기"><img src="${shot(x.id, p, m.key)}" alt="${esc(x.label)} ${esc(m.label)}"></button>` : `<div class="pic none">${missing(p, r)}</div>`;
-      const act = now === "live" && r.entry ? ib(`data-play="${x.id}"`, "go", "직접 해보기", "grid-only") + ib(`data-again="${x.id}"`, "again", "다시 시작", "playing-only") + ib('data-play=""', "cols", "나란히 보기", "playing-only") : "";
-      return `<div class="panel" data-m="${x.id}"><div class="who">${esc(x.label)}<span class="act">${act}${run(r)}</span></div>${pic}</div>`; }).join("")}</div>`;
-  }
+    let stage;
+    if (solo) { // 결과물은 처음 고를 때 띄워요. 안 고른 모델까지 미리 돌리지 않아요
+      stage = `<div class="deck">${models.map((x) => `<div class="pic${p.runs[x.id].entry ? "" : " none"}" data-m="${x.id}">${p.runs[x.id].entry ? "" : missing(p, p.runs[x.id])}</div>`).join("")}</div>`;
+    } else if (now === "flip") {
+      const r = p.runs[who];
+      stage = `<div class="flip"><button class="pic${r.shots.includes(m.key) ? "" : " none"}" data-next aria-label="${t("Next model", "다음 모델 보기")}">${models.map((x) => (p.runs[x.id].shots.includes(m.key) ? `<img class="${x.id === who ? "on" : ""}" src="${shot(x.id, p, m.key)}" alt="${esc(x.label)} ${esc(L(m.label))}">` : "")).join("")}${r.shots.includes(m.key) ? "" : missing(p, r)}</button></div>`;
+    } else {
+      stage = `<div class="cols${now === "live" ? " live" : ""}">${models.map((x) => { const r = p.runs[x.id], q = big === x.id && m.q === DEMO ? "" : m.q;
+        const pic = now === "live" ? (r.entry ? `<div class="pic">${frame(x, q)}</div>` : `<div class="pic none">${missing(p, r)}</div>`)
+          : r.shots.includes(m.key) ? `<button class="pic" data-zoom="${x.id}" aria-label="${esc(t(`Enlarge ${x.label}`, `${x.label} 크게 보기`))}"><img src="${shot(x.id, p, m.key)}" alt="${esc(x.label)} ${esc(L(m.label))}"></button>` : `<div class="pic none">${missing(p, r)}</div>`;
+        const act = now === "live" && r.entry ? ib(`data-play="${x.id}"`, "go", t("Try it", "직접 해보기"), "grid-only") + ib(`data-again="${x.id}"`, "again", t("Restart", "다시 시작"), "playing-only") + ib('data-play=""', "cols", t("Side by side", "나란히 보기"), "playing-only") : "";
+        return `<div class="panel" data-m="${x.id}"><div class="who">${esc(x.label)}<span class="act">${act}${run(r)}</span></div>${pic}</div>`; }).join("")}</div>`;
+    }
 
-  const R = (x) => p.runs[x.id], any = (f) => models.some((x) => f(R(x))), row = (name, f) => `<span class="k">${name}</span>${models.map((x) => `<span data-col="${x.id}">${f(R(x)) || "–"}</span>`).join("")}`;
-  const warn = (t, bad) => (bad ? `<span class="bad">${esc(t)}</span>` : esc(t));
-  const facts = [
-    `<span class="k h"></span>${models.map((x) => `<span class="h" data-col="${x.id}">${esc(x.label)}</span>`).join("")}`,
-    any((r) => r.status !== "완료") && row("상태", (r) => warn(r.status, r.status !== "완료")),
-    p.scoreOf && row("직접 채점", (r) => r.score && esc(r.score)),
-    any((r) => r.verify) && row("자체 검증", (r) => r.verify && (p.verifyUrl && r.entry ? `<a href="${r.entry}?verify=1" target="_blank" rel="noopener">${warn(r.verify, r.verifyBad)}</a>` : warn(r.verify, r.verifyBad))),
-    any((r) => r.fps) && row("프레임", (r) => r.fps && warn(`${r.fps}fps`, r.fps < 50)),
-    any((r) => r.errors) && row("콘솔 에러", (r) => (r.dir ? warn(r.errors ? `${r.errors}개` : "0개", r.errors) : null)),
-    `<span class="k">추론 강도</span>${models.map((x) => `<span data-col="${x.id}">${esc(x.effort)}</span>`).join("")}`,
-    row("시간", (r) => r.minutes && `${r.minutes}분 · 출력 ${r.tokens}K 토큰`),
-    any((r) => r.note) && row("메모", (r) => (r.note ? warn(r.note, r.warn) : "")),
-    row("파일", (r) => r.dir && `<span class="links">${r.docs.map((d) => `<a href="${SRC}${r.dir}/${d}" target="_blank" rel="noopener">${d}</a>`).join("")}<a href="${SRC}${r.dir}/" target="_blank" rel="noopener">폴더</a></span>`),
-  ].filter(Boolean).join("");
+    const R = (x) => p.runs[x.id], any = (f) => models.some((x) => f(R(x))), row = (name, f) => `<span class="k">${name}</span>${models.map((x) => `<span data-col="${x.id}">${f(R(x)) || "–"}</span>`).join("")}`;
+    const warn = (t, bad) => (bad ? `<span class="bad">${esc(t)}</span>` : esc(t));
+    const facts = [
+      `<span class="k h"></span>${models.map((x) => `<span class="h" data-col="${x.id}">${esc(x.label)}</span>`).join("")}`,
+      any((r) => r.status !== "done") && row(t("Status", "상태"), (r) => warn(L(STATUS[r.status]), r.status !== "done")),
+      p.scoreOf && row(t("Our scoring", "직접 채점"), (r) => r.score && esc(L(r.score))),
+      any((r) => r.verify) && row(t("Self-checks", "자체 검증"), (r) => r.verify && (p.verifyUrl && r.entry ? `<a href="${r.entry}?verify=1" target="_blank" rel="noopener">${warn(L(r.verify), r.verifyBad)}</a>` : warn(L(r.verify), r.verifyBad))),
+      any((r) => r.fps) && row(t("Frame rate", "프레임"), (r) => r.fps && warn(`${r.fps}fps`, r.fps < 50)),
+      any((r) => r.errors) && row(t("Console errors", "콘솔 에러"), (r) => (r.dir ? warn(t(`${r.errors}`, `${r.errors}개`), r.errors) : null)),
+      `<span class="k">${t("Reasoning effort", "추론 강도")}</span>${models.map((x) => `<span data-col="${x.id}">${esc(x.effort)}</span>`).join("")}`,
+      row(t("Time", "시간"), (r) => r.minutes && t(`${r.minutes} min · ${r.tokens}K output tokens`, `${r.minutes}분 · 출력 ${r.tokens}K 토큰`)),
+      any((r) => r.note) && row(t("Notes", "메모"), (r) => (r.note ? warn(L(r.note), r.warn) : "")),
+      row(t("Files", "파일"), (r) => r.dir && `<span class="links">${r.docs.map((d) => `<a href="${SRC}${r.dir}/${d}" target="_blank" rel="noopener">${d}</a>`).join("")}<a href="${SRC}${r.dir}/" target="_blank" rel="noopener">${t("Folder", "폴더")}</a></span>`),
+    ].filter(Boolean).join("");
 
-  const y = drawn === p.id ? app.scrollTop : 0, step = (x, icon, l) => `<a class="ib" ${x ? `href="#${x.id}" title="${l}: ${x.id} ${esc(x.title)}"` : 'aria-disabled="true"'} aria-label="${l}">${g(icon)}</a>`;
-  app.innerHTML = `${bar(`<span class="no">${p.id}</span>${esc(p.title)}`, modes + step(prev, "prev", "이전 문제") + step(next, "next", "다음 문제"))}
-  <div class="view${solo ? " solo" : ""}">
-    <div class="tool">${picks}<div class="opts">${scenes}<span class="opts acts">${one ? acts() : ""}</span></div></div>
-    <div class="stage${p.portrait ? " tall" : ""}${canLive || hasShots ? "" : " bare"}">${stage}</div>
-  </div>
-  <section class="info"><p>${esc(p.lead)} <a href="${SRC}${p.prompt}" target="_blank" rel="noopener">프롬프트 전문</a>${p.scoreOf ? `<br><span class="dim">직접 채점: ${esc(p.scoreOf)}</span>` : ""}</p><div class="facts">${facts}</div></section>`;
+    const step = (x, icon, l) => `<a class="ib" ${x ? `href="#${x.id}" title="${l}: ${x.id} ${esc(L(x.title))}"` : 'aria-disabled="true"'} aria-label="${l}">${g(icon)}</a>`;
+    return `${bar(`<span class="no">${p.id}</span>${esc(L(p.title))}`, modes + step(prev, "prev", t("Previous task", "이전 문제")) + step(next, "next", t("Next task", "다음 문제")))}
+    <div class="view${solo ? " solo" : ""}">
+      <div class="tool">${picks}<div class="opts">${scenes}<span class="opts acts">${one ? acts() : ""}</span></div></div>
+      <div class="stage${p.portrait ? " tall" : ""}${canLive || hasShots ? "" : " bare"}">${stage}</div>
+    </div>
+    <section class="info"><p>${esc(L(p.lead))} <a href="${SRC}${p.prompt}" target="_blank" rel="noopener">${t("Full prompt (in Korean)", "프롬프트 전문")}</a>${p.scoreOf ? `<br><span class="dim">${t("Our scoring", "직접 채점")}: ${esc(L(p.scoreOf))}</span>` : ""}</p><div class="facts">${facts}</div></section>`;
+  };
+  const y = drawn === p.id ? app.scrollTop : 0; app.innerHTML = paint();
   const lit = (id) => app.querySelectorAll("[data-col]").forEach((x) => x.classList.toggle("cur", !id || x.dataset.col === id)), // 보고 있는 모델 칸을 밝게
     center = (on) => { const box = on?.parentElement; if (box) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; }; // 좁아서 잘리면 고른 것이 보이게 옆으로 넘겨요
   lit(one ? at ?? who : null);
@@ -394,7 +423,8 @@ function route() {
   const big = want ?? (p && ran(p).some((x) => x.id === m) ? m : null); want = null;
   if (drawn === null && app.firstChild) listY = app.scrollTop; // 전체 보기로 돌아왔을 때 보던 자리로 가요
   app.onclick = null; onkeydown = null; onblur = null; view = null; sizes?.disconnect();
-  if (p) { only(p); document.title = `${p.id} ${p.title}`; detail(p, key, big); } else { drawn = null; document.title = TITLE; list(); }
+  if (p) { only(p); detail(p, key, big); } else { drawn = null; list(); }
+  retitle();
 }
 history.scrollRestoration = "manual";
 addEventListener("hashchange", route); route();
