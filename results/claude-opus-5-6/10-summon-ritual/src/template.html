@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080b">
+<title>묵비</title>
+<link rel="icon" href="data:,">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<canvas id="gl" aria-label="비석 앞. 종이를 올리고 먹을 두드려 이름을 떠낸다."></canvas>
+<div id="ui">
+  <div class="bar" id="barTitle" hidden>
+    <button class="chip" id="bookBtn">탁본첩</button><button class="chip" id="ruleBtn">소환 확률</button><span class="sp"></span><button class="chip mute" aria-label="소리 끄기"></button>
+  </div>
+  <div class="bar" id="barPlay" hidden>
+    <button class="chip mute" aria-label="소리 끄기"></button><span class="sp"></span><button class="chip" id="speed" aria-label="배속">1배속</button><button class="chip" id="skip">건너뛰기</button>
+  </div>
+  <div id="ticks" hidden></div>
+  <div id="lead" hidden>종이를 끌어 비석에 얹으세요</div>
+  <div id="tray" hidden><button id="one">한 장</button><button id="ten">열 장</button></div>
+  <div id="hint" role="status"></div>
+  <div id="tag" aria-live="polite"></div>
+  <section id="plate"></section>
+  <section class="sheet" id="result" hidden></section>
+  <section class="sheet" id="book" hidden></section>
+  <section class="sheet" id="rules" hidden></section>
+</div>
+<script>/*JS*/</script>
+</body>
+</html>

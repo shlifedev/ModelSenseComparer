@@ -1,0 +1,208 @@
+/* 4. 포스터: 목활자로 찍은 벽보. 글자가 곧 그림이고, 정보는 적게, 움직임은 짧고 세게. */
+:root{--k:#111;--w:#f1ebde;--o:#ff5a26;--rail:6.4rem;--hud-bg:#ff5a26;--hud-fg:#111;--snap:cubic-bezier(.2,0,0,1)}
+html{font-size:clamp(15px,.3vw + 11.7px,20px);background:var(--w);color:var(--k);scroll-padding:6rem 0 3rem}
+body{font-family:"Moru Mono",monospace;line-height:1.5;display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto 1fr auto}
+body::before{content:"";position:fixed;z-index:10;left:0;top:0;bottom:0;width:var(--rail);background:var(--k)}
+:focus-visible{outline:.35rem solid var(--k);outline-offset:-.35rem;box-shadow:inset 0 0 0 .6rem var(--w)}
+.link{text-decoration:underline;text-decoration-thickness:.18em;text-underline-offset:.2em;font-weight:700}
+.link:hover{background:var(--k);color:var(--w)}
+.bar{display:contents}
+.brand,.nav,.themes{position:fixed;left:0;width:var(--rail);z-index:11;color:var(--w)}
+.brand{top:0;height:8.4rem;background:var(--o);color:var(--k);font-family:"Moru Poster",sans-serif;display:grid;place-items:center;align-content:center;line-height:.92}
+.brand-name{font-size:3.6rem;width:1em;word-break:break-all;scale:1.25 1}
+.brand-sub{display:none}
+.nav{top:8.4rem;bottom:13.6rem}
+.nav ul{height:100%;display:flex;flex-direction:column}
+.nav li{flex:5.6 1 0;min-height:0;border-bottom:3px solid #4a4a4a}
+.nav li:nth-child(2){flex-grow:4.7}.nav li:nth-child(3){flex-grow:3}.nav li:nth-child(4){flex-grow:5.4}
+.nav button{white-space:nowrap;width:100%;height:100%;font-family:"Moru Poster",sans-serif;font-size:clamp(.94rem,2.75vh,1.75rem);writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;gap:.4rem;letter-spacing:-.04em;line-height:1}
+.nav .nav-n{writing-mode:horizontal-tb;font-family:"Moru Mono",monospace;font-weight:700;font-size:1rem;letter-spacing:0}
+.nav button:hover{background:var(--w);color:var(--k)}
+.nav [aria-current],.nav [aria-current]:hover{background:var(--o);color:var(--k)}
+.nav button:focus-visible{outline-color:var(--o);box-shadow:none}
+.themes{bottom:0;height:13.6rem;display:grid;grid-template-rows:repeat(5,1fr);border-top:3px solid var(--w)}
+.themes button{font-family:"Moru Poster",sans-serif;font-size:1.3rem;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.themes .tl{font-size:1rem}
+.themes button:hover{background:var(--w);color:var(--k)}
+.themes [aria-pressed=true]{background:var(--w);color:var(--k)}
+.themes button:focus-visible{outline-color:var(--o);box-shadow:none}
+/* 찾는 말도 크게 찍는다 */
+.search{grid-column:2;grid-row:1;display:flex;align-items:center;gap:1.4rem;padding:0 17rem 0 1.6rem;border-bottom:.5rem solid var(--k);height:clamp(5rem,9vw,9rem);position:relative}
+.search label{font-weight:700;width:3em;flex:none;line-height:1.2}
+.search input{flex:1;min-width:0;height:100%;border:0;background:none;font-family:"Moru Poster","Moru Mono",sans-serif;font-size:clamp(2.2rem,5.6vw,6rem);letter-spacing:-.03em;padding:0}
+.search input::placeholder{color:#777064;opacity:1}
+.search input:focus-visible{outline:0;box-shadow:inset 0 -.8rem 0 var(--o)}
+.q-clear{font-family:"Moru Poster",sans-serif;font-size:3rem;width:3.4rem;height:3.4rem;text-align:center;background:var(--k);color:var(--w);line-height:1;flex:none}
+.acct{grid-column:2;grid-row:1;justify-self:end;align-self:center;z-index:1;margin-right:1.6rem;display:grid;gap:.2rem}
+label{font-weight:700;font-size:.93rem}
+select{border:3px solid var(--k);height:2.5rem;padding:0 2rem 0 .7rem;font-weight:700;font-size:.93rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M0 0h24v40H0z' fill='%23111'/%3E%3Cpath d='M5 15h14l-7 11z' fill='%23f1ebde'/%3E%3C/svg%3E") 100% 50%/auto 101% no-repeat,var(--w);max-width:100%}
+select:hover{background-color:var(--o)}
+main{grid-column:2;grid-row:2}
+.foot{grid-column:2;grid-row:3;background:var(--k);color:var(--w);padding:1.2rem 1.6rem;font-size:.93rem}
+kbd{font:inherit;font-weight:700;background:var(--w);color:var(--k);padding:0 .4rem}
+.view-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1.4rem;padding:.8rem 1.6rem}
+h1{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:2.13rem;line-height:1.1}
+.count{font-weight:700}
+.library{position:relative}
+.library .view-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.tools{display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:.5rem solid var(--k)}
+.genres{display:flex;flex-wrap:wrap;flex:1 1 34rem}
+.chip{font-family:"Moru Poster",sans-serif;font-size:1.4rem;line-height:1;padding:.75rem .95rem;border-right:3px solid var(--k);flex:1 0 auto;text-align:center;min-height:3.4rem}
+.chip .num{font-family:"Moru Mono",monospace;font-weight:700;font-size:.87rem;vertical-align:.5em}
+.chip:hover{background:var(--k);color:var(--w)}
+.chip[aria-pressed=true]{background:var(--o);color:var(--k)}
+.pick{display:flex;align-items:center;gap:.6rem;padding:.4rem .9rem}
+/* 띠 하나에 게임 하나. 글자가 폭을 꽉 채운다 */
+.games{--bh:clamp(4.4rem,7.6vw,10.5rem)}
+.game{display:block;background:var(--w);color:var(--k)}
+.game:nth-child(5n+2),.game:nth-child(5n){background:var(--k);color:var(--w)}
+.game:nth-child(5n+4){background:var(--o)}
+.tab{display:none}
+.card{position:relative;display:block;width:100%;height:var(--bh);overflow:hidden;transition:height .16s var(--snap)}
+.card .no{position:absolute;left:1.6rem;top:.7rem;font-weight:700;font-size:1.07rem;line-height:1}
+.card .name{position:absolute;left:4.6rem;top:calc(var(--bh)*.09);height:var(--bh);font-family:"Moru Poster",sans-serif;font-size:calc(var(--bh)*.98);line-height:calc(var(--bh)*1.02);white-space:nowrap;letter-spacing:-.045em;transform-origin:0 0;transform:scale(var(--sx,1),1);transition:transform .16s var(--snap)}
+.card .meta{position:absolute;right:1.6rem;top:0;bottom:0;width:7rem;display:flex;flex-direction:column;justify-content:center;text-align:right;font-weight:700;font-size:.95rem;line-height:1.35}
+.card .lamp,.card .blurb,.card .tagline{display:none}
+.card .cover{position:absolute;right:0;top:0;height:100%;width:calc(var(--bh)*2.7*.75);aspect-ratio:auto;transform:translateX(101%);transition:transform .16s var(--snap)}
+.card .cover img{object-position:50% 40%}
+.card:hover .cover{transform:none}
+.game .card:hover{background:var(--k);color:var(--w)}
+.game:is(:nth-child(5n+2),:nth-child(5n)) .card:hover{background:var(--o);color:var(--k)}
+.card:hover .meta{opacity:0}
+.sel .card{height:calc(var(--bh)*2.7)}
+.sel .card .name{transform:scale(var(--ssx,1),2.4)}
+.sel .card .cover{transform:none}
+.sel .card .meta{right:calc(var(--bh)*2.7*.75 + 1.4rem);top:auto;bottom:.9rem;width:auto;flex-direction:row;gap:1.4rem;opacity:1;font-size:1.07rem}
+.sel .card .tagline{display:block;position:absolute;left:4.8rem;bottom:.9rem;font-weight:700;font-size:1.07rem;white-space:nowrap}
+.card:focus-visible{outline-color:var(--o);box-shadow:none}
+.game:nth-child(5n+4) .card:focus-visible{outline-color:var(--k)}
+/* 상세 */
+.detail{position:relative}
+.back{position:absolute;z-index:3;left:0;top:0;background:var(--k);color:var(--w);font-weight:700;padding:.8rem 1.4rem;min-height:3rem}
+.back:hover{background:var(--o);color:var(--k)}
+.d-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-content:start}
+.d-cover{grid-column:1;grid-row:1/12;background:var(--sb)}
+.d-cover .box{position:sticky;top:0}
+.d-cover .cover{height:min(100vh,56vw);width:100%;aspect-ratio:auto}
+.d-head{grid-column:2;padding:1.6rem 1.8rem 1.2rem;overflow:hidden}
+.d-genre{font-weight:700;font-size:1.13rem}
+.d-name{font-family:"Moru Poster",sans-serif;font-weight:400;letter-spacing:-.045em;margin:.5rem 0 .9rem;font-size:clamp(4.4rem,10.4vw,13.5rem);line-height:.98}
+.d-name .w{display:block;width:max-content;white-space:nowrap;transform-origin:0 0;transform:scaleX(var(--sx,1));animation:slam .28s var(--snap) backwards;animation-delay:calc(var(--i)*60ms)}
+@keyframes slam{from{transform:scaleX(var(--sx,1)) translateX(60vw)}}
+.d-tag{font-weight:700;font-size:1.27rem}
+.d-act{grid-column:2;display:flex;flex-wrap:wrap;align-items:stretch;border-block:.5rem solid var(--k)}
+.btn{font-family:"Moru Poster",sans-serif;font-size:1.27rem;line-height:1.1;padding:.65rem 1.1rem;min-height:3rem;border:3px solid var(--k);background:var(--w);color:var(--k);text-align:center}
+.btn:hover{background:var(--k);color:var(--w)}
+.btn:active,.btn[aria-pressed=true]{background:var(--k);color:var(--w)}
+.btn.main{background:var(--o)}
+.btn.main:hover,.btn.main:active{background:var(--k);color:var(--w)}
+.play.btn{flex:1 1 60%;border:0;font-size:clamp(3.4rem,6.4vw,8rem);padding:1rem 1.8rem;letter-spacing:.02em;text-align:left;line-height:1}
+.play.btn:active{font-size:clamp(3.2rem,6vw,7.6rem);padding-top:1.4rem}
+.play[data-mode=stop]{background:var(--k)!important;color:var(--o)!important}
+#dAlt{border:0;border-left:.5rem solid var(--k);font-size:1.6rem}
+.d-status{flex:1 1 100%;background:var(--k);color:var(--w);padding:.5rem 1.8rem;font-weight:700}
+.d-text{grid-column:2;padding:1.6rem 1.8rem;font-size:1.13rem;line-height:1.75;max-width:52rem}
+.d-quote{font-family:"Moru Poster",sans-serif;font-size:clamp(1.7rem,2.7vw,3.2rem);line-height:1.2;margin-top:1.4rem;border-left:1.4rem solid var(--o);padding-left:1.2rem}
+.d-facts{grid-column:2;display:grid;grid-template-columns:repeat(3,1fr);background:var(--k);color:var(--w);gap:0}
+.d-facts div{padding:1rem 1.2rem .9rem 1.8rem;border-bottom:3px solid #4a4a4a}
+.d-facts dt{font-weight:700;color:var(--o)}
+.d-facts dd{font-family:"Moru Poster",sans-serif;font-size:clamp(1.3rem,2vw,2.4rem);line-height:1.15}
+.d-ach,.d-friends,.d-patch{grid-column:2;padding:1.1rem 1.8rem;border-bottom:3px solid var(--k)}
+.detail h3{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:1.6rem;margin-bottom:.4rem}
+.gauge{height:2.4rem;border:3px solid var(--k)}
+.gauge .fill{background:var(--o);transition:transform .16s var(--snap)}
+#dAchT{font-weight:700;margin-top:.4rem}
+.d-nav{grid-column:2;display:grid;grid-template-columns:1fr 1fr}
+.d-nav button{padding:1.2rem 1.8rem;font-family:"Moru Poster",sans-serif;font-size:1.7rem;line-height:1.1;background:var(--k);color:var(--w)}
+.d-nav button+button{border-left:3px solid var(--w);text-align:right}
+.d-nav button:hover{background:var(--o);color:var(--k)}
+.d-nav .dir{display:block;font-family:"Moru Mono",monospace;font-weight:700;font-size:1rem;margin-bottom:.3rem}
+.d-nav button:focus-visible{outline-color:var(--o);box-shadow:none}
+.deco-detail,.deco-queue,.deco-empty{display:none}
+/* 다운로드: 띠 자체가 진행률이다 */
+.q-acts{display:flex;gap:.6rem}
+.q-sum{display:grid;grid-template-columns:repeat(4,auto);background:var(--k);color:var(--w)}
+.q-sum div{padding:1rem 1.6rem}
+.q-sum dt{font-weight:700;color:var(--o)}
+.q-sum dd{font-family:"Moru Poster",sans-serif;font-size:clamp(1.7rem,3.9vw,5rem);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.job{position:relative;border-bottom:.5rem solid var(--k);display:grid;grid-template-columns:minmax(0,1fr) auto;padding:1.1rem 1.6rem 1.3rem;gap:.3rem 1.6rem;align-items:center;isolation:isolate}
+.job-bar{position:absolute;inset:0;z-index:-1}
+.job-bar .gauge{height:100%;border:0}
+.job:is([data-s=pause],[data-s=wait]) .fill{background:repeating-linear-gradient(-45deg,#d8d0bf 0 1.2rem,#c5bcaa 1.2rem 2.4rem)}
+.job[data-s=error]{background:var(--k);color:var(--w)}
+.job[data-s=error] .fill{background:#3a3a3a}
+.job-no,.job .cover,.job .lamp,.deco-job{display:none}
+.job-name{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:clamp(2.1rem,5.2vw,6.4rem);line-height:1;letter-spacing:-.04em}
+.job-name .link{text-decoration:none;font-weight:400}
+.job-name .link:hover{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:.08em}
+.job-state{font-weight:700;font-size:1.07rem;margin-top:.3rem}
+.job-pct{grid-column:2;grid-row:1/3;font-family:"Moru Poster",sans-serif;font-size:clamp(3.4rem,9.6vw,12rem);line-height:.9;letter-spacing:-.05em}
+.job-nums{display:flex;flex-wrap:wrap;gap:0 1.4rem;font-weight:700}
+.job-err{grid-column:1/-1;background:var(--o);color:var(--k);padding:.7rem 1rem;font-size:1.07rem}
+.job-acts{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.3rem}
+.job[data-s=error] :focus-visible{outline-color:var(--o)}
+/* 친구 */
+.fr-group h2{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:1.6rem;line-height:1.1;background:var(--k);color:var(--w);padding:.7rem 1.6rem}
+.fr-group ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}
+.friend{padding:1.1rem 1.6rem 1.3rem;border:solid var(--k);border-width:0 3px 3px 0;display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;align-content:start;transition:background .1s}
+.friend[data-s=play]{background:var(--o)}
+.friend[data-s=off]{background:#ddd5c5}
+.face,.friend .lamp{display:none}
+.fr-name{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:clamp(2.2rem,3.5vw,4.4rem);line-height:1;letter-spacing:-.04em;grid-column:1/-1;margin-bottom:.4rem}
+.fr-state{font-weight:700}
+.fr-game,.fr-note{grid-column:1}
+.friend .btn{grid-column:2;grid-row:2/5;align-self:end}
+/* 패치 노트 */
+.note{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:.5rem solid var(--k)}
+.note:nth-child(3n+2){background:var(--k);color:var(--w)}
+.note:nth-child(3n){background:var(--o)}
+.note .cover{display:none}
+.note header{padding:1.2rem 1.6rem 1.6rem;grid-row:1/4}
+.note-meta{display:flex;flex-wrap:wrap;gap:0 1.2rem;font-weight:700}
+.note .ver{order:-1;flex:0 0 100%;font-family:"Moru Poster",sans-serif;font-weight:400;font-size:clamp(4.4rem,11.4vw,14rem);line-height:.92;letter-spacing:-.05em}
+.note h2{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:clamp(1.7rem,2.6vw,3.2rem);line-height:1.1;margin-top:.8rem}
+.note-lead{padding:1.6rem 1.6rem .8rem;font-weight:700;font-size:1.13rem}
+.note ul{padding:0 1.6rem 1.6rem}
+.note li{display:flex;gap:1rem;padding:.55rem 0;border-top:3px solid currentColor}
+.note li b{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:1.2rem;flex:none;line-height:1.3}
+/* 빈 화면: 빈 것도 크게 말한다 */
+.empty{background:var(--o);color:var(--k);padding:2.4rem 1.6rem 3rem;min-height:60vh;display:grid;align-content:center;justify-items:start;gap:1.2rem}
+.empty h2{font-family:"Moru Poster",sans-serif;font-weight:400;font-size:clamp(3.2rem,11vw,15rem);line-height:.95;letter-spacing:-.05em}
+.empty p{font-weight:700;font-size:1.13rem;max-width:40rem}
+.empty .btn{font-size:1.9rem;padding:1rem 1.6rem;background:var(--k);color:var(--w)}
+.empty .btn:hover{background:var(--w);color:var(--k)}
+.toast{background:var(--k);color:var(--w);left:var(--rail);right:0;bottom:0;translate:none;width:auto;max-width:none;padding:1rem 1.6rem;font-weight:700;justify-content:space-between;font-size:1.13rem;border-top:.5rem solid var(--o);animation:up .14s var(--snap);z-index:9}
+@keyframes up{from{transform:translateY(100%)}}
+.toast button{font-family:"Moru Poster",sans-serif;font-size:1.4rem;background:var(--o);color:var(--k);padding:.5rem 1.2rem;white-space:nowrap}
+.slab{position:absolute;left:0;right:0}
+@media (max-width:899px){
+  :root{--rail:0rem}
+  body{display:block}body::before{display:none}
+  .bar{display:grid;grid-template-columns:auto 1fr}
+  .brand,.nav,.themes{position:static;width:auto}
+  .brand{height:3.6rem;padding:0 1rem}.brand-name{font-size:2rem;width:auto;scale:none}
+  .themes{grid-column:2;grid-row:1;height:3.6rem;grid-template-rows:none;grid-template-columns:repeat(5,1fr);background:var(--k);border:0}.themes .tl{display:none}
+  .nav{grid-column:1/-1;grid-row:2;background:var(--k);border-top:3px solid var(--w)}
+  .nav ul{flex-direction:row}.nav li{border-bottom:0;border-right:3px solid #4a4a4a}
+  .nav button{writing-mode:horizontal-tb;height:3.4rem;font-size:clamp(1.07rem,4vw,1.5rem);letter-spacing:-.03em;gap:.3rem}.nav .nav-n{font-size:.87rem}
+  .search{grid-column:1/-1;grid-row:3;padding:0 1rem}.search label{display:none}
+  .acct{grid-column:1/-1;grid-row:4;margin:0;justify-self:stretch;display:flex;align-items:center;gap:.8rem;padding:.5rem 1rem;border-bottom:.5rem solid var(--k)}.acct select{flex:1}
+  .chip{font-size:1.2rem;padding:.7rem .75rem;min-height:3rem}
+  .pick{flex:1;padding:.5rem 1rem}.pick select{flex:1;min-width:0}
+  .toast{left:0}
+  .foot{padding:1rem}
+}
+@media (max-width:760px){
+  .card .no{left:.8rem;top:.5rem;font-size:.95rem}.card .name{left:2.8rem}.card .meta{display:none}.sel .card .tagline{display:block;left:2.9rem;right:calc(var(--bh)*2 + .8rem);white-space:normal;line-height:1.25;bottom:.7rem;font-size:.95rem}
+  .card .cover{width:calc(var(--bh)*2)}
+  .sel .card .name{transform:scale(var(--ssx,1),1.6)}
+  .view-head{padding:.8rem 1rem}
+  .d-body{display:block}.d-cover .box{position:static}.d-cover .cover{height:112vw;max-height:80vh}.d-cover .cover img{object-position:50% 30%}
+  .d-head,.d-text{padding-inline:1rem}.d-name{font-size:clamp(4.2rem,23vw,9rem)}
+  .play.btn{padding:1rem}.d-status{padding-inline:1rem}
+  .d-facts{grid-template-columns:1fr 1fr}.d-facts div{padding:.8rem 1rem}.d-ach,.d-friends,.d-patch{padding-inline:1rem}.d-nav button{padding:1rem;font-size:1.27rem}
+  .q-sum{grid-template-columns:1fr 1fr}.q-sum div{padding:.8rem 1rem}
+  .job{padding:1rem}.friend,.fr-group h2{padding-inline:1rem}
+  .note{display:block}.note header,.note-lead,.note ul{padding-inline:1rem}
+  .empty{padding-inline:1rem}
+}

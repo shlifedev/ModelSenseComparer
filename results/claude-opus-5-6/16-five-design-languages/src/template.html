@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko" data-theme="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모루 게임 런처</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 8h20q0 5 6 5v3q-9 0-10 5v3h5v4H7v-4h5v-4Q4 18 3 8z'/%3E%3C/svg%3E">
+<style id="css-fonts">/*@fonts*/</style>
+<style id="css-base">/*@base*/</style>
+<!--@themes-->
+</head>
+<body data-view="library">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="bar" id="bar">
+  <p class="brand"><span class="brand-name">모루</span><span class="brand-sub">게임 런처</span></p>
+  <nav class="nav" aria-label="화면">
+    <ul>
+      <li><button type="button" data-go="library"><span class="nav-t">라이브러리</span><span class="nav-n" id="nLib"></span></button></li>
+      <li><button type="button" data-go="downloads"><span class="nav-t">다운로드</span><span class="nav-n" id="nDl"></span></button></li>
+      <li><button type="button" data-go="friends"><span class="nav-t">친구</span><span class="nav-n" id="nFr"></span></button></li>
+      <li><button type="button" data-go="notes"><span class="nav-t">패치 노트</span><span class="nav-n" id="nPn"></span></button></li>
+    </ul>
+  </nav>
+  <div class="search" role="search">
+    <label for="q">게임 찾기</label>
+    <input id="q" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="이름, 장르, 초성" aria-describedby="keys">
+    <button type="button" class="q-clear" id="qClear" aria-label="검색어 지우기" hidden><span aria-hidden="true">×</span></button>
+  </div>
+  <div class="themes" role="group" aria-label="디자인 바꾸기" id="themes"></div>
+  <div class="acct">
+    <label for="acct">계정</label>
+    <select id="acct"><option value="full">모루지기 (게임 48개)</option><option value="new">새 계정 (게임 0개)</option></select>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="view library" id="library" aria-labelledby="hLib">
+    <div class="view-head">
+      <h1 id="hLib" tabindex="-1">라이브러리</h1>
+      <p class="count" id="count" role="status"></p>
+    </div>
+    <div class="tools" id="tools">
+      <div class="genres" role="group" aria-label="장르 고르기" id="genres"></div>
+      <div class="pick"><label for="fState">상태</label>
+        <select id="fState"><option value="">전체</option><option value="on">설치됨</option><option value="up">업데이트 있음</option><option value="q">받는 중</option><option value="no">설치 안 됨</option></select></div>
+      <div class="pick"><label for="fSort">정렬</label>
+        <select id="fSort"><option value="genre">장르별</option><option value="last">최근에 한 순</option><option value="name">이름순</option><option value="hours">오래 한 순</option><option value="size">용량 큰 순</option></select></div>
+    </div>
+    <div class="list-wrap">
+      <div class="deco deco-list" aria-hidden="true"></div>
+      <ul class="games" id="games" aria-label="게임 목록"></ul>
+    </div>
+    <div class="empty" id="emptyLib" hidden>
+      <div class="deco deco-empty" aria-hidden="true"></div>
+      <h2>아직 게임이 없어요</h2>
+      <p>게임을 추가하면 여기에 모여요. 먼저 어떤 모습인지 보고 싶다면 게임 48개가 든 계정으로 바꿔 보세요.</p>
+      <button type="button" class="btn main" data-act="fill">게임 48개 불러오기</button>
+    </div>
+    <div class="empty" id="emptySearch" hidden>
+      <div class="deco deco-empty" aria-hidden="true"></div>
+      <h2><span id="emptyQ"></span></h2>
+      <p id="emptyHint"></p>
+      <button type="button" class="btn main" data-act="reset">조건 모두 지우기</button>
+    </div>
+  </section>
+
+  <section class="view detail" id="detail" aria-labelledby="dName">
+    <div class="deco deco-detail" aria-hidden="true"></div>
+    <button type="button" class="back" data-act="back"><span aria-hidden="true">←</span> 라이브러리로</button>
+    <div class="d-body" id="dBody">
+      <div class="d-cover"><div class="box"><span class="cover"><img id="dImg" alt="" draggable="false"></span></div></div>
+      <div class="d-head">
+        <p class="d-genre" id="dGenre"></p>
+        <h2 class="d-name" id="dName" tabindex="-1"></h2>
+        <p class="d-tag" id="dTag"></p>
+      </div>
+      <div class="d-act">
+        <button type="button" class="btn main play" id="dPlay"></button>
+        <button type="button" class="btn alt" id="dAlt" hidden></button>
+        <p class="d-status" id="dStatus"></p>
+      </div>
+      <div class="d-text">
+        <p class="d-desc" id="dDesc"></p>
+        <blockquote class="d-quote" id="dQuote"></blockquote>
+      </div>
+      <dl class="d-facts" id="dFacts"></dl>
+      <div class="d-ach">
+        <h3 id="hAch">업적</h3>
+        <div class="gauge" id="dAch" role="progressbar" aria-labelledby="hAch" aria-valuemin="0" aria-valuemax="100"><span class="fill"></span></div>
+        <p id="dAchT"></p>
+      </div>
+      <div class="d-friends"><h3>같이 하는 친구</h3><div id="dFriends"></div></div>
+      <div class="d-patch"><h3>최근 패치</h3><div id="dPatch"></div></div>
+      <nav class="d-nav" aria-label="앞뒤 게임">
+        <button type="button" id="dPrev"><span class="dir">이전</span> <span class="nm"></span></button>
+        <button type="button" id="dNext"><span class="dir">다음</span> <span class="nm"></span></button>
+      </nav>
+    </div>
+    <div class="empty" id="emptyDetail" hidden>
+      <h2>고른 게임이 없어요</h2><p>라이브러리에 게임을 추가하면 자세한 내용을 볼 수 있어요.</p>
+    </div>
+  </section>
+
+  <section class="view downloads" id="downloads" aria-labelledby="hDl">
+    <div class="view-head">
+      <h1 id="hDl" tabindex="-1">다운로드</h1>
+      <div class="q-acts"><button type="button" class="btn alt" data-act="pauseAll">모두 멈춤</button><button type="button" class="btn alt" data-act="resumeAll">모두 이어받기</button></div>
+    </div>
+    <dl class="q-sum">
+      <div><dt>전체 속도</dt><dd id="sSpeed"></dd></div>
+      <div><dt>남은 용량</dt><dd id="sLeft"></dd></div>
+      <div><dt>끝나는 데</dt><dd id="sEta"></dd></div>
+      <div><dt>오류</dt><dd id="sErr"></dd></div>
+    </dl>
+    <div class="deco deco-queue" aria-hidden="true"></div>
+    <ul class="queue" id="queue" aria-label="다운로드 목록"></ul>
+    <div class="empty" id="emptyQueue" hidden>
+      <div class="deco deco-empty" aria-hidden="true"></div>
+      <h2>받는 게임이 없어요</h2><p>게임 상세에서 설치를 누르면 여기에 순서대로 쌓여요.</p>
+      <button type="button" class="btn main" data-go="library">라이브러리 보기</button>
+    </div>
+  </section>
+
+  <section class="view friends" id="friends" aria-labelledby="hFr">
+    <div class="view-head"><h1 id="hFr" tabindex="-1">친구</h1><p class="count" id="frCount"></p></div>
+    <div class="fr-groups" id="frGroups"></div>
+    <div class="empty" id="emptyFr" hidden>
+      <div class="deco deco-empty" aria-hidden="true"></div>
+      <h2>아직 친구가 없어요</h2><p>친구를 추가하면 누가 무슨 게임을 하는지 여기서 바로 보여요.</p>
+    </div>
+  </section>
+
+  <section class="view notes" id="notes" aria-labelledby="hPn">
+    <div class="view-head"><h1 id="hPn" tabindex="-1">패치 노트</h1><p class="count" id="pnCount"></p></div>
+    <div class="notes-list" id="notesList"></div>
+    <div class="empty" id="emptyPn" hidden>
+      <div class="deco deco-empty" aria-hidden="true"></div>
+      <h2>읽을 패치 노트가 없어요</h2><p>가지고 있는 게임이 업데이트되면 바뀐 점을 여기에 모아 드려요.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="keys" id="keys"><kbd>/</kbd> 검색 <kbd class="arrows">←↑↓→</kbd> 게임 고르기 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 뒤로 <kbd>Alt</kbd>+<kbd>1</kbd>~<kbd>5</kbd> 디자인</p>
+</footer>
+
+<div class="toast" id="toast" hidden><p id="toastT"></p><button type="button" id="toastB" hidden></button></div>
+<div class="vh" id="say" aria-live="polite"></div>
+<div class="demo" id="demo" role="region" aria-label="시연" hidden>
+  <p id="demoT"></p><span class="demo-bar" aria-hidden="true"><i></i></span>
+  <button type="button" id="demoP">멈춤</button><button type="button" id="demoX">끝내기</button>
+</div>
+<div id="fx" aria-hidden="true"></div>
+<div id="stage" aria-hidden="true"></div>
+<!--@scripts-->
+</body>
+</html>

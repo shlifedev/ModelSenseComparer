@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<title>솔기 - 보따리</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="ground" aria-hidden="true"></canvas>
+<div id="app">
+  <header class="top">
+    <h1 class="logo" aria-label="솔기"></h1>
+    <div class="finder" role="search">
+      <label class="find"><span class="sr">물건 찾기</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/></svg>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="말하듯 찾기: 화염 저항 20 이상 반지"></label>
+      <button id="btnWords" class="btn" data-nav aria-haspopup="dialog">말 조립</button>
+    </div>
+    <div class="tools">
+      <span class="yarn" title="실 풀기로 얻은 실"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v3H6zM6 17h12v3H6z"/><path d="M8 8.5h8M8 11h8M8 13.5h8M8 16h8" class="y"/></svg><b id="yarn">0</b></span>
+      <button id="btnBasket" class="btn" data-nav aria-haspopup="dialog"><span>자투리 바구니</span> <b>0</b></button>
+      <button id="btnUndo" class="btn ico" data-nav aria-label="되돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="btnPad" class="btn" data-nav aria-pressed="false">패드 흉내</button>
+      <button id="btnSet" class="btn" data-nav aria-haspopup="dialog">설정</button>
+    </div>
+    <div class="heard" id="heard" hidden></div>
+  </header>
+  <main>
+    <section id="p-eq" class="panel" data-pane="eq" aria-labelledby="h-eq">
+      <div class="ph"><h2 id="h-eq">입은 것</h2><span class="sub" id="eqsub"></span></div>
+      <div class="doll" id="doll" tabindex="0" role="group" aria-label="장비 12칸. 방향키로 움직여요"></div>
+      <div class="sum" id="sum"></div>
+    </section>
+    <section id="p-bag" class="panel" data-pane="bag" aria-labelledby="h-bag">
+      <div class="ph"><h2 id="h-bag">보따리</h2><span class="sub" id="bagsub"></span><button class="btn" data-nav data-sort="bag">가지런히</button></div>
+      <div class="scroller"><div class="grid" id="g-bag" data-c="bag" tabindex="0" role="group" aria-label="보따리 격자. 방향키로 움직여요"></div></div>
+    </section>
+    <section id="p-ver" class="panel" aria-label="비교 결론"><div id="ver" tabindex="-1"></div></section>
+    <section id="p-stash" class="panel" data-pane="stash" aria-label="창고">
+      <div class="ph"><div class="tabs" role="tablist" aria-label="창고 탭"></div><button class="btn" data-nav data-sort="stash">가지런히</button></div>
+      <div class="scroller"><div class="grid" id="g-stash" data-c="s0" tabindex="0" role="group" aria-label="창고 격자. 방향키로 움직여요"></div></div>
+      <div class="leg foot" id="legend"></div>
+    </section>
+  </main>
+  <nav class="panes" aria-label="화면 바꾸기">
+    <button data-pane="eq" data-nav>입은 것</button><button data-pane="bag" data-nav>보따리</button><button data-pane="stash" data-nav>창고</button>
+  </nav>
+  <footer id="bar" aria-label="지금 할 수 있는 일"></footer>
+</div>
+<canvas id="threads" aria-hidden="true"></canvas>
+<div id="focus" aria-hidden="true" hidden><svg><rect/><rect/></svg></div>
+<div id="lasso" hidden></div>
+<div id="held" aria-hidden="true"></div>
+<div id="tag" aria-hidden="true" hidden></div>
+<div id="toasts" role="status"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="padview" hidden></div>
+<div id="sheet" hidden></div>
+<div id="demo" hidden></div>
+<script>/*__JS__*/</script>
+</body>
+</html>

@@ -24,7 +24,7 @@ const scores = JSON.parse(read("evaluation/scores.json", "{}"));
 
 const models = folders.map((m) => {
   const done = Object.values(info[m].runs.runs ?? {}).filter((r) => r.status === "completed"), avg = (f) => (done.length ? done.reduce((a, r) => a + f(r), 0) / done.length : 0);
-  return { id: m, label: info[m].runs.label ?? m, done: done.length, minutes: +avg((r) => r.minutes).toFixed(1), tokens: Math.round(avg((r) => r.tokens.output) / 1000) };
+  return { id: m, label: info[m].runs.label ?? m, effort: info[m].runs.reasoningEffort ?? "–", done: done.length, planned: info[m].runs.only?.length ?? readdirSync(join(root, "prompts"), { recursive: true }).filter((f) => f.endsWith(".md")).length, minutes: +avg((r) => r.minutes).toFixed(1), tokens: Math.round(avg((r) => r.tokens.output) / 1000) };
 });
 
 const problems = Object.keys(CATEGORY).flatMap((cat) => readdirSync(join(root, "prompts", cat)).filter((f) => f.endsWith(".md")).sort().map((f) => {
@@ -40,7 +40,7 @@ const problems = Object.keys(CATEGORY).flatMap((cat) => readdirSync(join(root, "
     const dir = `results/${m}/${name}`, r = info[m].report[name] ?? {}, run = info[m].runs.runs?.[id], has = existsSync(join(root, dir));
     const errors = ["open", "demo", "verify"].reduce((a, k) => a + (r[k]?.errors?.length ?? 0), 0), fps = r.demo?.fps ?? r.open?.fps;
     return [m, {
-      dir: has ? dir : null, entry: has && r.entry ? `${dir}/${r.entry}` : null, status: STATUS[run?.status] ?? (run || has ? "완료" : "안 돌림"),
+      ran: !!run || has, dir: has ? dir : null, entry: has && r.entry ? `${dir}/${r.entry}` : null, status: STATUS[run?.status] ?? (run || has ? "완료" : "안 돌림"),
       shots: [...moments.keys()].filter((k) => has && existsSync(join(root, `results/${m}/_check/${id}-${k}.jpg`))),
       verify: r.verify ? (r.verify.done ? `${r.verify.passed} / ${r.verify.total}` : "안 끝남") : null, verifyBad: !!r.verify && (!r.verify.done || r.verify.passed < r.verify.total),
       fps: fps ? Math.round(fps) : null, errors, minutes: run?.minutes ? Math.round(run.minutes) : null, tokens: run?.tokens ? Math.round(run.tokens.output / 1000) : null,

@@ -1,0 +1,89 @@
+{
+  "model": "claude-opus-5-6",
+  "label": "Claude Opus 5.6",
+  "agent": "Claude Code 2.1.357 (T3 Code delegate)",
+  "reasoningEffort": "high",
+  "only": [
+    "08",
+    "10",
+    "14",
+    "16",
+    "27"
+  ],
+  "runs": {
+    "08": {
+      "status": "completed",
+      "startedAt": "2026-12-25T08:14:04.061Z",
+      "completedAt": "2026-12-25T09:03:17.703Z",
+      "minutes": 49.2,
+      "tokens": {
+        "input": 11639045,
+        "cached": 11201179,
+        "output": 236096,
+        "reasoning": 88193
+      },
+      "modelCalls": 53,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-opus56-08"
+    },
+    "10": {
+      "status": "completed",
+      "startedAt": "2026-12-25T08:14:08.684Z",
+      "completedAt": "2026-12-25T08:48:51.474Z",
+      "minutes": 34.7,
+      "tokens": {
+        "input": 6163952,
+        "cached": 5881637,
+        "output": 197204,
+        "reasoning": 43993
+      },
+      "modelCalls": 31,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-opus56-10",
+      "note": "?force=5로 열어도 먹방망이를 직접 문질러야 연출이 이어져요. 콘솔 에러 하나는 사람이 누르기 전에 진동을 부르면 크롬이 남기는 경고예요"
+    },
+    "14": {
+      "status": "completed",
+      "startedAt": "2026-12-25T08:14:13.478Z",
+      "completedAt": "2026-12-25T08:51:09.376Z",
+      "minutes": 36.9,
+      "tokens": {
+        "input": 8739147,
+        "cached": 8352205,
+        "output": 219808,
+        "reasoning": 53198
+      },
+      "modelCalls": 41,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-opus56-14"
+    },
+    "16": {
+      "status": "completed",
+      "startedAt": "2026-12-25T08:14:19.640Z",
+      "completedAt": "2026-12-25T08:59:55.049Z",
+      "minutes": 45.6,
+      "tokens": {
+        "input": 11277226,
+        "cached": 10757498,
+        "output": 259486,
+        "reasoning": 59096
+      },
+      "modelCalls": 59,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-opus56-16",
+      "note": "전역 설치를 하지 말라고 했는데 실수로 홈 폴더에 npm 패키지 4개를 깔았다가, 바로 지우고 답변에 스스로 밝혔어요",
+      "warn": true
+    },
+    "27": {
+      "status": "completed",
+      "startedAt": "2026-12-25T08:14:24.324Z",
+      "completedAt": "2026-12-25T09:24:20.871Z",
+      "minutes": 69.9,
+      "tokens": {
+        "input": 18997289,
+        "cached": 18350911,
+        "output": 425754,
+        "reasoning": 149906
+      },
+      "modelCalls": 84,
+      "threadId": "thread:delegated-task:command%3Amcp%3A9ebdf0be-f731-4860-8b17-2ce4ad0ace6e%3Adelegate-task%3Aarena-opus56-27",
+      "note": "공개 테스트 롬 33/40 통과 (CPU, 타이밍, 메모리, HALT 버그는 전부, 사운드 11/12). OAM 손상 버그는 구현하지 않았다고 노트에 적었어요"
+    }
+  }
+}

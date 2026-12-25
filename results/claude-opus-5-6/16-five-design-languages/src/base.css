@@ -1,0 +1,51 @@
+/* 다섯 벌이 같이 쓰는 최소한의 바탕. 모양은 여기서 정하지 않는다. */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-anchor:none}
+body{margin:0;min-height:100vh;min-height:100dvh;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit;border-radius:0;margin:0}
+button{background:none;border:0;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+select{appearance:none;cursor:pointer}
+option{background:#fff;color:#111;font-family:system-ui,sans-serif}
+img{display:block;width:100%;height:100%;object-fit:cover}
+[hidden]{display:none!important}
+h1:focus,h2:focus,main:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:8px;top:-60px;z-index:100;background:#000;color:#fff;padding:12px 18px}
+.skip:focus{top:8px}
+.cover{display:block;position:relative;overflow:hidden;aspect-ratio:3/4;background:#777}
+.gauge{position:relative;overflow:hidden}
+.gauge .fill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.num{font-variant-numeric:tabular-nums}
+.deco{pointer-events:none}
+/* 고른 화면만 보인다. 넓은 계기판처럼 여러 화면을 함께 띄우는 테마는 자기 CSS에서 다시 켠다. */
+.view{display:none}
+body[data-view=library] .library,body[data-view=detail] .detail,body[data-view=downloads] .downloads,
+body[data-view=friends] .friends,body[data-view=notes] .notes{display:block}
+.toast{position:fixed;z-index:60;left:50%;bottom:24px;translate:-50% 0;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);width:max-content}
+.demo{position:fixed;z-index:70;right:16px;bottom:16px;max-width:calc(100vw - 32px);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;background:var(--hud-bg,#000);color:var(--hud-fg,#fff);border:2px solid var(--hud-fg,#fff);font-size:14px}
+.demo button{border:1px solid currentColor;padding:5px 12px;min-height:32px}
+.demo button:hover{background:var(--hud-fg,#fff);color:var(--hud-bg,#000)}
+.demo-bar{width:90px;height:4px;background:color-mix(in srgb,currentColor 30%,transparent)}
+.demo-bar i{display:block;height:100%;background:currentColor;transform-origin:0 50%;transform:scaleX(0)}
+/* 중간 너비에서 상태와 정렬이 서로 다른 줄로 갈라지지 않게 장르를 한 줄로 올린다 */
+@media (max-width:1100px){#tools .genres{flex-basis:100%}}
+/* 단축키 안내: +와 ~가 키 상자에 붙지 않게 하고, 화살표는 어느 테마에서나 같은 글꼴로 그린다 */
+#keys{line-height:2}
+.keys kbd{margin:0 .2em;white-space:nowrap}
+.keys .arrows{font-family:"Moru Plex",sans-serif;letter-spacing:.06em}
+/* 이름을 전환할 때만 붙였다 떼면, 글자를 선택한 상태에서 다음 전환 때 Chrome 159가 죽는다. 그래서 늘 붙여 둔다. */
+#fx{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;view-transition-name:fx}
+#stage{position:fixed;inset:0;z-index:-1;pointer-events:none}
+/* 테마를 바꾸는 순간. 움직임은 테마별 스크립트가 정한다. */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-group(root){animation:none}
+::view-transition-group(picked){z-index:5}
+::view-transition-group(fx){z-index:9;animation:none}
+::view-transition-new(fx),::view-transition-old(fx){animation:none;mix-blend-mode:normal}
+/* 테마를 갈아 끼우는 순간에는 앞 테마 크기에서 이어지는 transition을 막아야 스크롤 자리를 정확히 잡는다 */
+.swapping *,.swapping *::before,.swapping *::after{transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+}

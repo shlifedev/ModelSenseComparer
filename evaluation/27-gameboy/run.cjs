@@ -27,6 +27,13 @@ const ADAPTERS = {
       return { step: () => gb.stepInstruction(), seconds: () => gb.totalTCycles / 4194304, serial: () => String.fromCharCode(...gb.serialLog), ram: () => gb.cart.ram, screen: () => grid((a) => gb.peek(a)) };
     };
   },
+  "claude-opus-5-6": async (dir) => {
+    const { loadScripts, EMU_FILES } = await import(pathToFileURL(join(dir, "src/node.mjs")).href), { GB } = loadScripts(EMU_FILES);
+    return (rom) => {
+      const gb = new GB.Machine(rom);
+      return { step: () => gb.cpu.step(), seconds: () => gb.cycles / 4194304, serial: () => gb.timer.serialOut, ram: () => gb.cart.ram, screen: () => grid((a) => gb.peek(a)) };
+    };
+  },
 };
 
 const dir = resolve(process.argv[2]), roms = resolve(process.argv[3]);

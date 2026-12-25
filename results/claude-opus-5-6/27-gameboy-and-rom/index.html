@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DMG 작업대 - 에뮬레이터, 어셈블러, 물때</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>DMG 작업대</h1>
+  <nav aria-label="모드">
+    <a href="index.html" data-mode="play">플레이</a>
+    <a href="?demo=1" data-mode="demo">데모</a>
+    <a href="?verify=1" data-mode="verify">검증</a>
+  </nav>
+</header>
+
+<main class="bench" id="bench">
+  <section class="console" aria-label="게임 화면">
+    <div class="bar rom">
+      <label for="rom">ROM</label>
+      <select id="rom"></select>
+      <button id="open">파일 열기</button>
+      <input id="file" type="file" accept=".gb" hidden>
+      <label for="palette" class="gap">색</label>
+      <select id="palette"><option value="moss">이끼</option><option value="paper">종이</option><option value="amber">등불</option></select>
+    </div>
+    <div class="screenbox" id="screenbox">
+      <canvas id="screen" width="160" height="144" aria-label="게임보이 화면"></canvas>
+      <button id="begin" class="begin" hidden>눌러서 소리 켜기</button>
+      <p id="toast" role="status" aria-live="polite"></p>
+    </div>
+    <div id="demoBar" class="bar demo" hidden>
+      <span class="keys" id="demoKeys" aria-hidden="true"></span>
+      <span id="demoInfo" class="dim"></span>
+      <span class="seg" id="demoSpeed" role="group" aria-label="데모 속도"><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button><button data-s="4" aria-pressed="false">4×</button><button data-s="8" aria-pressed="false">8×</button></span>
+      <button id="demoAgain">처음부터</button>
+    </div>
+    <div class="bar">
+      <button id="pause" class="main">멈춤</button>
+      <button id="rewind" title="Backspace를 누르고 있어도 돼요">되감기</button>
+      <button id="fast" aria-pressed="false">2배속</button>
+      <button id="reset">전원 다시 켜기</button>
+      <span class="vol gap"><label for="volume">소리</label><input id="volume" type="range" min="0" max="100" value="60"></span>
+    </div>
+    <div class="pad" id="pad" aria-label="터치 조작">
+      <div class="dpad" id="dpad" role="group" aria-label="십자키"><i data-k="U"></i><i data-k="L"></i><i data-k="R"></i><i data-k="D"></i></div>
+      <div class="mid"><button data-b="SELECT">SELECT</button><button data-b="START">START</button></div>
+      <div class="ab"><button data-b="B">B</button><button data-b="A">A</button></div>
+    </div>
+    <div class="time">
+      <label for="scrub">최근 10초</label>
+      <input id="scrub" type="range" min="0" max="0" value="0">
+      <output id="scrubOut" for="scrub">지금</output>
+    </div>
+    <div class="slots" id="slots" aria-label="상태 저장"></div>
+    <details class="help" open>
+      <summary>조작</summary>
+      <dl>
+        <dt>이동</dt><dd><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd>
+        <dt>A 점프, 헤엄</dt><dd><kbd>X</kbd> <kbd>K</kbd> <kbd>Space</kbd></dd>
+        <dt>B 물때 뒤집기</dt><dd><kbd>Z</kbd> <kbd>J</kbd></dd>
+        <dt>START / SELECT</dt><dd><kbd>Enter</kbd> / <kbd>Shift</kbd></dd>
+        <dt>되감기</dt><dd><kbd>Backspace</kbd> 누르고 있기</dd>
+        <dt>게임패드</dt><dd>십자키나 왼쪽 스틱, 아래 버튼 A, 왼쪽 버튼 B, LB 되감기</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section class="tools" aria-label="개발 도구">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="debug" aria-selected="true">디버거</button>
+      <button role="tab" data-tab="tiles" aria-selected="false">타일</button>
+      <button role="tab" data-tab="raster" aria-selected="false">래스터</button>
+      <button role="tab" data-tab="sound" aria-selected="false">소리</button>
+      <button role="tab" data-tab="asm" aria-selected="false">어셈블러</button>
+    </div>
+    <div id="tab-debug" role="tabpanel" class="debug">
+      <div class="bar">
+        <button id="dbgRun" class="main">멈춤</button>
+        <button id="dbgStep" title="F7">한 단계</button>
+        <button id="dbgOver" title="F8">건너 실행</button>
+        <button id="dbgFrame" title="F9">한 프레임</button>
+        <span id="dbgWhy" class="dim"></span>
+      </div>
+      <div class="split">
+        <div class="code">
+          <div class="bar slim">
+            <input id="goto" placeholder="주소나 라벨로 이동" aria-label="주소나 라벨로 이동" spellcheck="false" list="symlist">
+            <datalist id="symlist"></datalist>
+            <button id="gotoPc">PC로</button>
+          </div>
+          <div id="dis" class="mono dis" tabindex="0" aria-label="디스어셈블리"></div>
+          <p id="srcLine" class="mono dim srcline"></p>
+        </div>
+        <div class="side">
+          <div id="regs" class="mono regs"></div>
+          <h3>중단점</h3>
+          <form id="bpForm" class="bar slim"><input id="bpAddr" placeholder="예: UpdateTide, 0150" aria-label="중단점 주소" spellcheck="false" list="symlist"><button>추가</button><button type="button" id="wpAdd" title="이 주소에 쓰면 멈춰요">쓰기 감시</button></form>
+          <ul id="bps" class="mono bps"></ul>
+          <h3>스택</h3>
+          <div id="stack" class="mono stack"></div>
+        </div>
+      </div>
+      <div class="bar slim memhead"><h3>메모리</h3><input id="memAddr" value="C000" aria-label="메모리 주소" spellcheck="false" list="symlist"><button data-mem="C000">WRAM</button><button data-mem="8000">VRAM</button><button data-mem="FE00">OAM</button><button data-mem="FF80">HRAM</button><button data-mem="FF00">I/O</button></div>
+      <pre id="mem" class="mono mem"></pre>
+    </div>
+    <div id="tab-tiles" role="tabpanel" hidden>
+      <div class="viewers">
+        <figure><figcaption>타일 $8000~$97FF <span id="tileInfo" class="dim"></span></figcaption><canvas id="tiles" width="128" height="192"></canvas>
+          <div class="bar slim"><label for="tilePal">팔레트</label><select id="tilePal"><option value="raw">색 번호 그대로</option><option value="bgp">BGP</option><option value="obp0">OBP0</option><option value="obp1">OBP1</option></select></div></figure>
+        <figure><figcaption>배경 지도 <span id="mapInfo" class="dim"></span></figcaption><canvas id="map" width="256" height="256"></canvas>
+          <div class="bar slim"><label for="mapSel">지도</label><select id="mapSel"><option value="0">$9800</option><option value="1">$9C00</option></select><span class="dim">노란 선은 줄마다 실제로 비친 자리</span></div></figure>
+      </div>
+      <h3>스프라이트(OAM)</h3>
+      <div id="oam" class="oam"></div>
+    </div>
+    <div id="tab-raster" role="tabpanel" hidden>
+      <p class="note">PPU가 줄마다 실제로 쓴 값이에요. 게임이 그리는 도중에 SCX와 BGP를 바꾸면 여기서 꺾여 보여요.</p>
+      <canvas id="raster" width="640" height="452"></canvas>
+    </div>
+    <div id="tab-sound" role="tabpanel" hidden>
+      <div id="chans" class="chans"></div>
+      <canvas id="roll" width="640" height="240" aria-label="최근 소리의 음높이"></canvas>
+      <p class="note">위로 갈수록 높은 음이에요. 노이즈는 맨 아래 띠에 보여요.</p>
+    </div>
+    <div id="tab-asm" role="tabpanel" class="asm" hidden>
+      <div class="bar">
+        <label for="asmMain">빌드 대상</label><select id="asmMain"></select>
+        <label for="asmFile">파일</label><select id="asmFile"></select>
+        <button id="asmRun" class="main" title="Ctrl+Enter">빌드하고 실행</button>
+        <button id="asmSave">.gb 받기</button>
+        <button id="asmRevert">이 파일 되돌리기</button>
+      </div>
+      <div class="editor"><div id="gutter" class="gutter mono" aria-hidden="true"></div><textarea id="src" class="mono" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="어셈블리 소스"></textarea></div>
+      <div id="asmOut" class="mono asmout" role="status"></div>
+    </div>
+  </section>
+</main>
+
+<main class="verify" id="verify" hidden>
+  <div class="verifyhead">
+    <h2 id="vTitle">검증 준비 중</h2>
+    <progress id="vBar" max="1" value="0"></progress>
+    <p class="note">테스트 ROM도 이 저장소의 어셈블러로 만들었어요. ROM이 스스로 재고 판정한 값을 RAM에서 읽어 와 보여 줘요.</p>
+    <div class="bar"><label><input type="checkbox" id="vFail"> 실패만 보기</label><span id="vSum" class="dim"></span></div>
+  </div>
+  <div class="vshots" id="vShots"></div>
+  <div class="tablebox"><table><thead><tr><th>결과</th><th>검사</th><th>측정값</th><th>기대값</th><th>기대값의 근거</th></tr></thead><tbody id="vBody"></tbody></table></div>
+</main>
+
+<script src="src/emu/cart.js"></script>
+<script src="src/emu/timer.js"></script>
+<script src="src/emu/ppu.js"></script>
+<script src="src/emu/apu.js"></script>
+<script src="src/emu/cpu.js"></script>
+<script src="src/emu/machine.js"></script>
+<script src="src/emu/disasm.js"></script>
+<script src="src/asm/expr.js"></script>
+<script src="src/asm/encode.js"></script>
+<script src="src/asm/assembler.js"></script>
+<script src="src/asmtests.js"></script>
+<script src="src/tests.js"></script>
+<script src="src/checks.js"></script>
+<script src="dist/data.js"></script>
+<script src="src/ui/base.js"></script>
+<script src="src/ui/audio.js"></script>
+<script src="src/ui/input.js"></script>
+<script src="src/ui/session.js"></script>
+<script src="src/ui/debugger.js"></script>
+<script src="src/ui/viewers.js"></script>
+<script src="src/ui/asm.js"></script>
+<script src="src/ui/verify.js"></script>
+<script src="src/ui/app.js"></script>
+</body>
+</html>

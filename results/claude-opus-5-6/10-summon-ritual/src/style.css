@@ -1,0 +1,72 @@
+:root{--paper:#efe4ca;--paper2:#e2d3b1;--ink:#1c1920;--cinn:#b4331f;--dim:#b9ad98;--gold:#e3b04a;--blue:#4f9fd6}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#08080b;color:var(--paper);font-family:"Gowun Batang",AppleMyungjo,"Noto Serif KR",serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#ui{position:fixed;left:50%;top:0;width:390px;height:var(--vh,844px);margin-left:-195px;transform-origin:50% 0;transform:scale(var(--s,1));pointer-events:none;--top:max(14px,calc(env(safe-area-inset-top)/var(--s,1)))}
+#ui>*{position:absolute}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.bar{left:14px;right:14px;top:var(--top);display:flex;gap:8px;align-items:center}
+.bar .sp{flex:1}
+.chip{height:40px;min-width:44px;padding:0 13px;font-size:15px;border-radius:3px;background:rgba(20,18,24,.62);color:#e9dfc8;border:1px solid rgba(233,223,200,.22)}
+.chip:active{background:rgba(70,60,60,.8)}
+.chip svg{width:19px;height:19px;display:block}
+#ticks{left:0;right:0;top:calc(var(--top) + 54px);display:flex;justify-content:center;gap:7px}
+#ticks i{width:17px;height:17px;border:1.5px solid rgba(240,228,200,.42);border-radius:2px;transition:transform .2s}
+#ticks i.on{transform:scale(1.22);border-color:#fff3d8}
+#ticks i.r3{background:#8d8779;border-color:#8d8779}#ticks i.r4{background:var(--blue);border-color:var(--blue)}#ticks i.r5{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+#hint{left:20px;right:20px;bottom:74px;text-align:center;font-size:17px;line-height:1.5;color:#f0e5cd;text-shadow:0 1px 8px #000,0 0 2px #000;transition:opacity .35s;opacity:0}
+#hint.on{opacity:1}
+#tray{left:0;right:0;top:calc(var(--vh,844px)/2 + 250px);height:180px}
+#tray button{position:absolute;top:0;width:150px;height:172px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-family:"Song Myung",serif;font-size:21px;color:#f3e8d0;text-shadow:0 1px 6px #000;touch-action:none}
+#one{left:36px}#ten{right:36px}
+#lead{left:24px;right:24px;top:calc(var(--vh,844px)/2 + 218px);text-align:center;font-size:15.5px;color:#d9ccb0;text-shadow:0 1px 6px #000}
+#tag{left:50%;bottom:96px;transform:translate(-50%,0);color:var(--ink);background:var(--paper);padding:7px 20px 8px;white-space:nowrap;font-size:15px;opacity:0;clip-path:polygon(1% 8%,30% 0,62% 6%,99% 2%,100% 90%,70% 100%,38% 94%,0 98%)}
+#tag.on{opacity:1}#tag b{font:400 25px "Song Myung",serif;margin-right:9px;vertical-align:-1px}
+#tag.r4{background:#d5e3ea}
+#plate{left:18px;right:18px;bottom:max(20px,calc(env(safe-area-inset-bottom)/var(--s,1)));color:var(--ink);background:var(--paper);padding:17px 20px 16px;clip-path:polygon(0 2%,22% .4%,55% 2.4%,80% 0,100% 1.6%,99.3% 40%,100% 98%,74% 100%,40% 98.4%,12% 100%,.6% 98%);transform:translateY(24px);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;visibility:hidden}
+#plate.on{transform:none;opacity:1;visibility:visible}
+#plate .row{display:flex;align-items:flex-end;gap:12px}
+#plate h2{font:400 42px/1 "Song Myung",serif}
+#plate .sp{flex:1}#plate .seals{padding-bottom:6px}#plate .new{margin:0 0 7px}#plate p b{font-weight:400;color:#8c2a19}
+#plate p{font-size:16px;line-height:1.55;margin-top:9px;word-break:keep-all}
+.seals{display:inline-flex;gap:3px}.seals i{width:15px;height:15px;background:var(--cinn);border-radius:2px;box-shadow:inset 0 0 0 2.5px var(--cinn),inset 0 0 0 3.6px rgba(255,240,215,.75)}
+.new{display:inline-block;background:var(--ink);color:var(--paper);font-size:12.5px;padding:1px 7px 2px;border-radius:2px}
+.acts{display:flex;gap:9px;margin-top:14px}
+.acts button{flex:1;height:48px;font:400 19px "Song Myung",serif;background:var(--ink);color:#f5ead2;border-radius:3px}
+.acts button.sub{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(28,25,32,.55)}
+.acts button:active{transform:translateY(1px);filter:brightness(1.25)}
+.sheet{inset:0;pointer-events:auto;color:var(--ink);background:linear-gradient(rgba(255,250,235,.28),rgba(120,90,50,.14)),var(--paper2);display:flex;flex-direction:column;padding:calc(var(--top) + 8px) 16px 18px;overflow:hidden}
+.sheet h1{font:400 31px/1.15 "Song Myung",serif}
+.sheet .head{display:flex;align-items:center;margin-bottom:12px;min-height:44px}.sheet .head h1{flex:1}
+.x{height:44px;padding:0 14px;font-size:16px;box-shadow:inset 0 0 0 1.5px rgba(28,25,32,.45);border-radius:3px}
+.grid{flex:1;display:grid;gap:9px;min-height:0}
+#result .grid{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr)}
+.cell{position:relative;overflow:hidden;text-align:left;background:#f3ead4;box-shadow:inset 0 0 0 1px rgba(60,40,20,.22);color:var(--ink);padding:0;border-radius:2px;min-height:0}
+.cell canvas{position:absolute;left:0;top:0;width:62%;height:100%;object-fit:contain;object-position:50% 50%;padding:5px 0 5px 4px}
+.cell .n{position:absolute;right:9px;bottom:9px;text-align:right}
+.cell .n b{font:400 24px/1.05 "Song Myung",serif;display:block;margin-bottom:5px}
+.cell .new{position:absolute;right:8px;top:8px;margin:0}
+.cell.r4{background:#c9dce7;box-shadow:inset 0 0 0 2px #3f7fae}
+.cell.r5{background:#f0cf83;box-shadow:inset 0 0 0 3px #a8351f}
+.cell .seals i{width:11px;height:11px;box-shadow:none}
+.meta{font-size:14.5px;margin-top:10px;color:#4a3e33}
+#book .grid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}
+#book .cell canvas{width:100%;height:calc(100% - 40px);padding:6px}
+#book .cell .n{left:0;right:0;bottom:7px;text-align:center}#book .cell .n b{font-size:20px;margin:0}
+#book .cell.no{background:#cdbf9f}
+.cell[disabled]{cursor:default}
+.scroll{overflow:auto;flex:1;font-size:16.5px;line-height:1.7;word-break:keep-all;-webkit-overflow-scrolling:touch}
+.scroll h2{font:400 22px "Song Myung",serif;margin:16px 0 4px}
+.scroll table{width:100%;border-collapse:collapse;font-size:15.5px}.scroll td{border-bottom:1px solid rgba(40,30,20,.22);padding:7px 0}.scroll td:last-child{text-align:right}
+#verify{position:fixed;inset:0;z-index:9;overflow:auto;background:#ece1c7;color:var(--ink);padding:28px max(16px,calc(50vw - 440px)) 40px;-webkit-user-select:text;user-select:text}
+#verify h1{font:400 32px "Song Myung",serif;margin-bottom:4px}
+#verify table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15.5px;line-height:1.45}
+#verify th{font-weight:400;text-align:left;color:#5b4c3c;border-bottom:2px solid var(--ink);padding:7px 10px 7px 0}
+#verify td{border-bottom:1px solid rgba(40,30,20,.25);padding:9px 10px 9px 0;vertical-align:top;font-variant-numeric:tabular-nums;word-break:keep-all}
+#verify .ok{color:#23694a}#verify .no{color:#a3261a;font-weight:700}
+#verify progress{width:100%;height:8px;margin-top:16px;accent-color:var(--cinn)}
+#fps{position:fixed;left:6px;bottom:6px;z-index:8;font:12px/1.4 ui-monospace,monospace;color:#bff3c6;background:rgba(0,0,0,.66);padding:4px 7px;pointer-events:none;white-space:pre}
+#fail{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px;line-height:1.7}
+@media (max-width:560px){#verify td,#verify th{font-size:14px;padding-right:7px}}

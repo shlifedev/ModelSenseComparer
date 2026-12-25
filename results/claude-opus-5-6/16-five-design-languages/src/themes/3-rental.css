@@ -1,0 +1,211 @@
+/* 3. 대여점: 동네 비디오 가게 선반. 48개가 책등으로 한눈에 꽂혀 있고, 집으면 튀어나와 돌아간다. */
+:root{--wall:#17302a;--wall2:#0f211d;--oak:#a86a30;--oak2:#7b4719;--oak3:#4a290d;--cream:#f7ecd2;--ink:#231509;--red:#b92a1a;--yel:#f4bd24;--hud-bg:#f7ecd2;--hud-fg:#231509;
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+  --wood:repeating-linear-gradient(91deg,#0000 0 7px,#3a1e0822 7px 8px,#0000 8px 19px,#3a1e0818 19px 21px),linear-gradient(#b57538,#94591f);
+  --h:clamp(14.5rem,9rem + 8.4vw,22rem);--plank:2.2rem}
+html{font-size:clamp(15px,.36vw + 11px,20px);background:var(--wall2);color:var(--cream);scroll-padding:5rem 0 6rem}
+body{font-family:"Moru Shop",sans-serif;line-height:1.55;padding-bottom:3rem;background:radial-gradient(120vw 46rem at 50% -8rem,#3b6455,#0000 70%),repeating-linear-gradient(90deg,#0000 0 5.9rem,#0a191577 5.9rem 6rem),var(--wall)}
+:focus-visible{outline:4px solid var(--yel);outline-offset:3px;border-radius:3px}
+.link{text-decoration:underline;text-decoration-style:wavy;text-decoration-thickness:1px;text-underline-offset:.25em}
+.link:hover{background:var(--yel);color:var(--ink)}
+/* 간판 */
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:0 1.6rem;align-items:center;padding:0 clamp(1rem,4vw,5rem);background:linear-gradient(#0000 calc(100% - .6rem),#0006),var(--wood);border-bottom:.35rem solid var(--oak3);box-shadow:0 12px 26px #0009;position:relative;z-index:6;color:var(--ink)}
+.brand{grid-row:1/3;background:var(--red);color:#fff6e0;font-family:"Moru Sign",sans-serif;padding:1rem 1.5rem .9rem;text-align:center;line-height:1;border:.25rem solid #fff6e0;outline:.3rem solid var(--red);margin:1rem 0 -1.5rem;rotate:-3deg;border-radius:.5rem;box-shadow:0 .7rem 1rem #0007;transform-origin:50% -2rem;animation:swing 2.2s var(--spring) both}
+@keyframes swing{from{rotate:14deg}}
+.brand-name{display:block;font-size:3.1rem;letter-spacing:.08em}
+.brand-sub{font-size:1.07rem}
+.search{display:flex;align-items:center;gap:.6rem;position:relative;padding:.9rem 0 .3rem}
+.search label,.acct label{font-family:"Moru Sign",sans-serif;font-size:1.07rem;white-space:nowrap;background:var(--cream);padding:.2rem .55rem .1rem;border-radius:.2rem}
+.search input{flex:1;min-width:0;max-width:30rem;height:2.7rem;border:0;padding:0 1rem;background:#fffaf0 linear-gradient(#0000 calc(100% - .55rem),#d9534488 0 calc(100% - .45rem),#0000 0);font-size:1.07rem;border-radius:.25rem;box-shadow:0 3px 0 var(--oak3),inset 0 0 0 1px #cdb98d}
+.search input::placeholder{color:#6d5b41;opacity:1}
+.q-clear{position:relative;left:-3.1rem;width:2.2rem;height:2.2rem;text-align:center;font-size:1.3rem;margin-right:-2.2rem}
+.themes{display:flex;gap:.3rem;padding-top:.6rem}
+.themes button{font-family:"Moru Sign",sans-serif;font-size:1.13rem;min-width:2.5rem;height:2.7rem;padding:0 .55rem;background:#241a14;color:#f7ecd2;border-radius:.25rem;border-top:.45rem solid var(--c,#d8473a);transition:translate .5s var(--spring);text-align:center}
+.themes button:nth-child(2){--c:#e8e3d4}.themes button:nth-child(3){--c:var(--yel)}.themes button:nth-child(4){--c:#ff6a2b}.themes button:nth-child(5){--c:#58b0e0}
+.themes button:hover{translate:0 .3rem}
+.themes [aria-pressed=true]{background:var(--yel);color:var(--ink);translate:0 .5rem}
+.themes .tl{display:none}.themes [aria-pressed=true] .tl{display:inline;margin-left:.35rem}
+.acct{grid-column:3;grid-row:2;display:flex;align-items:center;gap:.5rem;justify-self:end;padding-bottom:.7rem}
+select{height:2.5rem;padding:0 2rem 0 .8rem;background:linear-gradient(45deg,#0000 50%,#231509 50%) calc(100% - 15px) 55%/7px 7px no-repeat,linear-gradient(-45deg,#0000 50%,#231509 50%) calc(100% - 8px) 55%/7px 7px no-repeat,#fffaf0;color:var(--ink);border:0;border-radius:.25rem;box-shadow:0 3px 0 var(--oak3);max-width:100%}
+/* 매달린 안내판 */
+.nav{grid-column:2;grid-row:2;align-self:end;margin-bottom:-2.6rem;padding-top:.5rem}
+.nav ul{display:flex;gap:.9rem}
+.nav li{position:relative}
+.nav li::before{content:"";position:absolute;left:18%;right:18%;top:-.8rem;height:1rem;border:solid #d9cda9;border-width:0 2px}
+.nav button{position:relative;font-family:"Moru Sign",sans-serif;font-size:1.2rem;background:var(--cream);color:var(--ink);padding:.5rem 1.1rem .45rem;min-height:2.7rem;border-radius:.3rem;box-shadow:0 .45rem .7rem #0008,inset 0 0 0 2px #cdb98d;transform-origin:50% -1rem;transition:rotate .9s var(--spring),background .15s;white-space:nowrap}
+.nav button:hover{rotate:4deg}
+.nav [aria-current]{background:var(--yel);box-shadow:0 .45rem .7rem #0008,inset 0 0 0 2px #9d7200}
+.nav-n{margin-left:.45rem;background:var(--ink);color:#fff;border-radius:1rem;padding:0 .5rem;font-size:1rem}
+main{padding:4.3rem clamp(1rem,4vw,5rem) 0;margin-top:-2.2rem;padding-top:6.5rem;overflow-x:clip}
+@media (min-width:1900px){:root{--k:1.35}}
+.view-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1.2rem;margin-bottom:.9rem}
+h1{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:2.13rem;line-height:1.1}
+.count{font-family:"Moru Pen",sans-serif;font-size:1.7rem;color:var(--yel);line-height:1}
+.library .view-head{margin-bottom:.4rem}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-bottom:1rem}
+.genres{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 30rem}
+.chip{font-family:"Moru Sign",sans-serif;font-size:1.07rem;padding:.35rem .85rem .3rem;min-height:2.3rem;background:#0b1a16;border-radius:1.4rem .3rem .3rem 1.4rem;color:var(--cream);transition:translate .5s var(--spring)}
+.chip::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--wall);box-shadow:0 0 0 2px #d9cda9;margin-right:.5rem;vertical-align:.1em}
+.chip:hover{translate:.25rem 0;background:#264b40}
+.chip[aria-pressed=true]{background:var(--yel);color:var(--ink)}
+.pick{display:flex;align-items:center;gap:.5rem}
+.btn{font-family:"Moru Sign",sans-serif;font-size:1.07rem;min-height:2.6rem;padding:.4rem 1.1rem .35rem;border-radius:.45rem;background:var(--cream);color:var(--ink);box-shadow:0 .3rem 0 #a38c5c;transition:translate .35s var(--spring),box-shadow .1s;text-align:center}
+.btn:hover{background:#fff}
+.btn:active,.btn[aria-pressed=true]{translate:0 .28rem;box-shadow:0 0 0 #a38c5c}
+.btn.main{background:var(--red);color:#fff;box-shadow:0 .3rem 0 #5f1108}
+.btn.main:hover{background:#cf3a28}
+.btn.main:active{box-shadow:0 0 0 #5f1108}
+/* 선반 */
+.list-wrap{background:#1b0f05;border:.9rem solid var(--oak2);border-image:linear-gradient(#b57538,#7b4719) 1;border-bottom-width:0;box-shadow:0 1.4rem 2rem #0008,inset 0 0 3rem #000}
+.games{display:flex;flex-wrap:wrap;align-items:flex-end;padding:0 .5rem;
+  background:repeating-linear-gradient(#0000 0 var(--h),#d59a57 var(--h) calc(var(--h) + .18rem),#a86a30 calc(var(--h) + .18rem) calc(var(--h) + 1.5rem),#5a3310 calc(var(--h) + 1.5rem) calc(var(--h) + var(--plank) - .4rem),#120902 calc(var(--h) + var(--plank) - .4rem) calc(var(--h) + var(--plank))),repeating-linear-gradient(#0009 0 1rem,#0000 4rem var(--h),#0000 var(--h) calc(var(--h) + var(--plank)));justify-content:flex-start}
+.game{--w:calc((2.75rem + var(--gb)*.016rem)*var(--k,1));position:relative;width:var(--w);height:calc(var(--h) + var(--plank));padding-bottom:var(--plank);display:flex;align-items:flex-end;perspective:68rem;flex:1 0 auto;max-width:calc(var(--w) + .9rem);z-index:0}
+.card{position:relative;width:100%;height:93%;transform-style:preserve-3d;transform-origin:50% 100% -1rem;background:linear-gradient(90deg,#0005,#0000 12% 82%,#0006),var(--sb);color:var(--sf);border-radius:2px;transition:transform .75s var(--spring);display:block;box-shadow:inset 0 .5rem 0 #ffffff1c,inset 0 -.5rem 0 #0003}
+.game:nth-child(4n+2) .card{height:89%}.game:nth-child(5n+3) .card{height:96%}.game:nth-child(7n+1) .card{height:86%}
+.card .no{position:absolute;left:50%;bottom:.45rem;translate:-50% 0;background:#fffaf0;color:var(--ink);font-family:"Moru Sign",sans-serif;font-size:.93rem;line-height:1;padding:.25rem .3rem .2rem;border-radius:2px;white-space:nowrap}
+.card .lamp{position:absolute;left:50%;top:.75rem;width:.95rem;height:.95rem;translate:-50% 0;border-radius:50%;background:#6b655a;box-shadow:0 0 0 2px #fffaf0}
+[data-state=on] .lamp{background:#2fb457}[data-state=up] .lamp{background:#f4bd24}[data-state=q] .lamp{background:#3b9fe0}[data-state=play] .lamp{background:#ff3b22}
+.card .name{position:absolute;inset:2.3rem 0 2.2rem;writing-mode:vertical-rl;text-orientation:mixed;display:flex;align-items:center;justify-content:center;font-family:"Moru Sign",sans-serif;font-size:clamp(.94rem,calc((var(--h)*.93 - 5rem)/var(--len)*.98),1.6rem);white-space:nowrap;line-height:1}
+.card .meta,.card .blurb{display:none}
+.card .cover{position:absolute;left:100%;top:0;height:100%;width:auto;aspect-ratio:3/4;transform-origin:0 50%;transform:rotateY(90deg);backface-visibility:hidden;visibility:hidden;transition:visibility 0s .5s;box-shadow:inset 0 0 0 1px #0004}
+.flip .card .cover{left:auto;right:100%;transform-origin:100% 50%;transform:rotateY(-90deg)}
+.card .tagline{position:absolute;opacity:0;visibility:hidden}
+.card:hover{transform:translateY(-.5rem) translateZ(2.4rem) rotateY(-24deg)}
+.flip .card:hover{transform:translateY(-.5rem) translateZ(2.4rem) rotateY(24deg)}
+.game:hover,.game:focus-within{z-index:4}
+.card:hover .cover,.sel .card .cover{visibility:visible;transition-delay:0s}
+.game:has(+ .game .card:hover):not(.sel) .card{transform:rotate(-1.4deg)}
+.game:hover + .game:not(.sel) .card{transform:rotate(1.4deg)}
+.sel{z-index:5}
+.sel .card,.sel .card:hover{transform:translateY(-.3rem) translateZ(5rem) rotateY(-68deg)}
+.sel.flip .card,.sel.flip .card:hover{transform:translateY(-.3rem) translateZ(5rem) rotateY(68deg)}
+/* 점원이 앞으로 돌려놓은 상자 */
+.game.out{--w:calc(var(--h)*.75*.9)}
+.game.out .card{height:auto;transform-origin:50% 100%;background:none;box-shadow:.35rem 0 0 -1px var(--sb),0 0 0 1px #0006}
+.game.out .cover{position:relative;left:0;right:auto;height:auto;width:100%;transform:none;visibility:visible}
+.game.out :is(.name,.no){display:none}
+.game.out .lamp{top:auto;bottom:.6rem;left:auto;right:.6rem;translate:none;z-index:1}
+.game.out .card:hover{transform:translateY(-.8rem) rotate(-1.5deg)}
+.game.out.sel .card,.game.out.sel .card:hover{transform:translateY(-.9rem) translateZ(5rem) rotate(-2deg)}
+.game.out .card:hover .tagline,.sel .tagline{opacity:1;visibility:visible;z-index:2;font-family:"Moru Pen",sans-serif;background:#ffe680;color:#33240a;font-size:1.4rem;line-height:1.05;padding:.5rem .7rem;width:9.4rem;box-shadow:0 .3rem .5rem #0006;rotate:-4deg;right:-.5rem;top:-1.1rem;text-align:center}
+.sel:not(.out) .tagline{right:auto;top:1.2rem;left:calc(100% + var(--h)*.35);transform-origin:calc(var(--h)*-.35) 50%;transform:rotateY(90deg) translateZ(1px);backface-visibility:hidden;rotate:none}
+.sel.flip:not(.out) .tagline{left:auto;right:calc(100% + var(--h)*.35);transform-origin:calc(100% + var(--h)*.35) 50%;transform:rotateY(-90deg) translateZ(1px)}
+.tab:empty{display:none}
+.tab{position:absolute;z-index:3;left:.2rem;bottom:.5rem;background:var(--cream);color:var(--ink);font-family:"Moru Sign",sans-serif;font-size:1.07rem;line-height:1;padding:.32rem .7rem .27rem;white-space:nowrap;box-shadow:0 .2rem .3rem #0008;border-left:.4rem solid var(--red)}
+/* 상세: 상자를 손에 들고 뒷면을 읽는 자리 */
+.back{font-family:"Moru Sign",sans-serif;font-size:1.13rem;background:#0b1a16;padding:.5rem 1.1rem .45rem;border-radius:.3rem;margin-bottom:1rem;min-height:2.6rem}
+.back:hover{background:#264b40}
+.d-body{display:grid;grid-template-columns:minmax(17rem,5fr) minmax(0,8fr);gap:1.4rem clamp(1.5rem,5vw,6rem);align-items:start}
+.d-cover{grid-row:1/9;perspective:90rem;display:grid;justify-items:center;padding:1rem 0 4rem;position:sticky;top:1rem}
+.box{--d:2.6rem;position:relative;width:min(100%,23rem,56vh);transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-24deg));cursor:grab;touch-action:pan-y}
+.box .cover{transform:translateZ(calc(var(--d)/2));border-radius:2px;box-shadow:inset 0 0 0 1px #0005}
+.box::before{content:attr(data-name);position:absolute;top:0;bottom:0;left:0;width:var(--d);translate:-50% 0;transform:rotateY(-90deg);background:linear-gradient(90deg,#0005,#0000 20% 80%,#0004),var(--sb);color:var(--sf);writing-mode:vertical-rl;font-family:"Moru Sign",sans-serif;font-size:min(1.6rem,22rem/var(--len));display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.box::after{content:"";position:absolute;inset:0;transform:translateZ(calc(var(--d)/-2));background:var(--sb);box-shadow:0 3rem 3.4rem 1rem #000b}
+.box .side{position:absolute;top:0;bottom:0;right:0;width:var(--d);translate:50% 0;transform:rotateY(90deg);background:linear-gradient(90deg,#0007,#0003),var(--sb)}
+.d-head{position:relative}
+.d-genre{display:inline-block;background:var(--yel);color:var(--ink);font-family:"Moru Sign",sans-serif;padding:.2rem .8rem .15rem;border-radius:.2rem;font-size:1.07rem}
+.d-name{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:clamp(2.2rem,4.6vw,4.4rem);line-height:1.08;margin:.6rem 0 .5rem}
+.d-tag{font-family:"Moru Pen",sans-serif;font-size:2rem;line-height:1.1;color:var(--yel)}
+.d-act{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center}
+.play{font-size:1.7rem;min-width:11rem;min-height:4rem;border-radius:.7rem;box-shadow:0 .55rem 0 #5f1108,0 .9rem 1rem #0007}
+.play:active{translate:0 .5rem;box-shadow:0 .05rem 0 #5f1108}
+.play[data-mode=stop]{background:#231509}
+.d-text{background:var(--cream);color:var(--ink);padding:1.4rem 1.5rem 1.6rem;border-radius:.2rem;box-shadow:0 .6rem 1.2rem #0006;font-size:1.07rem;line-height:1.75;position:relative}
+.d-quote{font-family:"Moru Pen",sans-serif;font-size:1.7rem;line-height:1.15;background:#ffe680;padding:1rem 1.2rem;rotate:-1.6deg;margin:1.1rem 0 -2.4rem auto;width:min(24rem,100%);box-shadow:0 .5rem .8rem #0005}
+.d-quote::after{content:"(어느 손님)";display:block;font-size:1.3rem;margin-top:.2rem}
+.d-facts{margin-top:1.4rem;background:var(--cream);color:var(--ink);display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));border-top:.5rem solid var(--red);box-shadow:0 .6rem 1.2rem #0006}
+.d-facts div{padding:.55rem 1rem .5rem;border-bottom:1px solid #b9a06a;border-right:1px solid #b9a06a}
+.d-facts dt{font-size:.9rem;color:#5b4522}
+.d-facts dd{font-family:"Moru Sign",sans-serif;font-size:1.27rem;line-height:1.3}
+.detail h3{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:1.27rem;margin-bottom:.3rem}
+.gauge{height:1.5rem;background:#0b1a16;border-radius:.75rem;box-shadow:inset 0 2px 5px #000}
+.gauge .fill{background:repeating-linear-gradient(-60deg,#0000 0 .8rem,#ffffff38 .8rem 1.6rem),var(--yel);border-radius:.75rem;transform:none;clip-path:inset(0 calc(100% - var(--p)*100%) 0 0 round .75rem);transition:clip-path .9s var(--spring)}
+#dAchT{margin-top:.3rem}
+.d-nav{display:flex;justify-content:space-between;gap:1rem;margin-top:.6rem}
+.d-nav button{background:#0b1a16;padding:.6rem 1.1rem;border-radius:.4rem;transition:translate .5s var(--spring);max-width:48%}
+.d-nav button:hover{background:#264b40}#dPrev:hover{translate:-.35rem 0}#dNext:hover{translate:.35rem 0}
+.d-nav .dir{display:block;font-size:.87rem;color:#e0d3ae}.d-nav .nm{font-family:"Moru Sign",sans-serif;font-size:1.13rem}
+#dNext{text-align:right}
+.deco-detail,.deco-queue{display:none}
+/* 다운로드: 되감기는 테이프 */
+.q-acts{display:flex;gap:.7rem}
+.q-sum{display:flex;flex-wrap:wrap;gap:.6rem 2.4rem;margin-bottom:1.6rem;background:#0b1a16;padding:.8rem 1.4rem;border-radius:.4rem}
+.q-sum div{display:flex;align-items:baseline;gap:.7rem}
+.q-sum dt{color:#e0d3ae}.q-sum dd{font-family:"Moru Sign",sans-serif;font-size:1.6rem;color:var(--yel)}
+.queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));gap:1.6rem;align-items:start}
+.job{background:linear-gradient(#35302c,#1d1a18);border-radius:.6rem;padding:1rem 1.1rem 1.2rem;box-shadow:0 .9rem 1.4rem #0008,inset 0 1px 0 #6a625b,inset 0 0 0 .3rem #15120f;display:grid;grid-template-columns:auto 1fr auto;gap:.5rem .9rem;align-items:center;align-content:start;transition:rotate .6s var(--spring)}
+.job:hover{rotate:-.6deg}
+.job-no{display:none}
+.job .cover{width:3.5rem;grid-row:1;border-radius:2px;display:none}
+.job-head{grid-column:1/-1;background:var(--cream);color:var(--ink);padding:.55rem .9rem .5rem;border-radius:.2rem;border-top:.55rem solid var(--sb);display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}
+.job-name{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:1.35rem;line-height:1.2}
+.job-state{white-space:nowrap;font-size:.95rem}
+.job-bar{grid-column:1/-1;position:relative;height:7.4rem}
+.job-bar .gauge{position:absolute;left:0;right:0;bottom:0;height:.55rem}
+.deco-job{position:absolute;inset:0 0 1rem;display:block}
+.deco-job svg{width:100%;height:100%;display:block}
+.reel{transform-box:fill-box;transform-origin:50% 50%}
+.job[data-s=down] .reel{animation:spin 1.8s linear infinite}
+.job[data-s=down] .reel.b{animation-duration:2.4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.job-pct{font-family:"Moru Sign",sans-serif;font-size:2.13rem;line-height:1;color:var(--yel)}
+.job-nums{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0 1rem;font-size:.95rem;justify-content:flex-end}
+.job-err{grid-column:1/-1;background:var(--red);color:#fff;padding:.6rem .9rem;border-radius:.2rem;rotate:-.7deg}
+.job-acts{grid-column:1/-1;display:flex;gap:.7rem;flex-wrap:wrap}
+/* 친구와 패치 노트: 코르크판 */
+.fr-groups,.notes-list{background:#c08a50 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34 0 0 0 0 .19 0 0 0 0 .06 0 2.6 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");border:.9rem solid var(--oak2);border-image:linear-gradient(#b57538,#7b4719) 1;padding:1.5rem;color:var(--ink);box-shadow:0 1.2rem 2rem #0007}
+.fr-group + .fr-group{margin-top:1.6rem}
+.fr-group h2{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:1.4rem;margin-bottom:.8rem;background:var(--cream);display:inline-block;padding:.25rem .9rem .2rem;border-left:.4rem solid var(--red)}
+.fr-group ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1.2rem 1.1rem}
+.friend{background:#fffaf0;padding:1.1rem 1rem .9rem;box-shadow:0 .4rem .7rem #0005;position:relative;display:grid;grid-template-columns:3.2rem 1fr auto;gap:0 .8rem;rotate:-.8deg;transition:rotate .6s var(--spring),translate .6s var(--spring);align-content:start}
+.friend:nth-child(2n){rotate:1deg}.friend:nth-child(3n){rotate:-.3deg}
+.friend:hover{rotate:0deg;translate:0 -.3rem}
+.friend::before,.note::before{content:"";position:absolute;left:50%;top:-.45rem;width:1rem;height:1rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8c,#c5281a 55%,#6d0f06);box-shadow:0 .35rem .3rem #0006}
+.friend:nth-child(3n+1)::before{filter:hue-rotate(200deg)}
+.face{grid-row:1/5;width:3.2rem;height:3.9rem;background:var(--wall);color:var(--yel);display:grid;place-items:center;font-family:"Moru Sign",sans-serif;font-size:1.7rem}
+.friend[data-s=off] .face{background:#6d6456;color:#fff}
+.fr-name{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:1.27rem;line-height:1.2}
+.fr-state{grid-column:2;font-size:.9rem;display:flex;align-items:center;gap:.4rem}
+.fr-state .lamp{width:.7rem;height:.7rem;border-radius:50%;background:#8b8375}
+[data-s=play] .fr-state .lamp{background:#d03320}[data-s=on] .fr-state .lamp{background:#238f43}[data-s=away] .fr-state .lamp{background:#e0a200}
+.fr-game,.fr-note{grid-column:2/4;font-size:.95rem}
+.friend .btn{grid-column:3;grid-row:1/3;box-shadow:0 .25rem 0 #8d7442,inset 0 0 0 1px #8d7442;min-height:2.3rem;font-size:1rem;align-self:start}
+.notes-list{columns:23rem;column-gap:1.4rem}
+.note{break-inside:avoid;background:#fffaf0;padding:1.6rem 1.4rem 1.3rem;margin-bottom:1.6rem;box-shadow:0 .5rem .9rem #0005;position:relative;border-top:.6rem solid var(--sb)}
+.note:nth-child(3n+2){background:#fdeea8}.note:nth-child(4n+3){background:#dcebdc}
+.note .cover{float:right;width:4.8rem;margin:0 0 .5rem .9rem;rotate:4deg;box-shadow:0 .3rem .5rem #0005}
+.note-meta{display:flex;flex-wrap:wrap;gap:0 .8rem;font-size:.95rem}
+.note h2{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:1.7rem;line-height:1.15;margin:.4rem 0 .6rem}
+.note-lead{margin-bottom:.7rem}
+.note li{display:flex;gap:.7rem;padding:.25rem 0;border-top:1px dashed #8d7442}
+.note li b{font-family:"Moru Sign",sans-serif;font-weight:400;flex:none;color:#8c1c0e}
+/* 빈 선반 */
+.empty{background:#1b0f05;border:.9rem solid var(--oak2);border-image:linear-gradient(#b57538,#7b4719) 1;padding:1.6rem 1.4rem 2.4rem;text-align:center;display:grid;justify-items:center;gap:.9rem;box-shadow:0 1.4rem 2rem #0008,inset 0 0 3rem #000}
+.empty h2{font-family:"Moru Sign",sans-serif;font-weight:400;font-size:clamp(1.8rem,4vw,3rem);line-height:1.15}
+.empty p{max-width:32rem}
+.deco-empty{width:100%;height:13rem;border-bottom:1.3rem solid var(--oak);position:relative;box-shadow:0 .5rem 0 #5a3310}
+.deco-empty svg{position:absolute;bottom:0;left:50%;translate:-50% 0;height:11.4rem}
+.toast{background:var(--cream);color:var(--ink);padding:.9rem 1.3rem;box-shadow:0 .8rem 1.4rem #0009;border-left:.6rem solid var(--red);animation:pop .8s var(--spring)}
+@keyframes pop{from{transform:translateY(6rem) rotate(4deg)}}
+.toast button{font-family:"Moru Sign",sans-serif;background:var(--yel);padding:.4rem .9rem .35rem;border-radius:.3rem;white-space:nowrap}
+.foot{padding:2.4rem clamp(1rem,4vw,5rem) 0;font-size:.95rem;color:#e6dbba}
+kbd{font-family:"Moru Sign",sans-serif;background:#0b1a16;padding:.1rem .45rem;border-radius:.25rem}
+@media (max-width:1050px){
+  .bar{grid-template-columns:auto 1fr auto}
+  .brand{grid-row:1;margin-bottom:.6rem;padding:.6rem 1rem .5rem}.brand-name{font-size:2rem}.brand-sub{font-size:.95rem}
+  .themes{grid-column:3;grid-row:1}
+  .acct{grid-column:2;grid-row:1;justify-self:end;padding:.6rem 0 0}.acct label{display:none}
+  .search{grid-column:1/-1;grid-row:2;padding-top:.4rem}.search input{max-width:none}
+  .nav{grid-column:1/-1;grid-row:3}
+}
+@media (max-width:720px){
+  .bar{grid-template-columns:auto 1fr;gap:0 .9rem}
+  .brand{grid-row:1/3}
+  .themes{grid-column:2;grid-row:1;justify-self:end;gap:.2rem}.themes button{min-width:2.1rem;padding:0 .3rem;height:2.5rem}.themes [aria-pressed=true] .tl{display:none}
+  .acct{grid-column:2;grid-row:2;justify-self:stretch;padding:.8rem 0 .3rem}.acct select{width:100%;padding-left:.6rem}
+  .search{grid-row:3}.search label{display:none}
+  .nav{grid-row:4}.nav ul{justify-content:space-between;gap:.3rem}.nav button{font-size:1.07rem;padding:.45rem .55rem .4rem}.nav-n{display:none}
+  .d-body{grid-template-columns:minmax(0,1fr)}.d-cover{grid-row:auto;position:static;padding:.5rem 0 2rem}.box{width:min(62%,17rem)}
+  .fr-groups,.notes-list{padding:1.2rem .8rem;margin-inline:-.5rem}
+  .list-wrap{border-width:.5rem;border-bottom-width:0;margin-inline:-.5rem}.games{padding:0 .2rem}
+}

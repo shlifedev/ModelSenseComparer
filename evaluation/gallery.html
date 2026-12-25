@@ -125,8 +125,8 @@ button,input{font:inherit;color:inherit}
 const D = /*DATA*/null;
 const { models, problems, category } = D, $ = (id) => document.getElementById(id), app = $("app"), treeEl = $("tree"), find = $("find"), body = document.body;
 const root = document.documentElement.style;
-root.setProperty("--n", models.length);
-root.setProperty("--rows", `repeat(${Math.max(1, models.length - 1)},auto) 1fr`);
+const columns = (n) => { root.setProperty("--n", n); root.setProperty("--rows", `repeat(${Math.max(1, n - 1)},auto) 1fr`); };
+const ran = (p) => models.filter((m) => p.runs[m.id].ran); // 일부 문제만 돌린 모델은 안 돌린 문제에서 빼요
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const shot = (m, p, k) => `results/${m}/_check/${p.id}-${k}.jpg`;
 // GitHub Pages에는 폴더 목록과 마크다운 보기가 없어서 저장소로 연결해요
@@ -150,11 +150,11 @@ function tree() {
   const sel = cur.m && unfolded.has(cur.id) ? `${cur.id}/${cur.m}` : cur.id;
   const row = (tag, k, level, cls, text, o = {}) => `<${tag} class="it ${cls}" role="treeitem" data-k="${k}" aria-level="${level}" aria-selected="${k === sel}" tabindex="-1"${o.open === undefined ? "" : ` aria-expanded="${o.open}"`}${o.href ? ` href="#${o.href}"` : ""}${o.tip ? ` title="${esc(o.tip)}"` : ""}><i class="fold"></i><svg class="i" style="--c:${COLOR[o.color ?? o.icon]}" aria-hidden="true"><use href="#i-${o.icon}"/></svg><span>${text}</span>${o.tail ? `<em>${esc(o.tail)}</em>` : ""}</${tag}>`;
   const html = Object.entries(category).map(([c, label]) => {
-    const inside = problems.filter((p) => p.cat === c && `${p.id} ${p.title} ${label}`.toLowerCase().includes(q)), open = q ? true : unfolded.has(c);
+    const inside = problems.filter((p) => p.cat === c && `${p.id} ${p.title} ${label} ${ran(p).map((m) => m.label).join(" ")}`.toLowerCase().includes(q)), open = q ? true : unfolded.has(c);
     if (!inside.length) return "";
     return row("div", c, 1, `l1${byId[cur.id]?.cat === c ? " now" : ""}`, esc(label), { open, icon: "folder", color: c, tail: inside.length }) + (open ? inside.map((p) => {
       const on = unfolded.has(p.id);
-      return row("a", p.id, 2, `l2${models.some((m) => p.runs[m.id].entry) ? "" : " off"}${p.id === cur.id ? " here" : ""}`, `<span class="no">${p.id}</span>${esc(p.title)}`, { open: on, icon: c, href: p.id, tip: p.title }) + (on ? models.map((m) => {
+      return row("a", p.id, 2, `l2${models.some((m) => p.runs[m.id].entry) ? "" : " off"}${p.id === cur.id ? " here" : ""}`, `<span class="no">${p.id}</span>${esc(p.title)}`, { open: on, icon: c, href: p.id, tip: p.title }) + (on ? ran(p).map((m) => {
         const r = p.runs[m.id];
         return row("a", `${p.id}/${m.id}`, 3, `l3${r.entry ? "" : " off"}`, esc(m.label), { icon: r.entry ? "play" : "stop", href: `${p.id}//solo/${m.id}`, tail: r.status !== "완료" ? SHORT[r.status] ?? r.status : r.entry ? "" : "화면 없음" });
       }).join("") : "");
@@ -170,7 +170,7 @@ function tree() {
 const show = (r) => { if (!r) return; const t = r.offsetTop, h = treeEl.clientHeight; if (t < treeEl.scrollTop) treeEl.scrollTop = t; else if (t + r.offsetHeight > treeEl.scrollTop + h) treeEl.scrollTop = t + r.offsetHeight - h; };
 function mark(id, m = null) {
   if (cur.id && id !== cur.id && byId[id]) unfolded.add(byId[id].cat); // 처음 열 때는 닫아 두고, 옮겨 다닐 때만 그 분류를 펼쳐요
-  cur = { id, m }; tree(); if (unfolded.has(id)) show(treeEl.querySelector(`[data-k="${id}/${models.at(-1).id}"]`)); show(treeEl.querySelector("[aria-selected=true]"));
+  cur = { id, m }; tree(); if (unfolded.has(id)) show(treeEl.querySelector(`[data-k="${id}/${ran(byId[id]).at(-1).id}"]`)); show(treeEl.querySelector("[aria-selected=true]"));
 }
 function only(p) { // 보고 있는 문제만 모델까지 펼치고 나머지는 접어요
   for (const x of [...unfolded]) if (category[x] ? x !== p.cat && !keep : x !== p.id) unfolded.delete(x);
@@ -240,25 +240,28 @@ const bar = (title, rest = "") => `<div class="bar">${ib("data-side", "side", "�
 const missing = (p, r) => (r.score && r.score !== "멈춤" ? `<b>${esc(r.score.replace(/ \(.*/, ""))}</b>` : "") + `<span>${r.status === "완료" ? "화면 없는 결과" : esc(r.status)}</span>`;
 
 function list() {
+  columns(models.length);
   const row = (h, f) => `<div class="row sum"><span>${h}</span>${models.map((m) => `<span>${f(m)}</span>`).join("")}</div>`;
   const meta = (r) => [r.status !== "완료" && `<span class="bad">${esc(r.status)}</span>`, r.score && r.shots.length && `채점 ${esc(r.score)}`, r.verify && `<span${r.verifyBad ? ' class="bad"' : ""}>검증 ${r.verify}</span>`, r.fps && `<span${r.fps < 50 ? ' class="bad"' : ""}>${r.fps}fps</span>`].filter(Boolean).join(" · ");
   app.innerHTML = `${bar("전체 보기")}
   <div class="row head"><span>모델</span>${models.map((m) => `<span>${esc(m.label)}</span>`).join("")}</div>
-  ${row("끝까지 마친 문제", (m) => `${m.done} / ${problems.length}`)}${row("한 문제에 걸린 시간", (m) => `${m.minutes}분`)}${row("한 문제에 쓴 출력 토큰", (m) => `${m.tokens}K`)}
+  ${row("끝까지 마친 문제", (m) => `${m.done} / ${m.planned}`)}${row("추론 강도", (m) => esc(m.effort))}${row("한 문제에 걸린 시간", (m) => `${m.minutes}분`)}${row("한 문제에 쓴 출력 토큰", (m) => `${m.tokens}K`)}
   ${Object.entries(category).map(([c, l]) => `<h2 class="cat">${esc(l)}</h2>${problems.filter((p) => p.cat === c).map((p) => {
     const label = p.moments.find((x) => x.key === p.hero)?.label;
     return `<a class="row item${p.portrait ? " tall" : ""}" href="#${p.id}"><div><h3><span class="no">${p.id}</span>${esc(p.title)}</h3>${label ? `<p class="meta">${esc(label)}</p>` : ""}</div>${models.map((m) => { const r = p.runs[m.id];
-      return `<div>${r.shots.includes(p.hero) ? `<img class="thumb" loading="lazy" src="${shot(m.id, p, p.hero)}" alt="${esc(m.label)} ${esc(p.title)}">` : `<div class="thumb none">${missing(p, r)}</div>`}<p class="meta">${r.shots.includes(p.hero) ? meta(r) : ""}</p></div>`; }).join("")}</a>`; }).join("")}`).join("")}<div style="height:40px"></div>`;
+      return !r.ran ? '<div class="dim">안 돌림</div>' : `<div>${r.shots.includes(p.hero) ? `<img class="thumb" loading="lazy" src="${shot(m.id, p, p.hero)}" alt="${esc(m.label)} ${esc(p.title)}">` : `<div class="thumb none">${missing(p, r)}</div>`}<p class="meta">${r.shots.includes(p.hero) ? meta(r) : ""}</p></div>`; }).join("")}</a>`; }).join("")}`).join("")}<div style="height:40px"></div>`;
   app.scrollTop = listY; mark("list");
 }
 
 const DEMO = "?demo=1", kindLabel = (x) => (x.q === "" ? "처음부터" : x.q === DEMO ? "데모" : x.label);
 function detail(p, key, big = null) {
+  const models = ran(p); columns(models.length); // 이 문제를 돌린 모델만 보여줘요
   const i = problems.indexOf(p), prev = problems[i - 1], next = problems[i + 1], hasShots = p.moments.length > 0;
   const canLive = models.some((x) => p.runs[x.id].entry);
   if (big) { who = big; if (mode === "side" && hasShots) mode = "flip"; }
   const now = (mode === "live" && !canLive) || (mode !== "live" && !hasShots) ? "solo" : mode, solo = now === "solo", runs = solo || now === "live";
-  at = solo ? big ?? (drawn === p.id ? at : null) ?? (p.runs[who].entry ? who : models.find((x) => p.runs[x.id].entry)?.id ?? who) : null;
+  if (!solo && !models.some((x) => x.id === who)) who = models[0].id;
+  at = solo ? big ?? (drawn === p.id ? at : null) ?? (p.runs[who].entry ? who : (models.find((x) => p.runs[x.id].entry) ?? models[0]).id) : null;
   const m = p.moments.find((x) => x.key === key) ?? (runs ? p.moments.find((x) => x.q === DEMO) ?? p.moments[0] : p.moments.find((x) => x.key === p.hero)) ?? { key: "", label: "", q: "" };
   const tabs = runs ? p.moments.filter((x, j, a) => a.findIndex((y) => y.q === x.q) === j) : p.moments;
   const one = solo || now === "flip";
@@ -294,6 +297,7 @@ function detail(p, key, big = null) {
     any((r) => r.verify) && row("자체 검증", (r) => r.verify && (p.verifyUrl && r.entry ? `<a href="${r.entry}?verify=1" target="_blank" rel="noopener">${warn(r.verify, r.verifyBad)}</a>` : warn(r.verify, r.verifyBad))),
     any((r) => r.fps) && row("프레임", (r) => r.fps && warn(`${r.fps}fps`, r.fps < 50)),
     any((r) => r.errors) && row("콘솔 에러", (r) => (r.dir ? warn(r.errors ? `${r.errors}개` : "0개", r.errors) : null)),
+    `<span class="k">추론 강도</span>${models.map((x) => `<span data-col="${x.id}">${esc(x.effort)}</span>`).join("")}`,
     row("시간", (r) => r.minutes && `${r.minutes}분 · 출력 ${r.tokens}K 토큰`),
     any((r) => r.note) && row("메모", (r) => (r.note ? warn(r.note, r.warn) : "")),
     row("파일", (r) => r.dir && `<span class="links">${r.docs.map((d) => `<a href="${SRC}${r.dir}/${d}" target="_blank" rel="noopener">${d}</a>`).join("")}<a href="${SRC}${r.dir}/" target="_blank" rel="noopener">폴더</a></span>`),
@@ -306,9 +310,10 @@ function detail(p, key, big = null) {
     <div class="stage${p.portrait ? " tall" : ""}${canLive || hasShots ? "" : " bare"}">${stage}</div>
   </div>
   <section class="info"><p>${esc(p.lead)} <a href="${SRC}${p.prompt}" target="_blank" rel="noopener">프롬프트 전문</a>${p.scoreOf ? `<br><span class="dim">직접 채점: ${esc(p.scoreOf)}</span>` : ""}</p><div class="facts">${facts}</div></section>`;
-  const lit = (id) => app.querySelectorAll("[data-col]").forEach((x) => x.classList.toggle("cur", !id || x.dataset.col === id)); // 보고 있는 모델 칸을 밝게
+  const lit = (id) => app.querySelectorAll("[data-col]").forEach((x) => x.classList.toggle("cur", !id || x.dataset.col === id)), // 보고 있는 모델 칸을 밝게
+    center = (on) => { const box = on?.parentElement; if (box) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; }; // 좁아서 잘리면 고른 것이 보이게 옆으로 넘겨요
   lit(one ? at ?? who : null);
-  { const on = app.querySelector("[data-key][aria-pressed=true]"), box = on?.parentElement; if (box) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; } // 장면이 많으면 옆으로 넘겨요
+  center(app.querySelector("[data-key][aria-pressed=true]")); center(app.querySelector("[data-who][aria-pressed=true]"));
   drawn = p.id; app.scrollTop = y;
 
   const go = (k) => { history.replaceState(null, "", `#${p.id}/${k}`); detail(p, k); };
@@ -362,7 +367,7 @@ function detail(p, key, big = null) {
     at = id; const box = app.querySelector(`.deck [data-m="${id}"]`), x = models.find((y) => y.id === id);
     if (p.runs[id].entry && !box.firstChild) { box.innerHTML = frame(x, play && m.q === DEMO ? "" : m.q); hook(box.firstChild); fit(); }
     app.querySelectorAll(".deck .pic").forEach((y) => y.classList.toggle("on", y === box)); app.querySelectorAll("[data-who]").forEach((y) => y.setAttribute("aria-pressed", y.dataset.who === id));
-    app.querySelector(".acts").innerHTML = acts(); lit(id); mark(p.id, id);
+    app.querySelector(".acts").innerHTML = acts(); lit(id); center(app.querySelector(`[data-who="${id}"]`)); mark(p.id, id);
     if (play) setPlay(p.runs[id].entry ? id : null); else frames().forEach(tell);
   };
   view = (id) => {
@@ -386,7 +391,7 @@ function detail(p, key, big = null) {
 function route() {
   const [id, key, v, m] = decodeURIComponent(location.hash.slice(1)).split("/"), p = id === "list" ? null : byId[id] ?? problems[0]; // 처음 열면 1번 문제가 바로 돌아요
   if (MODES.includes(v)) mode = v;
-  const big = want ?? (models.some((x) => x.id === m) ? m : null); want = null;
+  const big = want ?? (p && ran(p).some((x) => x.id === m) ? m : null); want = null;
   if (drawn === null && app.firstChild) listY = app.scrollTop; // 전체 보기로 돌아왔을 때 보던 자리로 가요
   app.onclick = null; onkeydown = null; onblur = null; view = null; sizes?.disconnect();
   if (p) { only(p); document.title = `${p.id} ${p.title}`; detail(p, key, big); } else { drawn = null; document.title = TITLE; list(); }

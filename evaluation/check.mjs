@@ -117,7 +117,8 @@ async function check(browser, name, mode, wait) {
       m.shots = [...demoShots, ...(LATE[id] ?? [])]; Object.assign(m, await page.evaluate(FPS));
     } else { await sleep(2500); await page.shot(join(outDir, `${id}-open.jpg`)); Object.assign(m, await page.evaluate(FPS)); m.title = await page.evaluate("document.title"); }
   } catch (e) { m.crash = String(e.message ?? e); }
-  m.errors = [...new Set(page.log.errors)].slice(0, 8); m.external = [...new Set(page.log.external)].slice(0, 8);
+  m.errors = [...new Set(page.log.errors.map((e) => e.replaceAll(pathToFileURL(root).href + "/", "")))].slice(0, 8); // 내 컴퓨터 경로는 남기지 않아요
+  m.external = [...new Set(page.log.external)].slice(0, 8);
   await page.close();
   return m;
 }
