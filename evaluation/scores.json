@@ -1,6 +1,1 @@
-{
-  "21": { "what": "직접 쓴 파이썬 27개의 출력이 진짜 파이썬과 같은가", "gpt-6.3-astra": "16 / 27", "gemini-helium": "22 / 27", "gemini-4-neon": "멈춤" },
-  "27": { "what": "공개 게임보이 테스트 롬 통과", "gpt-6.3-astra": "30 / 40", "gemini-helium": "28 / 40", "claude-opus-5-6": "33 / 40", "gemini-4-neon": "멈춤" },
-  "28": { "what": "아틀라스 패킹 밀도, 공개 문제 / 숨은 문제", "gpt-6.3-astra": "0.783 / 0.697", "gemini-helium": "0.766 / 0.683 (중간 상태)", "gemini-4-neon": "멈춤" },
-  "29": { "what": "잡 시스템 숨은 테스트 통과", "gpt-6.3-astra": "44 / 44 (실행은 중단)", "gemini-helium": "44 / 44", "gemini-4-neon": "멈춤" }
-}
+{}

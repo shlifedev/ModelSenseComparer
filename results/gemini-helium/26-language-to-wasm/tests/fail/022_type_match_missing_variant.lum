@@ -1,2 +1,0 @@
-enum E { A, B, C }
-fn f(e: E) -> int { match e { A => 1, B => 2 } }

@@ -1,1 +1,0 @@
-fn main() { print(str_from_byte(65)); print(int_to_str(-42)); print(float_to_str(2.5)); print(bool_to_str(false)) }

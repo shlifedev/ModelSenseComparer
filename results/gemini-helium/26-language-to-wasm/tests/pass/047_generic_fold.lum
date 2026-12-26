@@ -1,2 +1,0 @@
-fn fold<A, B>(xs: [A], init: B, f: fn(B, A) -> B) -> B { let mut acc = init; for x in xs { acc = f(acc, x) }; acc }
-fn main() { print(fold(["a", "b", "c"], "", fn(a, b) => a + b)) }

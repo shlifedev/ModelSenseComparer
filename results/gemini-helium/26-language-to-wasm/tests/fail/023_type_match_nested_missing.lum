@@ -1,2 +1,0 @@
-enum O<T> { None, Some(T) }
-fn f(x: O<bool>) -> int { match x { None => 0, Some(true) => 1 } }

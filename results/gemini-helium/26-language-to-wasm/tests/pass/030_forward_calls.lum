@@ -1,3 +1,0 @@
-fn main() { print(a(5)) }
-fn a(x: int) -> int { b(x) + 1 }
-fn b(x: int) -> int { x * 3 }

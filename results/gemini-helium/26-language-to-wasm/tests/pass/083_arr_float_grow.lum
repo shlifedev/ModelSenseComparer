@@ -1,1 +1,0 @@
-fn main() { let a: [float] = []; for i in 0..50 { a.push((i as float) * 0.5) }; print(a[10]); print(a.pop()); print(a.len()) }

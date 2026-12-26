@@ -1,1 +1,0 @@
-fn main() { let g: [[int]] = []; for r in 0..3 { let row: [int] = []; for c in 0..4 { row.push(r * 10 + c) }; g.push(row) }; print(g[2][3]) }

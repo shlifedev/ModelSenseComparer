@@ -1,1 +1,0 @@
-/* outer /* nested */ still comment */ fn main() { print(/* inline */ 123) }

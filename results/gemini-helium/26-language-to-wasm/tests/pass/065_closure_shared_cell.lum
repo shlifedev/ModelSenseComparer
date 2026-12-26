@@ -1,3 +1,0 @@
-struct Pair { get: fn() -> int, inc: fn() }
-fn make() -> Pair { let mut n = 10; Pair { get: fn() -> int { n }, inc: fn() { n += 5 } } }
-fn main() { let p = make(); print(p.get()); p.inc(); p.inc(); print(p.get()) }

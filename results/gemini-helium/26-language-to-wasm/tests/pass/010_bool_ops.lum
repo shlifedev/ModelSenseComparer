@@ -1,1 +1,0 @@
-fn main() { print(true && false); print(true || false); print(!false); print(!true) }

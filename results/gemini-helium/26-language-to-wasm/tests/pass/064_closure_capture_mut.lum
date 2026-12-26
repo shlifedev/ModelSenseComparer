@@ -1,2 +1,0 @@
-fn make_counter(start: int) -> fn() -> int { let mut c = start; fn() -> int { c += 1; c } }
-fn main() { let c = make_counter(0); print(c()); print(c()); print(c()) }

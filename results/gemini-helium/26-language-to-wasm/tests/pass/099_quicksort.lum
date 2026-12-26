@@ -1,2 +1,0 @@
-fn qsort(a: [int], lo: int, hi: int) { if lo >= hi { return }; let p = a[hi]; let mut i = lo; for j in lo..hi { if a[j] < p { let t = a[i]; a[i] = a[j]; a[j] = t; i += 1 } }; let t = a[i]; a[i] = a[hi]; a[hi] = t; qsort(a, lo, i - 1); qsort(a, i + 1, hi) }
-fn main() { let a = [9, 3, 7, 1, 8, 2, 6, 4, 5]; qsort(a, 0, a.len() - 1); let mut s = ""; for x in a { s += int_to_str(x) }; print(s) }

@@ -1,1 +1,0 @@
-fn main() { let f = fn(a: int, b: float) -> float { (a as float) + b }; print(f(3, 0.5)) }

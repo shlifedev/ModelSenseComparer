@@ -1,2 +1,0 @@
-fn make_add(k: int) -> fn(int) -> int { fn(x: int) => x + k }
-fn main() { let a = make_add(10); let b = make_add(20); print(a(5)); print(b(5)) }

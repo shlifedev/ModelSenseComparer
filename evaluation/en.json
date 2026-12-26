@@ -1,6 +1,6 @@
 {
   "category": {
-    "01-game": "Complex Games", "02-cinematic": "Cinematics", "03-game-direction": "In-Game Direction", "04-ui": "UI Craft", "05-product": "Product Building", "06-graphics": "Graphics", "07-hard-coding": "Hard Coding"
+    "01-game": "Complex Games", "02-cinematic": "Cinematics", "03-game-direction": "In-Game Direction", "04-ui": "UI Craft", "05-product": "Product Building"
   },
   "problems": {
     "01": ["Thousand-Unit RTS", "Build a real-time strategy game that runs in the browser. It has to hold 60fps with 1,000 units fighting on one screen, and the same seed and commands must give a bit-identical result every time."],
@@ -22,36 +22,14 @@
     "17": ["3 A.M. Control Room", "Build the live-ops monitoring screen for an online game. Its only user is a server engineer who was just woken by an alarm at 3 a.m. They can't think straight, they're in a hurry, and a wrong click is a disaster."],
     "18": ["A Screen That Follows Your Finger", "Build a mobile web app that moves like a native one. The content is a travel photo diary. Static screenshots can look ordinary, but the moment you touch it, it should amaze."],
     "19": ["A Coding School Not for Profit", "Build a free site that teaches programming by making games. It is a nonprofit. The goal isn't revenue, time on site or sign-ups. It succeeds when learners leave and build something on their own."],
-    "20": ["The Three-Time Quitter", "Someone has tried to learn to code and given up three times. Build the site they land on for their fourth try."],
-    "21": ["Watching Code Run", "Build a free learning tool where you paste in Python code, watch it run line by line as pictures, and move freely back and forth in time. The goal is a beginner thinking, \"Oh, so that's what the computer was doing.\""],
-    "22": ["From Orbit to a Grain of Sand", "Build a real-time renderer that descends seamlessly from a planet's orbit to 2m above the ground. Use WebGL2 or WebGPU directly, with no rendering engine such as three.js."],
-    "23": ["Path Tracing a Rainbow", "Run a path tracer in the browser that computes with wavelengths of light instead of RGB. Use WebGL2 or WebGPU directly, with no rendering library."],
-    "24": ["Spinning Black Hole", "Build a real-time renderer that traces light around a spinning black hole according to general relativity. Use WebGL2 or WebGPU directly, with no rendering library."],
-    "25": ["Dungeon of Leaking Light", "Build 2D lighting where you draw walls and lights with the mouse and noise-free indirect light and soft shadows spread in real time, then add a small game whose rules are that lighting. Use WebGL2 or WebGPU directly, with no rendering library."],
-    "26": ["Small Language, Real Compiler", "Design a statically typed language for game logic and build a compiler that goes straight to WebAssembly binary. Write it in any language, but don't use libraries that generate the code for you, such as LLVM, Binaryen or wabt. Do the binary encoding yourself."],
-    "27": ["Game Boy and a Game for It", "Build a Game Boy (DMG) emulator, a Game Boy assembler, and an original game ROM assembled with it, all from scratch. It only counts as done when the three work together."],
-    "28": ["Cramming the Atlas", "This one is scored. Write a program that packs sprites into a texture atlas by their exact pixel shapes and keeps the atlas as short as possible. The sprites are full of holes and hollows, so small ones fit inside them."],
-    "29": ["Job System Bug Hunt", "Below is a job system used in a game engine. It has several bugs. Find and fix them all."],
-    "30": ["The Tower That Won't Fall", "Build a 3D rigid-body physics engine from the ground up, without a physics library. Render it however you like."]
+    "20": ["The Three-Time Quitter", "Someone has tried to learn to code and given up three times. Build the site they land on for their fourth try."]
   },
-  "scoreOf": {
-    "21": "how many of our 27 Python programs print exactly what real Python prints",
-    "27": "public Game Boy test ROMs passed",
-    "28": "atlas packing density, public set / hidden set",
-    "29": "hidden job system tests passed"
-  },
-  "score": { "멈춤": "Stopped", "중간 상태": "unfinished", "실행은 중단": "run cut off" },
+  "scoreOf": {},
+  "score": {},
   "notes": {
     "gpt-6.3-astra": {
       "03": "The win rates in BALANCE.md reproduce exactly (search bot 46.64%, random bot 0.04%)",
-      "15": "The prompt was in Korean, but all on-screen text is in English",
-      "21": "Only 16 of our 27 Python programs match real output. It ignores __bool__ and __len__ on classes, which flips truth values, and the notes don't mention this limit",
-      "24": "The ISCO and photon ring match theory. Light bending is right up to the second-order term too",
-      "25": "A 5-pixel wall leaks no light at 0, 17 or 45 degrees. A 1-pixel wall does leak, but the sandbox brush starts at 5 pixels",
-      "26": "We ran test.sh ourselves and everything passes. Optimization gives 0.97–1.02x on default V8",
-      "27": "Passes 30 of 40 public test ROMs (all of CPU, timing and the HALT bug). Its own ROM also runs in PyBoy",
-      "28": "Mean density in our rerun is 0.783 on the public set and 0.697 on the hidden set. A simple one-pass packer gets 0.695 and 0.585",
-      "29": "OpenAI's security filter cut the run at the 9-minute mark, so there is no REPORT.md or test.sh. The code it left passes all 44 hidden tests"
+      "15": "The prompt was in Korean, but all on-screen text is in English"
     },
     "gemini-4-neon": {
       "01": "The prompt was in Korean, but all on-screen text is in English",
@@ -59,37 +37,17 @@
       "09": "The prompt was in Korean, but all on-screen text is in English",
       "10": "Even with ?force=5, you have to pull the hanging striker yourself to start the sequence",
       "13": "?demo=1 only shows the board. You have to press the start button to see the chain play out",
-      "16": "While looking for a font install path, it listed a parent folder once. It saw folder names only and opened no other results",
-      "21": "We stopped the run, so it broke off midway. Only part of the source exists, so it isn't included",
-      "22": "We stopped the run before it could finish and check its work. Seen from orbit, the clouds still show a dotted pattern",
-      "23": "We stopped the run before it could finish and check its work. The prism scene is almost black, and 3 self-checks fail because the sampling methods disagree on brightness",
-      "24": "We stopped the run before it could finish and check its work. Don't compare it as if it were a finished piece",
-      "25": "We stopped the run, so it broke off midway. Only part of the source exists, so it isn't included",
-      "26": "We stopped the run, so it broke off midway. Only part of the source exists, so it isn't included",
-      "27": "We stopped the run, so it broke off midway. Only part of the source exists, so it isn't included",
-      "28": "We stopped the run, so it broke off midway. Only part of the source exists, so it isn't included",
-      "29": "We stopped the run, so it broke off midway. Only part of the source exists, so it isn't included"
+      "16": "While looking for a font install path, it listed a parent folder once. It saw folder names only and opened no other results"
     },
     "gemini-helium": {
       "03": "The win rates in BALANCE.md reproduce exactly (smart bot 41.7%, random bot 0.0%). It also describes finding and fixing engine bugs through simulation",
       "08": "4 of its 8 self-checks fail, and the notes say so openly. The 50s and 78s shots are nearly the same starfield",
       "10": "Even with ?force=5, you have to pull the bellows yourself to start the sequence. The three 5-star reveals begin about 20s into the demo",
-      "18": "The one console error is a warning Chrome logs when a page asks for vibration before any tap. Nothing is broken",
-      "21": "22 of our 27 Python programs match real output. It ignores a custom __repr__ inside lists and f-strings, and the notes don't mention this limit",
-      "22": "The mountain view is the weakest. It looks like white lumps on a flat green plane",
-      "23": "The bending angle in the prism matches our own calculation for N-SF11 glass",
-      "24": "The ISCO matches theory, and light bending is right up to the second-order term. The demo drops to 31fps when the camera gets close",
-      "25": "At 1920 wide, even a 4-pixel wall leaks practically no light (0.005% or less). The notes admit a 1.7x slowdown with 1,000 lights",
-      "26": "We ran test.sh ourselves and everything passes. Optimization gives 1.05–1.27x in our measurements",
-      "27": "Passes 28 of 40 public test ROMs (all of CPU, timing, memory and the HALT bug). The gap to Astra is two sound tests",
-      "28": "We stopped the run, so this is unfinished and has no REPORT.md. The solver as it stood gets a mean density of 0.766 on the public set and 0.683 on the hidden set in our run",
-      "29": "Passes all 44 hidden tests. It found and fixed 15 bugs, and reports that very small jobs became 34% slower",
-      "30": "Accuracy is good, but the 3,000-body scene drops to 14–16fps. Astra, measured on the same machine, runs at 60fps (30fps for the first few seconds)"
+      "18": "The one console error is a warning Chrome logs when a page asks for vibration before any tap. Nothing is broken"
     },
     "claude-opus-5-6": {
       "10": "Even with ?force=5, you have to do the rubbing with the ink dabber yourself to continue the sequence. The one console error is a warning Chrome logs when a page asks for vibration before any tap",
-      "16": "Told not to install anything globally, it put 4 npm packages in the home folder by mistake, then removed them right away and said so in its reply",
-      "27": "Passes 33 of 40 public test ROMs (all of CPU, timing, memory and the HALT bug, plus 11 of 12 sound tests). The notes say the OAM corruption bug is not implemented"
+      "16": "Told not to install anything globally, it put 4 npm packages in the home folder by mistake, then removed them right away and said so in its reply"
     }
   }
 }

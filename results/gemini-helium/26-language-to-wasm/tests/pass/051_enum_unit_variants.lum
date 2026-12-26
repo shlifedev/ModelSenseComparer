@@ -1,3 +1,0 @@
-enum Dir { N, E, S, W }
-fn name(d: Dir) -> str { match d { Dir::N => "north", E => "east", S => "south", W => "west" } }
-fn main() { print(name(Dir::N)); print(name(Dir::W)) }

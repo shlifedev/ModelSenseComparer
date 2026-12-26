@@ -1,2 +1,0 @@
-struct Bag<T> { items: [T] }
-fn main() { let b = Bag { items: ["x", "y"] }; b.items.push("z"); print(b.items.len()); print(b.items[2]) }

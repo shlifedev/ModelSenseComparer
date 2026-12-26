@@ -1,2 +1,0 @@
-fn map<A, B>(xs: [A], f: fn(A) -> B) -> [B] { let out: [B] = []; for x in xs { out.push(f(x)) }; out }
-fn main() { let ys = map([1, 2, 3], fn(x) => x * 10); for y in ys { print(y) } }

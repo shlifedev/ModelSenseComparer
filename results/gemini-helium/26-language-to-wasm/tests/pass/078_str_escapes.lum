@@ -1,1 +1,0 @@
-fn main() { print("a\tb\nc"); print("\"hi\"\\"); print("\x41\x42") }

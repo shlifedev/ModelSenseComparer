@@ -28,8 +28,6 @@ const STILLS = {
   "05": [["sandbox=1", 3]], "06": [["t=12", 2], ["t=38", 2], ["t=62", 2], ["t=80", 2]], "07": [["t=8", 2], ["t=24", 2], ["t=44", 2], ["specimen=1", 2]],
   "08": [["t=8", 2], ["t=25", 2], ["t=50", 2], ["t=78", 2]], "09": [["phase=2", 6], ["phase=3", 6]], "10": [["force=5", 9], ["force=5fake", 9], ["force=ten", 12]],
   "15": [["stress=1", 4]], "16": [["theme=1", 2], ["theme=2", 2], ["theme=3", 2], ["theme=4", 2], ["theme=5", 2]], "17": [["scenario=1", 3], ["scenario=2", 3], ["scenario=3", 3]],
-  "22": [["shot=1", 5], ["shot=2", 5], ["shot=3", 5], ["shot=4", 5], ["shot=5", 5], ["shot=6", 5]], "23": [["scene=1", 10], ["scene=2", 10], ["scene=3", 10], ["scene=4", 10], ["scene=5", 10]],
-  "24": [["shot=1", 5], ["shot=2", 5], ["shot=3", 5], ["shot=4", 5]], "25": [["sandbox=1", 3]], "30": [["scene=1", 4], ["scene=4", 6], ["scene=5", 4], ["scene=8", 8]],
 };
 const outDir = join(root, "_check");
 mkdirSync(outDir, { recursive: true });

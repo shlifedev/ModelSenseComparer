@@ -1,3 +1,0 @@
-struct G { peers: [G] }
-fn mk() { let a = G { peers: [] }; let b = G { peers: [] }; a.peers.push(b); b.peers.push(a) }
-fn main() { gc_collect(); let b = gc_live_objects(); for i in 0..20 { mk() }; gc_collect(); print(gc_live_objects() - b) }

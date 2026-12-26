@@ -1,3 +1,0 @@
-struct Inner { s: str }
-struct Outer { a: Inner, b: str }
-fn main() { let o = Outer { a: Inner { s: "hi" }, b: "world" }; gc_collect(); print(o.a.s + " " + o.b) }

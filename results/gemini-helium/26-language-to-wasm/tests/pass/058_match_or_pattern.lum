@@ -1,3 +1,0 @@
-enum E { A, B, C, D }
-fn grp(e: E) -> int { match e { A | B => 1, C | D => 2 } }
-fn main() { print(grp(E::A)); print(grp(E::B)); print(grp(E::C)); print(grp(E::D)) }

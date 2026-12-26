@@ -1,2 +1,0 @@
-fn yn(b: bool) -> str { match b { true => "Y", false => "N" } }
-fn main() { print(yn(true)); print(yn(false)) }

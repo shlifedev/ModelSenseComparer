@@ -1,4 +1,0 @@
-enum Opt<T> { None, Some(T) }
-struct N { next: Opt<N> }
-fn mk() { let a = N { next: Opt::None }; let b = N { next: Opt::Some(a) }; a.next = Opt::Some(b) }
-fn main() { gc_collect(); let b = gc_live_objects(); for i in 0..30 { mk() }; gc_collect(); print(gc_live_objects() - b) }

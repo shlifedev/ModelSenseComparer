@@ -1,4 +1,0 @@
-let mut g = 10
-const K = 5
-fn inc() { g += K }
-fn main() { inc(); inc(); print(g) }

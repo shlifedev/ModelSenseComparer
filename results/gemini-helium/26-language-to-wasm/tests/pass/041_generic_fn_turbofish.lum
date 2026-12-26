@@ -1,2 +1,0 @@
-fn id<T>(x: T) -> T { x }
-fn main() { print(id::<int>(99)); print(id<str>("hi")) }

@@ -1,1 +1,0 @@
-fn main() { let a: [int] = []; for i in 0..200 { a.push(i) }; print(a.len()); print(a[0]); print(a[199]) }

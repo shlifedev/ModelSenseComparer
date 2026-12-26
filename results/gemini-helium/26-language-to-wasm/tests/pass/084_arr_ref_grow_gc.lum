@@ -1,2 +1,0 @@
-struct Item { name: str, v: int }
-fn main() { let a: [Item] = []; for i in 0..40 { a.push(Item { name: "i" + int_to_str(i), v: i }) }; gc_collect(); print(a[0].name); print(a[39].name); print(a.pop().v); print(a.len()) }

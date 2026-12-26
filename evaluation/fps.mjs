@@ -1,6 +1,6 @@
 // 결과물의 한 장면을 열어 두고 초마다 몇 프레임이 나오는지 재요. 다른 프로그램이 GPU를 쓰지 않을 때 돌리세요.
 //   node evaluation/fps.mjs <결과 폴더> <번호> <주소 뒤에 붙일 값> [초=20]
-//   예) node evaluation/fps.mjs results/gpt-6.3-astra 30 scene=8
+//   예) node evaluation/fps.mjs results/gpt-6.3-astra 16 theme=1
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

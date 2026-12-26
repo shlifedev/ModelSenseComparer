@@ -8,11 +8,11 @@ import { join, resolve } from "node:path";
 
 const root = resolve(process.argv[2] ?? join(import.meta.dirname, ".."));
 const read = (p, fallback) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : fallback);
-const CATEGORY = { "01-game": "복잡한 게임", "02-cinematic": "시네마틱 연출", "03-game-direction": "게임 속 연출", "04-ui": "UI 센스", "05-product": "제품 만들기", "06-graphics": "그래픽스", "07-hard-coding": "코딩 난제" };
+const CATEGORY = { "01-game": "복잡한 게임", "02-cinematic": "시네마틱 연출", "03-game-direction": "게임 속 연출", "04-ui": "UI 센스", "05-product": "제품 만들기" };
 const PORTRAIT = new Set(["10", "18"]);
 // 목록에서 보여 줄 장면이에요. 여기 없으면 데모 10초, 데모가 없으면 첫 화면을 써요.
-const HERO = { "01": "demo4", "02": "demo4", "06": "t38", "07": "t24", "08": "t25", "10": "demo5", "16": "theme1", "17": "scenario1", "22": "shot5", "23": "scene3", "24": "shot2", "30": "scene1" };
-const STILL = { t: (v) => [`${v}s`, `${v}초`], specimen: () => ["Type specimen", "글자 견본"], sandbox: () => ["Sandbox", "놀이터"], stress: () => ["Stress test", "부하"], theme: (v) => [`Theme ${v}`, `테마 ${v}`], scene: (v) => [`Scene ${v}`, `장면 ${v}`], scenario: (v) => [`Incident ${v}`, `사건 ${v}`], shot: (v) => [`View ${v}`, `시점 ${v}`], phase: (v) => [`Phase ${v}`, `페이즈 ${v}`], force: (v) => ({ 5: ["Guaranteed 5★", "5성 확정"], "5fake": ["Fake-out 5★", "5성 페이크"], ten: ["10-pull", "10연차"] })[v] ?? v };
+const HERO = { "01": "demo4", "02": "demo4", "06": "t38", "07": "t24", "08": "t25", "10": "demo5", "16": "theme1", "17": "scenario1" };
+const STILL = { t: (v) => [`${v}s`, `${v}초`], specimen: () => ["Type specimen", "글자 견본"], sandbox: () => ["Sandbox", "놀이터"], stress: () => ["Stress test", "부하"], theme: (v) => [`Theme ${v}`, `테마 ${v}`], scenario: (v) => [`Incident ${v}`, `사건 ${v}`], phase: (v) => [`Phase ${v}`, `페이즈 ${v}`], force: (v) => ({ 5: ["Guaranteed 5★", "5성 확정"], "5fake": ["Fake-out 5★", "5성 페이크"], ten: ["10-pull", "10연차"] })[v] ?? v };
 // 재생 버튼을 눌러야 움직이는 결과물이에요. 셋을 같이 돌릴 때는 비교 화면이 대신 눌러 줘요. sound는 소리를 시계로 써서, 브라우저가 소리를 허용하는 첫 클릭까지 기다려야 하는 것
 const AUTO = { "gpt-6.3-astra/06": { q: "", sel: "#play", sound: true }, "gpt-6.3-astra/07": { q: "", sel: "#toggle", sound: true }, "gemini-4-neon/13": { q: "?demo=1", sel: '[data-action="fire-demo"]' } };
 const EN = JSON.parse(read("evaluation/en.json", "{}")), untranslated = [];

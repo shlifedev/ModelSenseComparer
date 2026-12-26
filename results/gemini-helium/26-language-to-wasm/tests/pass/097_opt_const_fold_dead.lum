@@ -1,3 +1,0 @@
-const FLAG = false
-fn dead_fn() -> int { 12345 }
-fn main() { let x = (2 + 3) * (4 + 6) - 8 / 2; if FLAG { print(dead_fn()) } else { print(x) } }

@@ -1,1 +1,0 @@
-fn main() { let a = ["a", "b", "c"]; a.reserve(64); a.clear(); print(a.len()); a.push("z"); print(a[0]) }

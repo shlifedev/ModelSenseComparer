@@ -1,2 +1,0 @@
-fn word(n: int) -> str { match n { 0 => "zero", 1 => "one", -1 => "minus", _ => "other" } }
-fn main() { print(word(0)); print(word(1)); print(word(-1)); print(word(9)) }

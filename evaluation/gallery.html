@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="assets/icon.svg">
-<title>30 Extreme Coding Tasks</title>
+<title>20 Extreme Coding Tasks</title>
 <!-- 이 파일은 틀이에요. evaluation/gallery.mjs가 데이터를 채워서 저장소 맨 위 index.html로 써요 -->
 <style>
 /* 유니티 다크 에디터 색이에요. 왼쪽은 하이어라키처럼 접고 펴는 트리, 오른쪽은 고른 문제 */
@@ -100,8 +100,6 @@ button,input{font:inherit;color:inherit}
   <symbol id="i-03-game-direction" viewBox="0 0 16 16"><path d="M6.300 2.500 8 7l4.500 1.700L8 10.400l-1.700 4.500-1.700-4.500L.1 8.700 4.600 7z"/><path class="s" d="m12.300.800.9 2.300 2.300.9-2.300.9-.9 2.300-.9-2.300L9.100 4l2.300-.9z"/></symbol>
   <symbol id="i-04-ui" viewBox="0 0 16 16"><path d="M1.500 2.500h13v3h-13zM6.500 6.500h8v7h-8z"/><path class="s" d="M1.500 6.500h4v7h-4z"/></symbol>
   <symbol id="i-05-product" viewBox="0 0 16 16"><path d="M8 1.200 14 4.200 8 7.200 2 4.200zM1.500 5.200l6 3v6.600l-6-3z"/><path class="s" d="m14.500 5.200-6 3v6.600l6-3z"/></symbol>
-  <symbol id="i-06-graphics" viewBox="0 0 16 16"><path d="M7.700 1.500a6.500 6.500 0 0 0 0 13z"/><path class="s" d="M8.300 1.500a6.500 6.500 0 0 1 0 13z"/></symbol>
-  <symbol id="i-07-hard-coding" viewBox="0 0 16 16"><path class="s" d="M5.500 8c3 0 2-4 5-4M5.500 8c3 0 2 4 5 4" fill="none" stroke-width="1.200"/><path d="M.8 5.700h5v4.600h-5zM10.200 1.700h5v4.600h-5z"/><path class="s" d="M10.200 9.700h5v4.600h-5z"/></symbol>
   <symbol id="i-play" viewBox="0 0 16 16"><path d="m9 3.200 6.300 4.800L9 12.800z"/><path class="s" d="M1.900 6.300a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM6.200 6.300a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400z"/></symbol>
   <symbol id="i-stop" viewBox="0 0 16 16"><path d="M4 4h8v8H4z"/></symbol>
   <symbol id="g-side" viewBox="0 0 16 16"><path d="M2.500 3h11v10h-11zM6.300 3v10"/></symbol>
@@ -145,7 +143,7 @@ let view = null, want = null; // view: 지금 열린 문제에서 모델 하나�
 /* ---------- 하이어라키: 분류 > 문제 > 모델 결과물 ---------- */
 const unfolded = new Set(); // 열 때마다 전부 닫힌 상태로 시작해요
 let keep = false; // "모두 펼치기"를 눌렀으면 문제를 옮겨도 분류는 접지 않아요
-const COLOR = { "01-game": "#74b874", "02-cinematic": "#dc7c6c", "03-game-direction": "#b592e4", "04-ui": "#62aae2", "05-product": "#dd9f58", "06-graphics": "#50c1b6", "07-hard-coding": "#dc7dac", play: "#8fc77a", stop: "#b8736b", list: "#9fb2c6" };
+const COLOR = { "01-game": "#74b874", "02-cinematic": "#dc7c6c", "03-game-direction": "#b592e4", "04-ui": "#62aae2", "05-product": "#dd9f58", play: "#8fc77a", stop: "#b8736b", list: "#9fb2c6" };
 let cur = { id: null, m: null }, last = null, soon = 0;
 const SHORT = { interrupted: ["stopped", "멈춤"], failed: ["cut off", "중단"] };
 

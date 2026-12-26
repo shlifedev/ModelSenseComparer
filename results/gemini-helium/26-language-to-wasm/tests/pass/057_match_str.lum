@@ -1,2 +1,0 @@
-fn cmd(s: str) -> int { match s { "quit" => 0, "go" => 1, _ => -1 } }
-fn main() { print(cmd("go")); print(cmd("quit")); print(cmd("foo")) }
